@@ -83,6 +83,51 @@ const publicPaths: OpenAPIV3.PathsObject = {
       },
     },
   },
+  "/assistant": {
+    post: {
+      tags: ["Ask Ryan"],
+      summary: "Ask one question; the answer streams back as plain text",
+      description:
+        "Send the conversation so far, ending with the visitor's question (≤ 500 characters). The answer comes from the site's own content. Same-origin only. Rate limits: 10 questions per 10 minutes and 60 a day per visitor, and a daily cap for everyone together (Admin → Ask Ryan).",
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              required: ["messages"],
+              properties: {
+                messages: {
+                  type: "array",
+                  maxItems: 60,
+                  items: { type: "object", required: ["role", "content"], properties: { role: { type: "string", enum: ["user", "assistant"] }, content: { type: "string" } } },
+                },
+                conversationId: { type: "string", description: "The x-assistant-conversation header from an earlier answer" },
+                page: { type: "string", description: "The page it was asked on, e.g. /work" },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        "200": {
+          description: "The answer, streamed. When chats are kept, the `x-assistant-conversation` header carries the id to send back with the next question.",
+          content: { "text/plain": { schema: { type: "string" } } },
+        },
+        "400": errorResponse("No question, or one that's too long"),
+        "403": errorResponse("Asked from another website"),
+        "429": errorResponse("Too many questions (see retryAfter), or the chat is too long (reason: long)"),
+        "503": {
+          description: "Answer from the saved questions instead. `reason`: off, faq (saved answers only), unconfigured (no AI key), capped (today's cap reached) or unavailable (the provider failed; try again)",
+          content: {
+            "application/json": {
+              schema: { type: "object", properties: { error: { type: "string" }, mode: { type: "string", enum: ["faq"] }, reason: { type: "string", enum: ["off", "faq", "unconfigured", "capped", "unavailable"] } } },
+            },
+          },
+        },
+      },
+    },
+  },
 };
 
 // ─── Arcade ───────────────────────────────────────────────────────────────────

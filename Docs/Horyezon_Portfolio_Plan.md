@@ -266,8 +266,8 @@ Each phase ends with tsc + lint + test + build passing, an entry in `Docs/Progre
 | **4 — Museum Room** | v0.5 | The 3D rotunda, doors, controls (desktop and touch), redirects, coming-soon doors, 2D fallback, door settings in admin | Walk up to a door, open it and land on the product |
 | **5 — Arcade** | v0.6 | Game shell, the four games, server sessions and verification, leaderboards, Admin → Arcade | Tests prove every generator is solvable and every verifier rejects cheats |
 | **6 — Ask Ryan** | v0.7 | The ported Docent: provider, context, redaction, cap, saved answers, widget, admin page | It answers from site content, and falls back to saved answers without a key |
-| **7 — Status & DevOps** | v0.8 | `/status`, checks and history, cron + GitHub Actions, `/api/health`, CI workflow, security headers + CSP, build info | The status page is live, and CI runs on push |
-| **8 — Polish & launch** | v1.0 | Lighthouse pass (mobile), accessibility sweep, README, `User_Training.md`, a final review, and the launch steps | Lighthouse targets met, or each exception written down |
+| **7 — Status & DevOps** | v0.8 | `/status`, checks and history, cron + GitHub Actions, `/api/health`, CI workflow, security headers + CSP, build info. The cron also prunes Ask Ryan's kept conversations past their retention (today that happens after each typed answer, so it waits while nobody asks) | The status page is live, and CI runs on push |
+| **8 — Polish & launch** | v1.0 | Lighthouse pass (mobile), accessibility sweep, README, `User_Training.md`, a final review, and the launch steps. Found in v0.7: the contact form and the ⌘K search use 14px text, so iOS Safari zooms in when they're tapped; they need 16px on phones, as Ask Ryan's box has | Lighthouse targets met, or each exception written down |
 
 ---
 

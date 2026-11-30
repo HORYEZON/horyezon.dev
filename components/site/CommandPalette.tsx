@@ -2,7 +2,7 @@
  * components/site/CommandPalette.tsx — the ⌘K / Ctrl+K palette.
  *
  * A quick way to any page, project, outside link or action (theme, copy
- * email). The items are built on the server (components/site/SiteHeader.tsx)
+ * email, Ask Ryan). The items are built on the server (components/site/SiteHeader.tsx)
  * and passed in, so the palette itself fetches nothing.
  *
  * Opens with ⌘K / Ctrl+K, "/" (when not typing), the header's search button,
@@ -16,6 +16,7 @@
 import { ArrowUpRight, CornerDownLeft, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { OPEN_ASK_RYAN } from "@/components/assistant/AskRyanLauncher";
 import { Kbd } from "@/components/ui/Badge";
 import { useLockBodyScroll } from "@/hooks/useLockBodyScroll";
 import { cn } from "@/lib/utils";
@@ -28,7 +29,7 @@ export type PaletteItem = {
   hint?: string;
   href?: string;
   external?: boolean;
-  action?: "toggle-theme" | "copy-email";
+  action?: "toggle-theme" | "copy-email" | "ask-ryan";
   /** Extra words that should find this item. */
   keywords?: string;
 };
@@ -120,6 +121,11 @@ export function CommandPalette({ items, email, open, onOpenChange }: CommandPale
       if (item.action === "toggle-theme") {
         applyTheme(!document.documentElement.classList.contains("dark"));
         onOpenChange(false);
+        return;
+      }
+      if (item.action === "ask-ryan") {
+        onOpenChange(false);
+        window.dispatchEvent(new Event(OPEN_ASK_RYAN));
         return;
       }
       if (item.action === "copy-email" && email) {

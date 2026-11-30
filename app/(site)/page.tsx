@@ -6,9 +6,10 @@
  * Each section can be switched off in Admin → Settings → Home, and hides
  * itself when it has nothing to show.
  */
-import { ArrowRight, DoorOpen, MapPin } from "lucide-react";
+import { ArrowRight, DoorOpen, MapPin, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
+import { AskRyanTrigger } from "@/components/assistant/AskRyanLauncher";
 import { ExperienceTimeline } from "@/components/experience/ExperienceTimeline";
 import { ContactBand, ServiceGrid, SkillGroups, TestimonialGrid } from "@/components/home/HomeBlocks";
 import { StatusTerminal } from "@/components/home/StatusTerminal";
@@ -16,8 +17,9 @@ import { ProjectCard } from "@/components/projects/ProjectCard";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ShipLogList } from "@/components/shiplog/ShipLogList";
 import { AvailabilityBadge } from "@/components/site/AvailabilityBadge";
-import { ButtonLink } from "@/components/ui/Button";
+import { ButtonLink, buttonClass } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Section";
+import { assistantWidget } from "@/lib/assistant/widget";
 import {
   getExperience,
   getFeaturedProjects,
@@ -52,6 +54,7 @@ export default async function HomePage() {
   ]);
   const { person, brand, home, features } = settings;
   const work = experience.filter((item) => item.kind === "WORK");
+  const askRyan = assistantWidget(settings);
 
   // Numbered in the order they appear, skipping hidden sections.
   let n = 0;
@@ -123,6 +126,11 @@ export default async function HomePage() {
                 <ButtonLink href="/museum" variant="secondary">
                   <DoorOpen size={15} aria-hidden="true" /> Enter the Museum Room
                 </ButtonLink>
+              ) : null}
+              {askRyan ? (
+                <AskRyanTrigger className={buttonClass("ghost")}>
+                  <Sparkles size={15} className="text-accent-text" aria-hidden="true" /> {askRyan.name}
+                </AskRyanTrigger>
               ) : null}
             </div>
           </div>

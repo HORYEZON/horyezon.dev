@@ -22,6 +22,7 @@ import {
   Quote,
   Rocket,
   Settings2,
+  Sparkles,
   Trash2,
   Wrench,
   X,
@@ -57,6 +58,7 @@ function navGroups(newMessages: number): Array<[string, NavItem[]]> {
       [
         { href: "/admin/messages", label: "Messages", icon: Inbox, badge: newMessages },
         { href: "/admin/scores", label: "Arcade scores", icon: Gamepad2 },
+        { href: "/admin/assistant", label: "Ask Ryan", icon: Sparkles },
       ],
     ],
     [

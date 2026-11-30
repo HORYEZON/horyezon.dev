@@ -242,12 +242,17 @@ model StatusCheck {
 
 // ─── Ask Ryan ────────────────────────────────────────────────────────────────
 
-/// Requests and tokens per day (Asia/Manila), for the daily cap.
+/// What Ask Ryan used per day (Manila): the daily cap reads it, Admin → Ask
+/// Ryan shows it. (Ported from KStudio's ChatbotUsageDaily.)
 model AssistantUsage {
-  day       String @id
-  requests  Int    @default(0)
-  tokensIn  Int    @default(0)
-  tokensOut Int    @default(0)
+  /// The Manila calendar day, "2026-11-30".
+  day              String @id
+  answers          Int    @default(0)
+  /// Questions turned away because the day's cap was reached.
+  capped           Int    @default(0)
+  failures         Int    @default(0)
+  promptTokens     Int    @default(0)
+  completionTokens Int    @default(0)
 }
 
 /// A kept conversation, with emails and phone numbers already removed.

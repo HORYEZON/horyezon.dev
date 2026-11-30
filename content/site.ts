@@ -71,4 +71,38 @@ export const builtInSite: SiteSettings = {
     assistant: true,
     status: true,
   },
+
+  assistant: {
+    mode: "ai",
+    name: "Ask Ryan",
+    greeting:
+      "Hi! I'm Ryan's assistant. Ask me about his work, the products, the stack, or working with Horyezon. English, Filipino or Taglish is fine.",
+    notes: "",
+    model: "openai/gpt-oss-20b",
+    dailyCap: 200,
+    saveTranscripts: true,
+    retentionDays: 30,
+    savedAnswers: [
+      {
+        question: "What does Ryan do?",
+        answer:
+          "Ryan is a senior full-stack AI engineer. He designs, builds and runs products end to end: the database and API, the interface (sometimes a whole 3D museum), the AI features, and the pipeline that ships it. More on [About](/about).",
+      },
+      {
+        question: "What has he built?",
+        answer:
+          "Five products so far: [Kalamari](/work/kalamari-arts) and [ScriptOverNovel](/work/scriptovernovel-music) (both live), [KStudio](/work/kstudio) (a SaaS in the making), [WORLD LINE](/work/world-line) (an engine) and [Questboard](/work/questboard) (planned). All of them are on [Work](/work).",
+      },
+      {
+        question: "Can I hire him?",
+        answer:
+          "Horyezon takes on a few projects at a time: AI features, full-stack products, 3D web and DevOps. The status is next to his name on the home page. Tell him about your project on [Contact](/contact).",
+      },
+      {
+        question: "What is the Museum Room?",
+        answer:
+          "A small 3D room with a door for every product. Walk up to a door and open it to step into that product's live site. Try it on [Museum](/museum).",
+      },
+    ],
+  },
 };

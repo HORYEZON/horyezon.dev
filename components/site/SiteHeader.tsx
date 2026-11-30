@@ -10,7 +10,7 @@ import { ALL_PAGES, PRIMARY_NAV, visibleNav } from "@/lib/site-nav";
 import type { PaletteItem } from "./CommandPalette";
 import { HeaderBar } from "./HeaderBar";
 
-function paletteItems(settings: SiteSettings, projects: Project[]): PaletteItem[] {
+function paletteItems(settings: SiteSettings, projects: Project[], assistantName: string | null): PaletteItem[] {
   const pages: PaletteItem[] = visibleNav(ALL_PAGES, settings.features).map((page) => ({
     id: `page:${page.href}`,
     group: "Go to",
@@ -56,6 +56,16 @@ function paletteItems(settings: SiteSettings, projects: Project[]): PaletteItem[
   const actions: PaletteItem[] = [
     { id: "action:theme", group: "Actions", label: "Toggle light / dark theme", action: "toggle-theme", keywords: "dark light mode" },
   ];
+  if (assistantName) {
+    actions.unshift({
+      id: "action:ask",
+      group: "Actions",
+      label: assistantName,
+      hint: "Questions about the work, answered",
+      action: "ask-ryan",
+      keywords: "ai chat assistant question help",
+    });
+  }
   if (settings.person.email) {
     actions.push({ id: "action:email", group: "Actions", label: "Copy email address", hint: settings.person.email, action: "copy-email" });
   }
@@ -63,13 +73,20 @@ function paletteItems(settings: SiteSettings, projects: Project[]): PaletteItem[
   return [...pages, ...work, ...actions, ...elsewhere];
 }
 
-export function SiteHeader({ settings, projects }: { settings: SiteSettings; projects: Project[] }) {
+type SiteHeaderProps = {
+  settings: SiteSettings;
+  projects: Project[];
+  /** The assistant's name when it's on (adds it to the palette), else null. */
+  assistantName: string | null;
+};
+
+export function SiteHeader({ settings, projects, assistantName }: SiteHeaderProps) {
   return (
     <HeaderBar
       shortName={settings.brand.shortName}
       knownAs={settings.person.knownAs}
       nav={visibleNav(PRIMARY_NAV, settings.features)}
-      paletteItems={paletteItems(settings, projects)}
+      paletteItems={paletteItems(settings, projects, assistantName)}
       email={settings.person.email}
     />
   );

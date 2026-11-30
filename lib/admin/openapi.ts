@@ -152,6 +152,38 @@ const otherPaths: OpenAPIV3.PathsObject = {
       requestBody: { required: true, content: json({ type: "object", additionalProperties: true }) },
       responses: { "200": { description: "{ settings }" }, "400": errorResponse("Invalid settings"), "503": errorResponse("The database isn't connected yet") },
     },
+    patch: {
+      security: adminSecurity,
+      tags: ["Admin · Settings"],
+      summary: "Save some sections of the site settings",
+      description:
+        "Top-level sections only (`brand`, `person`, `availability`, `socials`, `seo`, `home`, `features`, `assistant`); each one sent replaces the stored one whole, the rest stay as they are. The merged document is validated like PUT.",
+      requestBody: { required: true, content: json({ type: "object", additionalProperties: true, example: { availability: { status: "limited", note: "Booked until March" } } }) },
+      responses: { "200": { description: "{ settings }" }, "400": errorResponse("Invalid settings or an unknown section"), "503": errorResponse("The database isn't connected yet") },
+    },
+  },
+  "/admin/assistant": {
+    get: {
+      security: adminSecurity,
+      tags: ["Admin · Ask Ryan"],
+      summary: "Ask Ryan: connection, the last 14 days of usage and recent conversations",
+      description: "Its settings are the `assistant` section of /admin/settings.",
+      responses: { "200": { description: "{ connected, providers, usage, conversations }" }, "401": errorResponse("Not signed in") },
+    },
+  },
+  "/admin/assistant/test": {
+    post: {
+      security: adminSecurity,
+      tags: ["Admin · Ask Ryan"],
+      summary: "Ask the AI provider for a one-word reply",
+      description: "Tests the key and the model. `model` defaults to the saved one, so a new model can be tried before saving it.",
+      requestBody: { content: json({ type: "object", properties: { model: { type: "string", example: "openai/gpt-oss-20b" } } }) },
+      responses: {
+        "200": { description: "{ ok, ms, provider?, reply?, error? }: ok false carries the provider's error" },
+        "400": errorResponse("Not a model id"),
+        "503": errorResponse("No AI key is set"),
+      },
+    },
   },
   "/admin/uploads": {
     post: {

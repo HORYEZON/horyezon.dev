@@ -2,7 +2,7 @@
 
 A click-by-click guide to the site and its admin, written for people with no coding knowledge. It grows with each build phase.
 
-> **Status:** v0.6. The public site, the admin, the 3D Museum Room and the Arcade all work. Coming next: Ask Ryan (v0.7) and the live status page (v0.8).
+> **Status:** v0.7. The public site, the admin, the 3D Museum Room, the Arcade and Ask Ryan all work. Coming next: the live status page (v0.8).
 
 ---
 
@@ -72,6 +72,19 @@ Your score, your place on the board and your best score show at the end. Scores 
 
 **For the owner:** Admin → **Arcade scores** lists every score. Open one to change a rude name, or delete it (it goes to the Trash).
 
+### 1.7 Ask Ryan
+
+The **✦ Ask Ryan** button sits at the bottom right of every page, except in the Museum Room and inside a game. The home page has one under the name too, and ⌘K → **Ask Ryan** opens it anywhere.
+
+- **Tap a question** under the greeting for an instant answer.
+- **Or type your own** and press Enter (Shift+Enter for a new line). The answer appears as it's written. Links in it go to pages on this site.
+- **↺** starts a fresh chat; **✕** or Esc closes it. The chat stays while you move between pages, until the tab is closed.
+- On a phone it fills the screen. Following a link in an answer closes it so you can see the page.
+
+It's an AI: it answers from what's on this site and can be wrong. It won't quote prices; for hiring or a quote it points to the contact page. Emails and phone numbers typed into it are removed before anything is sent or kept.
+
+When it shows **saved answers** instead of a typing box, it's resting (switched to saved answers, no AI key yet, or the day's limit reached). The questions still answer, and the contact page always works.
+
 ## 2. The owner (Admin)
 
 ### 2.1 Signing in
@@ -134,7 +147,30 @@ Settings holds who you are (name, title, pitch, bio, photo, résumé PDF, public
 
 Press **Save settings** at the bottom.
 
-### 2.6 Trash, System and API docs
+### 2.6 Ask Ryan
+
+Admin → **Ask Ryan** (under Visitors).
+
+**At the top:** whether the AI is connected, whether the button shows on the site, and today's typed answers against the day's limit.
+
+**Settings** (press **Save** at the bottom):
+
+- **Mode:** *AI answers typed questions*, *Saved answers only*, or *Off* (no button). In AI mode it switches to the saved answers by itself when it has to (no key, the day's limit, the AI service down).
+- **Name** and **Greeting:** what the button and the first message say.
+- **Notes for the AI:** facts it should know beyond the site's pages, or how to answer. For example: "Booked until March 2027." Changes apply from the next question.
+- **Model:** the AI model's id. **Test this model** asks it for a one-word reply and shows how long it took, or the error. You can test a new model before saving it.
+- **Typed answers a day:** for all visitors together, counted in Manila days. 0 means saved answers only.
+- **Keep conversations** and **Keep them for (days):** whether typed questions and answers are saved for you to read below, and for how long. Visitors are told before their first question. Older ones are deleted automatically.
+
+**Saved answers:** up to 12 questions with their answers, shown as buttons in the chat. They answer instantly and cost nothing. Answers can use Markdown; link your own pages as `[Work](/work)`. **↑ ↓** reorder, **✕** removes, **Add a saved answer** adds one.
+
+**The last 14 days:** answers given, questions turned away at the limit, AI failures, and the tokens used (what the AI service counts).
+
+**Recent conversations:** the newest 30. Click one to read it. Emails and phone numbers already show as `[email]` and `[phone]`.
+
+**Setting it up:** Ask Ryan needs an AI key to answer typed questions. Create a free key at console.groq.com → **API Keys**, put it in Vercel → Settings → Environment Variables as `GROQ_API_KEY`, and redeploy. Then press **Test this model**.
+
+### 2.7 Trash, System and API docs
 
 - **Trash:** everything deleted. **Restore** puts it back exactly as it was. **Delete for good** can't be undone.
 - **System:** each service's live state, the build that's running, and which settings variables are present. It shows whether each is set, never its value.
