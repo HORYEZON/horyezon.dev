@@ -1,6 +1,6 @@
 {
   "name": "horyezon.dev",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "license": "Apache-2.0",
   "description": "Horyezon Indie Solutions Inc. — the brand site for Horyezon's products and the portfolio of John Ryan Briz.",
@@ -51,6 +51,7 @@
     "autoprefixer": "10.5.0",
     "eslint": "8.57.1",
     "eslint-config-next": "15.0.3",
+    "openapi-types": "12.1.3",
     "postcss": "8.5.14",
     "prettier": "3.9.6",
     "prisma": "7.9.1",

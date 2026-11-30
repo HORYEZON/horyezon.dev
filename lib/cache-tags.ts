@@ -1,0 +1,17 @@
+/**
+ * lib/cache-tags.ts — the Next.js data-cache tags, in one place.
+ *
+ * A read is cached under a tag; a write calls revalidateTag(tag) so the next
+ * read is fresh. Keeping the names here means a writer can't misspell the tag
+ * its readers use.
+ */
+export const CACHE_TAGS = {
+  /** Everything in content/ and its database tables, plus site settings. */
+  content: "content",
+  /** The contact inbox (admin counts). */
+  messages: "messages",
+  /** Status checks and uptime history. */
+  status: "status",
+  /** Arcade leaderboards. */
+  leaderboard: "leaderboard",
+} as const;

@@ -6,9 +6,21 @@
  *     joins them in Phase 7, once every feature that needs an origin exists.)
  *  2. Images are served as they are: pre-sized WebP from R2, so the Vercel
  *     image optimizer and its monthly quota are never involved.
- *  3. BUILD_TIME, baked in at build so the footer can say when this deploy was made.
+ *  3. BUILD_TIME and BUILD_COMMIT, baked in at build so the footer can say
+ *     which deploy you're looking at. On Vercel the commit comes from
+ *     VERCEL_GIT_COMMIT_SHA instead (lib/env.ts prefers it).
  */
+import { execSync } from "node:child_process";
 import type { NextConfig } from "next";
+
+/** The current git commit, for local builds. Empty outside a git checkout. */
+function gitCommit(): string {
+  try {
+    return execSync("git rev-parse HEAD", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+  } catch {
+    return "";
+  }
+}
 
 const securityHeaders = [
   // Browsers must not guess a file's type from its contents.
@@ -29,9 +41,24 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  experimental: {
+    // Puts the (small, purged) stylesheet inside the HTML instead of a
+    // separate render-blocking request: about 130–270ms off the first paint
+    // on Lighthouse's simulated phone.
+    inlineCss: true,
+  },
   images: { unoptimized: true },
   env: {
     BUILD_TIME: new Date().toISOString(),
+    BUILD_COMMIT: process.env.VERCEL_GIT_COMMIT_SHA || gitCommit(),
+  },
+  // The share cards read their fonts off disk (lib/og.tsx). They're drawn at
+  // build, but a card redrawn after an admin save runs inside a function that
+  // has no public/ folder unless the files are traced in here (kalamari lesson).
+  outputFileTracingIncludes: {
+    "/opengraph-image": ["./public/fonts/SpaceGrotesk-*.ttf"],
+    // A per-project card's route gets a hash suffix (/work/[slug]/opengraph-image-xxxx), hence the glob.
+    "/work/**": ["./public/fonts/SpaceGrotesk-*.ttf"],
   },
   async headers() {
     return [

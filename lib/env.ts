@@ -33,6 +33,8 @@ function resolveSiteUrl(): string {
 export const env = {
   siteUrl: resolveSiteUrl(),
   isProduction: process.env.NODE_ENV === "production",
+  /** Running on Vercel (set there at build and at runtime). */
+  isVercel: Boolean(read("VERCEL")),
 
   /** Neon: the pooled URL (runtime). DIRECT_URL is only read by prisma.config.ts. */
   databaseUrl: read("DATABASE_URL"),
@@ -80,12 +82,17 @@ export const env = {
   /** Salt for hashing visitor IPs before they're stored or rate-limited. */
   ipHashSalt: read("IP_HASH_SALT") ?? read("AUTH_SECRET") ?? "horyezon-dev-salt",
 
-  /** What's running: shown in the footer and Admin → System. */
+  /**
+   * What's running: shown in the footer and Admin → System. BUILD_TIME and
+   * BUILD_COMMIT come from next.config.ts `env`, which Next.js inlines at
+   * build time, so they must be read as plain `process.env.X` (a dynamic
+   * lookup like read("BUILD_TIME") would find nothing at runtime).
+   */
   build: {
-    commit: read("VERCEL_GIT_COMMIT_SHA"),
+    commit: read("VERCEL_GIT_COMMIT_SHA") ?? (process.env.BUILD_COMMIT || undefined),
     branch: read("VERCEL_GIT_COMMIT_REF"),
     environment: read("VERCEL_ENV") ?? process.env.NODE_ENV ?? "development",
-    time: read("BUILD_TIME"), // set by next.config.ts at build time
+    time: process.env.BUILD_TIME || undefined,
     region: read("VERCEL_REGION"),
   },
 } as const;

@@ -4,7 +4,7 @@
 
 - v0.1 → Foundation (build plan Phase 0)
 - v0.2 → Content & data (Phase 1)
-- v0.3 → Public site *(planned, Phase 2)*
+- v0.3 → Public site (Phase 2)
 - v0.4 → Admin *(planned, Phase 3)*
 - v0.5 → Museum Room *(planned, Phase 4)*
 - v0.6 → Arcade *(planned, Phase 5)*
@@ -15,6 +15,64 @@
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-11-30 — v0.3 Public site (Phase 2)
+
+**What landed**
+
+- **Pages** (`app/(site)/`, sharing one header/footer layout):
+  - the home page: a hero with the `$ horyezon ps` terminal (every product's version and status), selected work, services, the latest releases, the stack, experience, testimonials and a call to action;
+  - `/work`, with a status filter;
+  - `/work/[slug]` case studies: facts, metrics, overview, highlights, how it's built, gallery, recent releases, previous and next;
+  - `/about`, `/contact`, and `/log` with an RSS feed;
+  - placeholder pages for `/museum` (its doors in 2D, which become the 3D room's fallback in v0.5), `/play` and `/status`.
+- **Design system in code:**
+  - `components/ui/`: Button and ButtonLink, Badge, StatusDot, Chip, Kbd, Section and PageHeader, Icon, and Markdown, a renderer over KStudio's ported parser in `lib/markdown.ts`, extended with headings, code blocks, quotes and external links for admin content (never HTML).
+  - Generated project covers (grid, glow, rings and initials in the project's colour) until screenshots are uploaded.
+- **⌘K / Ctrl+K command palette** (`components/site/CommandPalette.tsx`): pages, projects, live sites, socials, a theme switch and "copy email". Also opened with `/`. It's a modal dialog with combobox and listbox semantics, locks scrolling (`useLockBodyScroll`, ported from kalamari) and gives focus back on close.
+- **Header and footer:** active links, a mobile menu, a light/dark toggle (applied before first paint), and the build's commit and time in the footer. Locally the commit comes from `git rev-parse`; on Vercel, from `VERCEL_GIT_COMMIT_SHA`.
+- **`POST /api/contact`**, documented in `lib/openapi.ts`:
+  - checks the request came from this site, rate-limits to 5 per 10 minutes per hashed IP (the limiter is ported from kalamari), and validates with the form's own schema (`lib/contact.ts`);
+  - answers a filled honeypot or a too-fast send with a quiet `ok`;
+  - saves to `Message`, then sends an optional Resend alert (`lib/email.ts`, plain `fetch`).
+  - `lib/http.ts` holds the shared route helpers.
+- **SEO:**
+  - per-page metadata and canonical URLs, `sitemap.xml` (it follows the feature switches) and `robots.txt`;
+  - JSON-LD: Person, Organization, ProfilePage, CreativeWork;
+  - share cards drawn at build (`lib/og.tsx`, Space Grotesk `.ttf` from scriptovernovel.music): one for the site, and one per project in its colour.
+
+**Verified**
+
+- Every route answers 200, and an unknown one 404.
+- `/api/contact`, against the local Postgres:
+  - a valid message is saved;
+  - bad fields get a 400 that names each field;
+  - a cross-site post gets a 403, and the 6th post in 10 minutes gets a 429;
+  - the honeypot and too-fast posts get `ok`, and nothing is saved.
+- **Browser checks** (Playwright over Chrome):
+  - ⌘K opens the palette and locks the page, typing filters, and Enter navigates;
+  - `/` plus "toggle" switches and saves the theme;
+  - the Work filter shows 2 Live;
+  - the mobile menu opens, closes when a link is followed, and releases the scroll lock;
+  - no console errors, and no horizontal overflow at 390px.
+- **Lighthouse 12, mobile, production build:** `/` 98 / 100 / 100 / 100, `/work/kalamari-arts` 98–99 / 100 / 100 / 100, `/contact` and `/log` 98 / 100 / 100 / 100.
+  - Before the fixes below: 98 / 100 / 100 / 100, with a render-blocking stylesheet (about 270ms) and three link-name mismatches.
+
+**Decisions made along the way**
+
+- `experimental.inlineCss`: the purged stylesheet goes inside the HTML, which removed the only render-blocking request.
+- Link names start with their visible text (WCAG 2.5.3). The brand links dropped their `aria-label`, and "Live" became `Live: <project>, opens in a new tab`.
+- Vercel Analytics loads only on Vercel (`env.isVercel`). Elsewhere its script 404s and fills the console.
+- Both Geist faces stay preloaded. Without the mono preload, the score didn't move and a 0.001 layout shift appeared.
+- The honeypot is **accepted** by the schema, so the API can answer it quietly. Rejecting it with a field error told a bot about the trap; a test pins this.
+- The mobile menu closes when a link is clicked. Waiting for the new page left it over the page for a moment.
+
+**Follow-ups**
+
+- The simulated LCP is 2.2–2.3s, while the observed one is about 50ms. Lantern charges the framework JS and fonts to the critical path. Revisit in Phase 8.
+- The contact form shows "not connected yet" until `DATABASE_URL` is set, because messages need the database.
 
 ---
 

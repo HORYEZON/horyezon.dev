@@ -11,6 +11,7 @@
  */
 import "server-only";
 import { unstable_cache } from "next/cache";
+import { CACHE_TAGS } from "@/lib/cache-tags";
 import {
   loadExperience,
   loadProjects,
@@ -23,7 +24,7 @@ import {
 import type { Project, ShipLogEntry, Skill } from "./types";
 
 /** The cache tag every content read carries. Revalidate it after any write. */
-export const CONTENT_TAG = "content";
+export const CONTENT_TAG = CACHE_TAGS.content;
 
 /** How long a cached read lives without a write (seconds). */
 const REVALIDATE_SECONDS = 300;
