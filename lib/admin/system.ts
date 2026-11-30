@@ -1,0 +1,98 @@
+/**
+ * lib/admin/system.ts — the health report behind Admin → System and the
+ * dashboard's setup checklist. (Pattern from kalamari's SystemHealthPanel.)
+ *
+ * It checks what's configured, actually reaches the database and the bucket
+ * (with timings), and reports the running build. It never includes a secret's
+ * value: variables are reported as set / not set.
+ */
+import "server-only";
+import { Prisma } from "@prisma/client";
+import nextPackage from "next/package.json";
+import { db } from "@/lib/db";
+import { env, features, variablePresence } from "@/lib/env";
+import { pingBucket } from "@/lib/storage/r2";
+
+export type Check = {
+  name: string;
+  /** "ok" works · "off" not configured (optional) · "error" configured but failing */
+  state: "ok" | "off" | "error";
+  detail: string;
+  /** What to do about it, when it isn't ok. */
+  fix?: string;
+};
+
+async function pingDatabase(): Promise<{ ok: boolean; ms: number; error?: string }> {
+  const started = Date.now();
+  try {
+    await db!.$queryRaw`SELECT 1`;
+    return { ok: true, ms: Date.now() - started };
+  } catch (error) {
+    return { ok: false, ms: Date.now() - started, error: error instanceof Error ? error.message.split("\n")[0] : String(error) };
+  }
+}
+
+export async function healthChecks(): Promise<Check[]> {
+  const [database, storage] = await Promise.all([
+    features.database ? pingDatabase() : null,
+    features.uploads ? pingBucket() : null,
+  ]);
+
+  const checks: Check[] = [
+    database
+      ? database.ok
+        ? { name: "Database (Neon)", state: "ok", detail: `Connected · ${database.ms} ms` }
+        : { name: "Database (Neon)", state: "error", detail: database.error ?? "Unreachable", fix: "Check DATABASE_URL, and that `yarn db:push` has run." }
+      : {
+          name: "Database (Neon)",
+          state: "off",
+          detail: "Not connected: the site serves its built-in content, and the admin is read-only.",
+          fix: "Set DATABASE_URL and DIRECT_URL, then run `yarn db:push` and `yarn db:seed`.",
+        },
+    features.admin
+      ? { name: "Admin sign-in", state: "ok", detail: `Owner: ${env.auth.adminEmail}` }
+      : { name: "Admin sign-in", state: "off", detail: "Not set up.", fix: "Run `yarn admin:password`; set AUTH_SECRET, ADMIN_EMAIL and ADMIN_PASSWORD_HASH." },
+    storage
+      ? storage.ok
+        ? { name: "Uploads (Cloudflare R2)", state: "ok", detail: `Bucket reachable · ${storage.ms} ms` }
+        : { name: "Uploads (Cloudflare R2)", state: "error", detail: storage.error ?? "Unreachable", fix: "Check the five R2_* variables and the token's permissions." }
+      : { name: "Uploads (Cloudflare R2)", state: "off", detail: "Image fields take pasted URLs instead.", fix: "Set the five R2_* variables (see .env.example)." },
+    features.ai
+      ? { name: "Ask Ryan (AI)", state: "ok", detail: `${new URL(env.ai.baseUrl).host} · ${env.ai.model}` }
+      : { name: "Ask Ryan (AI)", state: "off", detail: "Answers from saved answers only.", fix: "Set GROQ_API_KEY (free tier at console.groq.com)." },
+    features.emailAlerts
+      ? { name: "Email alerts (Resend)", state: "ok", detail: `New messages are emailed to ${env.email.notifyTo}` }
+      : { name: "Email alerts (Resend)", state: "off", detail: "Messages are saved, not emailed.", fix: "Set RESEND_API_KEY, CONTACT_FROM_EMAIL and CONTACT_NOTIFY_EMAIL." },
+    features.cron
+      ? { name: "Status checks (cron)", state: "ok", detail: "CRON_SECRET is set." }
+      : { name: "Status checks (cron)", state: "off", detail: "No uptime history yet.", fix: "Set CRON_SECRET (Vercel Cron uses it automatically)." },
+    {
+      name: "Site URL",
+      state: env.siteUrl.startsWith("http://localhost") && env.isProduction && env.isVercel ? "error" : "ok",
+      detail: env.siteUrl,
+      fix: "Set NEXT_PUBLIC_SITE_URL to the real domain.",
+    },
+  ];
+  return checks;
+}
+
+export function buildInfo() {
+  return {
+    commit: env.build.commit ?? null,
+    branch: env.build.branch ?? null,
+    environment: env.build.environment,
+    builtAt: env.build.time ?? null,
+    region: env.build.region ?? null,
+    node: process.version,
+    next: nextPackage.version,
+    prisma: Prisma.prismaVersion.client,
+  };
+}
+
+export async function systemReport() {
+  return {
+    checks: await healthChecks(),
+    variables: variablePresence(),
+    build: buildInfo(),
+  };
+}

@@ -2,7 +2,7 @@
 
 A click-by-click guide to the site and its admin, written for people with no coding knowledge. It grows with each build phase.
 
-> **Status:** v0.3. The public site works: home, work and case studies, about, contact, the ship log, and the Museum Room's doors in 2D. The admin arrives in v0.4, the 3D Museum Room in v0.5, the Arcade in v0.6, Ask Ryan in v0.7 and the live status page in v0.8.
+> **Status:** v0.4. The public site and the admin both work. Coming next: the 3D Museum Room (v0.5), the Arcade (v0.6), Ask Ryan (v0.7) and the live status page (v0.8).
 
 ---
 
@@ -50,4 +50,68 @@ For now, **Museum** shows a door for each product. Click a door to enter that pr
 
 ## 2. The owner (Admin)
 
-*Arrives with the admin (v0.4).*
+### 2.1 Signing in
+
+Go to **/admin** (for example `https://horyezon.dev/admin`). The first time, the page shows three setup steps instead of a form:
+
+1. In the project folder, run `yarn admin:password` and type your password twice (12+ characters; nothing shows as you type).
+2. Copy the lines it prints into `.env`, and into Vercel → Settings → Environment Variables. Set `ADMIN_EMAIL` to the email you'll sign in with.
+3. Restart (or redeploy), then sign in with that email and password.
+
+After 5 wrong tries, sign-in waits 15 minutes. **Sign out** is at the bottom of the menu.
+
+### 2.2 The dashboard
+
+- **The four numbers:** projects on the site, releases, experience drafts waiting for you, and new messages. Click one to go there.
+- **Setup** lists each service: **OK** (working), **Off** (not set up; the line under it says how) or **Error** (set up but failing).
+- **Latest messages:** the five newest.
+
+### 2.3 Editing content
+
+Projects, Ship log, Experience, Services, Skills and Testimonials all work the same way.
+
+**The list:**
+
+- **Search** filters as you type.
+- **Published** is a switch. Off makes it a *draft*: saved, but not on the site. It takes effect immediately.
+- **↑ ↓** change the order on the site. Clear the search first.
+- **Pencil:** edit. **↗:** see it on the site. **Bin:** move it to the Trash.
+
+**The form:**
+
+1. Fields with a red **\*** are required. The grey line under a field explains it.
+2. **Markdown** fields (Overview, How it's built, Bio) have **Write / Preview** tabs. Use `**bold**`, `*italic*`, `- lists`, `[link text](https://…)` and `# headings`.
+3. **Dates:** type one (`Sep 23, 2026` or `2026-09-23`) or click the calendar icon. **Today** fills in today.
+4. **Lists** (Highlights, Bullets): one item per line. **Tags** (Stack): type one and press Enter. **Headline numbers:** up to 8, for example `890+` and `Commits`.
+5. **Images:** **Upload** a file once R2 is set up, or paste an image URL. Uploads are shrunk and converted to WebP automatically.
+6. Press **Save** at the bottom. **● Unsaved changes** means you haven't yet. The site shows the change right away.
+
+**About each type:**
+
+- **Projects:** the slug is the address (`/work/<slug>`). It's filled in from the name for a new project, and you can change it.
+  - **Featured** puts a project on the home page.
+  - **Museum Room door:** switch the door on or off, and choose where it leads. Empty means the live site; with no live site, it's a "Coming soon" door to the case study.
+- **Ship log:** add one when you ship. Pick the product, the version (`v7.9`) and a one-line "what shipped".
+- **Experience:** the four placeholders are drafts. Fill each in with the real role, school or certificate, then switch **Published** on. Delete the ones you don't need.
+
+### 2.4 Messages
+
+Each contact-form message lands here. Opening one marks it read.
+
+- **Reply** opens your email app, addressed to the sender.
+- **Archive** tidies it away (it's under the **Archived** tab).
+- The envelope icon marks it new again. The bin moves it to the Trash.
+
+When Resend is set up (see Admin → System), you also get an email for each new message.
+
+### 2.5 Settings
+
+Settings holds who you are (name, title, pitch, bio, photo, résumé PDF, public email), your availability (green, amber or grey, plus its words) and your social links, which you can reorder. It also holds the search-engine title and description, which home sections show, and four feature switches: Museum Room, Arcade, Ask Ryan and Status. Switching a feature off hides its page and every link to it.
+
+Press **Save settings** at the bottom.
+
+### 2.6 Trash, System and API docs
+
+- **Trash:** everything deleted. **Restore** puts it back exactly as it was. **Delete for good** can't be undone.
+- **System:** each service's live state, the build that's running, and which settings variables are present. It shows whether each is set, never its value.
+- **API docs:** every API route, with **Try it out**. Scripts and CI can use the same API with an `x-api-key` header once `API_SECRET_KEY` is set.

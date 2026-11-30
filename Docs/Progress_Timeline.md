@@ -5,7 +5,7 @@
 - v0.1 → Foundation (build plan Phase 0)
 - v0.2 → Content & data (Phase 1)
 - v0.3 → Public site (Phase 2)
-- v0.4 → Admin *(planned, Phase 3)*
+- v0.4 → Admin (Phase 3)
 - v0.5 → Museum Room *(planned, Phase 4)*
 - v0.6 → Arcade *(planned, Phase 5)*
 - v0.7 → Ask Ryan *(planned, Phase 6)*
@@ -15,6 +15,64 @@
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-11-30 — v0.4 Admin (Phase 3)
+
+**What landed**
+
+- **Sign-in:** NextAuth v5 (Credentials, JWT) for one owner account defined by env.
+  - `ADMIN_EMAIL` + `ADMIN_PASSWORD_HASH`: scrypt, made by `yarn admin:password`. There's no `$` in the hash, because Next's `.env` loader expands `$`.
+  - `AUTH_SECRET` signs the session cookie.
+  - Login is rate-limited (5 per 15 minutes per IP), and a wrong email and a wrong password take the same time to answer.
+  - `middleware.ts` guards `/admin`. Without `AUTH_SECRET` it sends every admin page to a login page that explains the setup, instead of letting NextAuth 500.
+  - The pattern is ported from kalamari's `auth.config.ts` / `middleware.ts`.
+- **One registry for every content type** (`lib/admin/resources.ts`): projects, ship log, experience, services, skills, testimonials, messages. From it come:
+  - `lib/admin/schema.ts`: validation that also converts form values to database values (`""` → null, `YYYY-MM-DD` → Date, list blanks dropped), with read-only fields never written;
+  - the REST routes (`/api/admin/[resource]`, `/[id]`, `/[id]/restore`, `/reorder`), guarded by `requireAdmin()`: a session cookie with a same-origin check on writes, or `x-api-key` = `API_SECRET_KEY`;
+  - the OpenAPI paths (`lib/admin/openapi.ts`, 52 operations in Swagger UI);
+  - the admin UI: `ResourceTable` (search, Published switch, ↑ ↓, delete) and `ResourceForm` (sections, help, field errors, unsaved-changes guard, View on site).
+- **Data access** (`lib/admin/data.ts`): drafts and the Trash are visible here, never cached. Delete takes two steps, the Trash and then for good. Prisma's unique-slug and missing-row errors become clear 409/404 messages. Every write clears the `content` cache tag, so the public site shows it at once.
+- **Uploads to R2** (`lib/storage/`):
+  - The client is ported from kalamari. The server signs one exact path for 10 minutes and the browser PUTs the file straight to R2.
+  - Images are resized to WebP (1920px, q0.85) in the browser first, so no `sharp` on the server.
+  - No SVG, since it can carry scripts. Without R2, image fields take a pasted URL.
+- **Pages:**
+  - the dashboard: counts, the live Setup checklist and the latest messages;
+  - Messages, an inbox where opening a message marks it read, plus reply, archive and delete;
+  - Settings, the whole document saved at once with errors keyed per field (`person.email`);
+  - System: live database ping, R2 head-bucket, variables (names only) and the build;
+  - Trash, and API docs (Swagger UI).
+- **House primitives ported from kalamari:** `AdminSelect`, `AdminDatePicker` + `CalendarPanel` (type a date or pick it, and never `new Date("YYYY-MM-DD")`, which is the wrong day east of UTC) and `AdminConfirmModal` (scroll lock, Escape), all re-coloured for this site, plus a small dependency-free toast.
+
+**Verified**
+
+- **52 unit tests.** Every built-in project passes the create schema, form values convert correctly, bad values come back with per-field errors, read-only fields are dropped, and every resource's sections name its fields exactly once.
+- **The browser run (Playwright) against the local Postgres:**
+  - a deep link redirects to login, and a wrong password shows its message;
+  - signing in returns to the deep link;
+  - editing a project's tagline shows on `/work/kalamari-arts` at once;
+  - unpublishing Questboard hides it from `/work`;
+  - reordering works;
+  - a release is created, shows on `/log`, goes to the Trash, is restored, then is deleted for good;
+  - a settings change shows on the home page, and a bad email shows its field error;
+  - the inbox lists 2 messages, and System shows the database OK in 3ms;
+  - Swagger renders 52 operations.
+- **Without a database:** lists are built-in (read-only), and create and uploads answer 503 with what to set.
+- **Without admin variables:** `/admin` redirects to the setup instructions, and the API answers 401. No errors logged.
+
+**Decisions made along the way**
+
+- **One owner account from env, no user table.** It works before Neon exists. A second admin or TOTP can come later, as in kalamari.
+- **The login email field is controlled.** React 19 resets a form's uncontrolled fields after every action, so a wrong password was wiping the email (the browser test caught it).
+- **The Auth.js logger turns a failed sign-in into one warning line** instead of an `[auth][error]` stack trace. It matches on `error.type`, because class names are minified in production.
+- **NextAuth's `callbackUrl` is a full URL.** Only its path is kept, and only if it's inside `/admin`, so a crafted link can't redirect anywhere else.
+- **Generated admin over hand-written pages.** One registry keeps the forms, validation, routes and docs from drifting apart, and makes adding a field a three-line change.
+
+**Follow-ups**
+
+- The build warns about `jose`'s `CompressionStream` in the middleware bundle. It's a known NextAuth upstream warning, not an error; kalamari has it too.
 
 ---
 

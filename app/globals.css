@@ -80,6 +80,11 @@
   .kicker {
     @apply font-mono text-xs uppercase tracking-[0.18em] text-subtle;
   }
+
+  /* Every admin text field, select and date picker shares this look. */
+  .admin-input {
+    @apply w-full rounded-lg border bg-panel px-3 py-2 text-sm text-fg outline-none transition-colors placeholder:text-subtle focus:border-accent/70 focus:ring-2 focus:ring-accent/20 disabled:cursor-not-allowed disabled:opacity-60;
+  }
 }
 
 /* Motion is decoration here: anyone who asks for less gets none. */

@@ -1,0 +1,191 @@
+/**
+ * lib/admin/openapi.ts — the admin API's OpenAPI paths, built from the
+ * resource registry so the docs can't drift from the routes.
+ *
+ * lib/openapi.ts holds the public routes and assembles the full document.
+ */
+import type { OpenAPIV3 } from "openapi-types";
+import { adminSecurity, errorResponse, okResponse } from "@/lib/openapi";
+import { RESOURCES, type Field, type ResourceDef } from "./resources";
+
+function fieldToSchema(field: Field): OpenAPIV3.SchemaObject {
+  const base = (schema: OpenAPIV3.SchemaObject): OpenAPIV3.SchemaObject => ({
+    ...schema,
+    description: field.help ?? field.label,
+    ...(field.nullable ? { nullable: true } : {}),
+    ...(field.readOnly ? { readOnly: true } : {}),
+  });
+  switch (field.type) {
+    case "boolean":
+      return base({ type: "boolean" });
+    case "number":
+      return base({ type: "integer" });
+    case "date":
+      return base({ type: "string", format: "date", example: "2026-11-30" });
+    case "url":
+    case "image":
+      return base({ type: "string", format: "uri" });
+    case "email":
+      return base({ type: "string", format: "email" });
+    case "select":
+    case "icon":
+      return base({ type: "string", enum: (field.options ?? []).map((option) => option.value) });
+    case "color":
+      return base({ type: "string", pattern: "^#[0-9a-fA-F]{6}$", example: "#7AD6FA" });
+    case "tags":
+    case "list":
+    case "images":
+      return base({ type: "array", items: { type: "string" } });
+    case "metrics":
+      return base({
+        type: "array",
+        items: { type: "object", required: ["label", "value"], properties: { label: { type: "string" }, value: { type: "string" } } },
+      });
+    default:
+      return base({ type: "string" });
+  }
+}
+
+function inputSchema(resource: ResourceDef, partial: boolean): OpenAPIV3.SchemaObject {
+  const writable = resource.fields.filter((field) => !field.readOnly);
+  return {
+    type: "object",
+    properties: Object.fromEntries(writable.map((field) => [field.name, fieldToSchema(field)])),
+    ...(partial ? {} : { required: writable.filter((field) => field.required).map((field) => field.name) }),
+  };
+}
+
+const rowSchema: OpenAPIV3.SchemaObject = {
+  type: "object",
+  description: "The stored row: every field, plus id, createdAt, updatedAt and deletedAt",
+  additionalProperties: true,
+};
+
+const json = (schema: OpenAPIV3.SchemaObject) => ({ "application/json": { schema } });
+
+const idParam: OpenAPIV3.ParameterObject = { name: "id", in: "path", required: true, schema: { type: "string" } };
+
+function resourcePaths(resource: ResourceDef): OpenAPIV3.PathsObject {
+  const tags = [`Admin · ${resource.label}`];
+  const base = `/admin/${resource.key}`;
+  const common = { security: adminSecurity, tags };
+  const errors = {
+    "400": errorResponse("Invalid fields"),
+    "401": errorResponse("Not signed in / bad API key"),
+    "404": errorResponse("Not found"),
+    "503": errorResponse("The database isn't connected yet"),
+  };
+
+  const paths: OpenAPIV3.PathsObject = {
+    [base]: {
+      get: {
+        ...common,
+        summary: `List ${resource.label.toLowerCase()}`,
+        description: `${resource.description} Drafts included; the Trash only with ?trash=1. Without a database, the built-in content (source: "built-in").`,
+        parameters: [{ name: "trash", in: "query", schema: { type: "string", enum: ["1"] } }],
+        responses: {
+          "200": {
+            description: "The rows",
+            content: json({
+              type: "object",
+              properties: { rows: { type: "array", items: rowSchema }, source: { type: "string", enum: ["database", "built-in"] } },
+            }),
+          },
+          ...errors,
+        },
+      },
+      ...(resource.creatable
+        ? {
+            post: {
+              ...common,
+              summary: `Add a ${resource.singular.toLowerCase()}`,
+              requestBody: { required: true, content: json(inputSchema(resource, false)) },
+              responses: { "201": { description: "Created", content: json({ type: "object", properties: { row: rowSchema } }) }, ...errors, "409": errorResponse("A unique field is taken") },
+            },
+          }
+        : {}),
+    },
+    [`${base}/{id}`]: {
+      get: { ...common, summary: `One ${resource.singular.toLowerCase()}`, parameters: [idParam], responses: { "200": { description: "The row", content: json({ type: "object", properties: { row: rowSchema } }) }, ...errors } },
+      patch: {
+        ...common,
+        summary: `Update a ${resource.singular.toLowerCase()}`,
+        description: "Only the fields sent are changed.",
+        parameters: [idParam],
+        requestBody: { required: true, content: json(inputSchema(resource, true)) },
+        responses: { "200": { description: "Updated", content: json({ type: "object", properties: { row: rowSchema } }) }, ...errors },
+      },
+      delete: {
+        ...common,
+        summary: `Move a ${resource.singular.toLowerCase()} to the Trash`,
+        description: "With ?permanent=1, deletes for good: only a row already in the Trash.",
+        parameters: [idParam, { name: "permanent", in: "query", schema: { type: "string", enum: ["1"] } }],
+        responses: { "200": okResponse, ...errors, "409": errorResponse("Not in the Trash yet") },
+      },
+    },
+    [`${base}/{id}/restore`]: {
+      post: { ...common, summary: `Restore a ${resource.singular.toLowerCase()} from the Trash`, parameters: [idParam], responses: { "200": { description: "Restored", content: json({ type: "object", properties: { row: rowSchema } }) }, ...errors } },
+    },
+  };
+
+  if (resource.sortable) {
+    paths[`${base}/reorder`] = {
+      post: {
+        ...common,
+        summary: `Reorder ${resource.label.toLowerCase()}`,
+        requestBody: { required: true, content: json({ type: "object", required: ["ids"], properties: { ids: { type: "array", items: { type: "string" } } } }) },
+        responses: { "200": okResponse, ...errors },
+      },
+    };
+  }
+  return paths;
+}
+
+const otherPaths: OpenAPIV3.PathsObject = {
+  "/admin/settings": {
+    get: { security: adminSecurity, tags: ["Admin · Settings"], summary: "The site settings", responses: { "200": { description: "{ settings, source }" }, "401": errorResponse("Not signed in") } },
+    put: {
+      security: adminSecurity,
+      tags: ["Admin · Settings"],
+      summary: "Save the site settings",
+      description: "The whole document, validated strictly (lib/content/site.ts). Field errors come back keyed by path, e.g. `person.email`.",
+      requestBody: { required: true, content: json({ type: "object", additionalProperties: true }) },
+      responses: { "200": { description: "{ settings }" }, "400": errorResponse("Invalid settings"), "503": errorResponse("The database isn't connected yet") },
+    },
+  },
+  "/admin/uploads": {
+    post: {
+      security: adminSecurity,
+      tags: ["Admin · Uploads"],
+      summary: "Get a signed URL to upload one file to R2",
+      requestBody: {
+        required: true,
+        content: json({
+          type: "object",
+          required: ["fileName", "contentType", "size"],
+          properties: {
+            fileName: { type: "string" },
+            contentType: { type: "string", enum: ["image/webp", "image/jpeg", "image/png", "image/gif", "image/avif", "application/pdf"] },
+            size: { type: "integer", description: "Bytes (images ≤ 8 MB, PDFs ≤ 10 MB)" },
+            folder: { type: "string", enum: ["projects", "people", "resume", "misc"] },
+          },
+        }),
+      },
+      responses: {
+        "200": { description: "PUT the file to uploadUrl with the same Content-Type and Cache-Control, then save publicUrl", content: json({ type: "object", properties: { uploadUrl: { type: "string" }, publicUrl: { type: "string" }, contentType: { type: "string" }, cacheControl: { type: "string" } } }) },
+        "413": errorResponse("Too big"),
+        "503": errorResponse("R2 isn't set up yet"),
+      },
+    },
+  },
+  "/admin/system": {
+    get: { security: adminSecurity, tags: ["Admin · System"], summary: "Health checks, variables (set or not) and the running build", responses: { "200": { description: "{ checks, variables, build }" } } },
+  },
+  "/openapi.json": {
+    get: { security: adminSecurity, tags: ["Admin · System"], summary: "This document", responses: { "200": { description: "OpenAPI 3.0" } } },
+  },
+};
+
+export function adminPaths(): OpenAPIV3.PathsObject {
+  return Object.assign({}, ...RESOURCES.map(resourcePaths), otherPaths);
+}

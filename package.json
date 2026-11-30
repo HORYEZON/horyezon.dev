@@ -1,6 +1,6 @@
 {
   "name": "horyezon.dev",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "license": "Apache-2.0",
   "description": "Horyezon Indie Solutions Inc. — the brand site for Horyezon's products and the portfolio of John Ryan Briz.",
@@ -19,7 +19,8 @@
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
-    "db:local": "prisma dev --name horyezon-local"
+    "db:local": "prisma dev --name horyezon-local",
+    "admin:password": "tsx scripts/admin-password.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1132.0",

@@ -9,7 +9,7 @@ The brand site of **Horyezon Indie Solutions Inc.** and the portfolio of **John 
 ![Neon](https://img.shields.io/badge/Neon-00E599?style=flat&logo=neon&logoColor=black)
 ![Cloudflare R2](https://img.shields.io/badge/Cloudflare_R2-F38020?style=flat&logo=cloudflare&logoColor=white)
 
-> **Status:** v0.3: Phases 0–2 of the build plan are done (foundation, content & data, the public site). The full plan, the design research and every decision so far are in [`Docs/Horyezon_Portfolio_Plan.md`](Docs/Horyezon_Portfolio_Plan.md), and what has landed is in [`Docs/Progress_Timeline.md`](Docs/Progress_Timeline.md).
+> **Status:** v0.4: Phases 0–3 of the build plan are done (foundation, content & data, the public site, the admin). The full plan, the design research and every decision so far are in [`Docs/Horyezon_Portfolio_Plan.md`](Docs/Horyezon_Portfolio_Plan.md), and what has landed is in [`Docs/Progress_Timeline.md`](Docs/Progress_Timeline.md).
 
 ---
 
@@ -34,6 +34,32 @@ Everywhere:
 - a footer showing the build's commit and time;
 - `sitemap.xml`, `robots.txt`, canonical URLs, JSON-LD (Person, Organization, ProfilePage, CreativeWork) and generated Open Graph cards.
 
+**Admin** (`/admin`, v0.4)
+
+| Page | What it does |
+| --- | --- |
+| Dashboard | Counts (projects, releases, experience drafts, new messages), a live **Setup** checklist with what's missing and how to fix it, and the latest messages |
+| Projects · Ship log · Experience · Services · Skills · Testimonials | List (search, Published switch, ↑ ↓ reorder) and a form per row (sections, help text, field errors, unsaved-changes guard). Image fields upload to R2 or take a pasted URL; Markdown fields have a preview |
+| Messages | The contact inbox. Opening marks a message read; reply by email, archive, delete |
+| Settings | You (name, title, pitch, bio, photo, résumé PDF), brand, availability, social links, SEO, home sections, and switches for the Museum Room, Arcade, Ask Ryan and Status |
+| System | Live checks (database ping, R2 bucket, AI, email, cron, site URL), which variables are set (names only), and the running build |
+| Trash | Everything deleted, to restore or delete for good |
+| API docs | Swagger UI over the generated OpenAPI document (52 operations) |
+
+Every content type is described once in [`lib/admin/resources.ts`](lib/admin/resources.ts). The list, the form, the validation (`lib/admin/schema.ts`), the REST routes (`app/api/admin/[resource]/…`) and the OpenAPI docs (`lib/admin/openapi.ts`) are all generated from that one description. To add a field, add the column to `prisma/schema.prisma`, add it to the resource entry, and give it a default in `content/`.
+
+### Setting up the admin
+
+1. Run `yarn admin:password` and type a password (12+ characters). It prints `ADMIN_PASSWORD_HASH`, a fresh `AUTH_SECRET`, and an `ADMIN_EMAIL` line to fill in.
+2. Put them in `.env`, and in Vercel → Settings → Environment Variables.
+3. Restart, then sign in at `/admin/login`.
+
+Until then, `/admin` shows these steps instead of a form. Without a database, the admin shows the built-in content read-only, and saving explains that Neon is needed.
+
+The password is stored as an scrypt hash with no `$` in it, because Next's `.env` loader expands `$`, which mangles bcrypt hashes. Sign-in is rate-limited to 5 tries per 15 minutes.
+
+Optional: `API_SECRET_KEY` (24+ characters) lets scripts and CI call `/api/admin/*` with an `x-api-key` header. For example, a product's release workflow could add its own Ship log entry.
+
 ---
 
 ## Tech Stack
@@ -44,8 +70,8 @@ Everywhere:
 | Styling | Tailwind CSS 3 over CSS-variable design tokens (`app/globals.css`), dark by default |
 | Fonts | Geist and Geist Mono (next/font, self-hosted at build) |
 | Database | Neon Postgres via Prisma 7 + `@prisma/adapter-pg`. Optional: built-in content without it |
-| Auth | NextAuth v5, Credentials + JWT, one owner account from env *(Phase 3)* |
-| Media | Cloudflare R2, presigned uploads *(Phase 3)* |
+| Auth | NextAuth v5, Credentials + JWT, one owner account from env (scrypt hash) |
+| Media | Cloudflare R2, presigned PUT straight from the browser, images resized to WebP before upload |
 | 3D | three.js via React Three Fiber + drei, `/museum` only *(Phase 4)* |
 | AI | Groq / any OpenAI-compatible API, streamed *(Phase 6)* |
 | Tests | Vitest |
@@ -102,16 +128,21 @@ Pages read through the getters in [`lib/content/index.ts`](lib/content/index.ts)
 | `yarn db:studio` | Prisma Studio, a table browser |
 | `yarn db:local` | Start a local Postgres (Prisma dev server) for development |
 | `yarn db:generate` | Regenerate the Prisma client (runs on install too) |
+| `yarn admin:password` | Make the admin password hash (and an AUTH_SECRET) |
 
 ## Project structure
 
 ```
+auth.ts auth.config.ts middleware.ts   admin sign-in (NextAuth v5) and the /admin gate
 app/
   (site)/             the public pages (a route group: shares the header/footer layout)
-  api/                API routes (documented in lib/openapi.ts)
+  admin/              (auth)/login, and (panel)/: dashboard, [resource] lists and forms, messages, settings, system, trash, api-docs
+  api/                API routes (documented in lib/openapi.ts + lib/admin/openapi.ts)
   layout.tsx          <html>, fonts, theme bootstrap, site-wide metadata
   opengraph-image.tsx sitemap.ts robots.ts manifest.ts not-found.tsx
 components/
+  admin/              admin shell, generic ResourceTable / ResourceForm / FieldInput, AdminSelect,
+                      AdminDatePicker + CalendarPanel, AdminConfirmModal (ported from kalamari), inbox, settings, trash
   brand/              the logo
   site/               header, footer, command palette, theme toggle
   ui/                 primitives: Button, Badge/Chip, Section, Markdown, Icon
@@ -119,6 +150,9 @@ components/
 content/              built-in content: what the site shows without a database, and the seed
 hooks/                useLockBodyScroll (every overlay uses it)
 lib/
+  admin/              the resource registry, schemas, data access, routes, settings, system health, OpenAPI paths
+  auth/               password hashing (scrypt), requireAdmin() for API routes
+  storage/            Cloudflare R2: client (ported from kalamari), upload signing, browser upload + WebP resize
   brand.ts            the ring's geometry and colours (logo, icons, OG cards)
   cache-tags.ts       data-cache tags (reads tag, writes revalidate)
   contact.ts          contact form schema, shared by the form and the API
