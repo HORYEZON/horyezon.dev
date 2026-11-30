@@ -1,0 +1,139 @@
+/**
+ * lib/content/mappers.ts — database rows → the site's own types.
+ *
+ * Prisma returns Date objects and loose JSON; the site works with ISO strings
+ * and typed values (see lib/content/types.ts for why). Every read from the
+ * database passes through one of these, so the rest of the code never sees a
+ * Prisma type.
+ */
+import type {
+  Experience as ExperienceRow,
+  Project as ProjectRow,
+  Service as ServiceRow,
+  ShipLogEntry as ShipLogEntryRow,
+  Skill as SkillRow,
+  Testimonial as TestimonialRow,
+} from "@prisma/client";
+import type {
+  Experience,
+  Metric,
+  Project,
+  Service,
+  ShipLogEntry,
+  Skill,
+  Testimonial,
+} from "./types";
+
+const iso = (date: Date | null): string | null => (date ? date.toISOString() : null);
+
+/** Metrics are stored as JSON; anything that isn't { label, value } strings is dropped. */
+export function parseMetrics(value: unknown): Metric[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    const { label, value: metricValue } = item as Record<string, unknown>;
+    return typeof label === "string" && typeof metricValue === "string"
+      ? [{ label, value: metricValue }]
+      : [];
+  });
+}
+
+export function toProject(row: ProjectRow): Project {
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    tagline: row.tagline,
+    summary: row.summary,
+    body: row.body,
+    architecture: row.architecture,
+    role: row.role,
+    status: row.status,
+    version: row.version,
+    startedAt: iso(row.startedAt),
+    endedAt: iso(row.endedAt),
+    liveUrl: row.liveUrl,
+    repoUrl: row.repoUrl,
+    docsUrl: row.docsUrl,
+    statusUrl: row.statusUrl,
+    coverImage: row.coverImage,
+    images: row.images,
+    accentColor: row.accentColor,
+    stack: row.stack,
+    highlights: row.highlights,
+    metrics: parseMetrics(row.metrics),
+    featured: row.featured,
+    published: row.published,
+    sortOrder: row.sortOrder,
+    doorEnabled: row.doorEnabled,
+    doorUrl: row.doorUrl,
+  };
+}
+
+export function toShipLogEntry(row: ShipLogEntryRow): ShipLogEntry {
+  return {
+    id: row.id,
+    projectSlug: row.projectSlug,
+    version: row.version,
+    title: row.title,
+    body: row.body,
+    url: row.url,
+    shippedAt: row.shippedAt.toISOString(),
+    published: row.published,
+  };
+}
+
+export function toExperience(row: ExperienceRow): Experience {
+  return {
+    id: row.id,
+    kind: row.kind,
+    title: row.title,
+    org: row.org,
+    orgUrl: row.orgUrl,
+    location: row.location,
+    startDate: iso(row.startDate),
+    endDate: iso(row.endDate),
+    current: row.current,
+    summary: row.summary,
+    highlights: row.highlights,
+    stack: row.stack,
+    published: row.published,
+    sortOrder: row.sortOrder,
+  };
+}
+
+export function toService(row: ServiceRow): Service {
+  return {
+    id: row.id,
+    title: row.title,
+    summary: row.summary,
+    bullets: row.bullets,
+    icon: row.icon,
+    published: row.published,
+    sortOrder: row.sortOrder,
+  };
+}
+
+export function toSkill(row: SkillRow): Skill {
+  return {
+    id: row.id,
+    name: row.name,
+    group: row.group,
+    published: row.published,
+    sortOrder: row.sortOrder,
+  };
+}
+
+export function toTestimonial(row: TestimonialRow): Testimonial {
+  return {
+    id: row.id,
+    quote: row.quote,
+    author: row.author,
+    role: row.role,
+    company: row.company,
+    avatar: row.avatar,
+    url: row.url,
+    published: row.published,
+    sortOrder: row.sortOrder,
+  };
+}
