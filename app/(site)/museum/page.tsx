@@ -1,13 +1,18 @@
 /**
  * app/(site)/museum/page.tsx — the Museum Room.
  *
- * v0.3: the doors in 2D. The walk-through 3D room arrives in v0.5 (Phase 4)
- * and sits above this list, which stays as its fallback.
+ * The 3D room (components/museum/MuseumStage, loaded on "Enter") sits on top;
+ * the same doors as a plain list sit below. The list is what search engines,
+ * screen readers and devices without WebGL get, and it's always there for
+ * anyone who'd rather not walk.
+ *
+ * /museum?door=<slug> starts the visitor facing that door (case studies link
+ * here). It's read in the browser, so this page stays static.
  */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DoorList } from "@/components/museum/DoorList";
-import { PageHeader } from "@/components/ui/Section";
+import { MuseumStage } from "@/components/museum/MuseumStage";
 import { getProjects, getSiteSettings } from "@/lib/content";
 import { doorsFromProjects } from "@/lib/museum/doors";
 
@@ -15,7 +20,7 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Museum Room",
-  description: "One room, a door for every product. Open a door to step into the live product.",
+  description: "One round room with a door for every product. Walk up to a door and open it to step into the live product.",
   alternates: { canonical: "/museum" },
 };
 
@@ -26,15 +31,26 @@ export default async function MuseumPage() {
 
   return (
     <>
-      <PageHeader
-        kicker="Museum Room"
-        title="A door for every product"
-        lede="Open a door and you're in the product itself. Doors that aren't live yet lead to the case study."
-      />
-      <div className="container-page py-12 sm:py-16">
-        <p className="mb-8 font-mono text-xs text-subtle">The walk-through 3D room opens in v0.5. These are its doors.</p>
-        <DoorList doors={doors} />
+      <header className="container-page pb-8 pt-12 sm:pt-16">
+        <p className="kicker">Museum Room</p>
+        <h1 className="mt-4 text-4xl font-semibold tracking-display sm:text-5xl">A door for every product</h1>
+        <p className="mt-4 max-w-2xl text-lg text-muted">
+          Step into the rotunda under the Horyezon ring. Open a door and you&apos;re in the product itself. Doors that aren&apos;t live yet lead to
+          their case study.
+        </p>
+      </header>
+
+      <div className="container-page">
+        <MuseumStage doors={doors} />
       </div>
+
+      <section id="doors" aria-labelledby="doors-heading" className="container-page scroll-mt-24 py-16">
+        <h2 id="doors-heading" className="text-2xl font-semibold tracking-tight">
+          The doors
+        </h2>
+        <p className="mb-8 mt-2 text-muted">The same doors, without the walking.</p>
+        <DoorList doors={doors} />
+      </section>
     </>
   );
 }
