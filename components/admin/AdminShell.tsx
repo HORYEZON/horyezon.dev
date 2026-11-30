@@ -85,7 +85,7 @@ function Sidebar({ pathname, newMessages, ownerEmail, onNavigate }: { pathname: 
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-1.5 px-4 py-5">
         <Link href="/admin" onClick={onNavigate} className="flex items-center gap-2.5">
-          <Logo size={24} />
+          <Logo size={24} place="admin" />
           <span className="font-semibold tracking-tight">Horyezon</span>
           <span className="rounded border px-1.5 py-0.5 font-mono text-[10px] uppercase text-subtle">admin</span>
         </Link>
@@ -154,7 +154,7 @@ export function AdminShell({ newMessages, ownerEmail, children }: { newMessages:
         <button type="button" onClick={() => setOpen(true)} aria-label="Open the admin menu" aria-expanded={open} className="inline-flex size-9 items-center justify-center rounded-lg text-muted hover:bg-raised hover:text-fg">
           <Menu size={18} />
         </button>
-        <Logo size={22} />
+        <Logo size={22} place="admin" />
         <span className="font-semibold tracking-tight">Admin</span>
       </header>
 

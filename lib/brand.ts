@@ -66,7 +66,24 @@ export type RingStyle = {
   /** Seconds per full turn. 0 = still. */
   seconds: number;
   direction: "cw" | "ccw";
+  /** Band width as a multiple of the original's (0.4–2.5). The logo's outer edge never moves. */
+  thickness: number;
 };
+
+/** Every place a logo appears, each with its own movement. */
+export const LOGO_PLACES = ["hero", "header", "footer", "admin", "museum"] as const;
+export type LogoPlace = (typeof LOGO_PLACES)[number];
+
+export const LOGO_PLACE_LABELS: Record<LogoPlace, string> = {
+  hero: "Home page (the big logo)",
+  header: "Site header",
+  footer: "Site footer",
+  admin: "Admin sidebar",
+  museum: "Museum Room (the ceiling ring and the poster)",
+};
+
+/** still: never turns · always: turns by itself · hover: turns while pointed at (or its link is). */
+export type PlaceMotion = { trigger: "still" | "always" | "hover"; speed: number };
 
 /** The "logo" section of the site settings (lib/content/site.ts validates it). */
 export type LogoStyle = {
@@ -74,8 +91,8 @@ export type LogoStyle = {
   inner: RingStyle;
   /** A soft glow in the inner ring's colour, 0 (none) to 1. */
   glow: number;
-  /** Where the rings turn: the home hero only, every logo, or nowhere. */
-  motion: "hero" | "everywhere" | "off";
+  /** How the rings move in each place; `speed` multiplies the rings' own speeds (0.25–4). */
+  places: Record<LogoPlace, PlaceMotion>;
   /** Behind the ring on app icons, the favicon and downloads. */
   iconBackground: string;
   iconShape: "rounded" | "square" | "circle";
@@ -83,13 +100,38 @@ export type LogoStyle = {
 
 /** The original: white outside, sky inside, the two turning against each other. */
 export const DEFAULT_LOGO: LogoStyle = {
-  outer: { color: BRAND.white, seconds: 60, direction: "cw" },
-  inner: { color: BRAND.sky, seconds: 45, direction: "ccw" },
+  outer: { color: BRAND.white, seconds: 60, direction: "cw", thickness: 1 },
+  inner: { color: BRAND.sky, seconds: 45, direction: "ccw", thickness: 1 },
   glow: 0,
-  motion: "hero",
+  places: {
+    hero: { trigger: "always", speed: 1 },
+    // The small logos turn quickly while pointed at: alive, but never busy.
+    header: { trigger: "hover", speed: 4 },
+    footer: { trigger: "hover", speed: 4 },
+    admin: { trigger: "hover", speed: 4 },
+    museum: { trigger: "always", speed: 1 },
+  },
   iconBackground: BRAND.black,
   iconShape: "rounded",
 };
+
+/**
+ * The two bands' radii and widths for a thickness. The outer edge stays where
+ * the original has it, the outer band grows inward, and the inner band sits
+ * just inside it, reaching the same small distance under it as the original
+ * (so no seam shows). Thickness 1 gives exactly RING[variant].
+ */
+export function ringGeometry(variant: "mark" | "tile", outerThickness = 1, innerThickness = 1) {
+  const base = RING[variant];
+  const edge = base.outer.r + base.outer.width / 2;
+  const overlap = base.inner.r + base.inner.width / 2 - (base.outer.r - base.outer.width / 2);
+  const outerWidth = base.outer.width * outerThickness;
+  const innerWidth = base.inner.width * innerThickness;
+  return {
+    outer: { r: edge - outerWidth / 2, width: outerWidth },
+    inner: { r: edge - outerWidth - innerWidth / 2 + overlap, width: innerWidth },
+  };
+}
 
 /** The light theme's page colour (app/globals.css --bg). */
 const LIGHT_PAGE = "#FAFAFB";
@@ -100,6 +142,24 @@ const LIGHT_PAGE = "#FAFAFB";
  */
 function onLightPage(color: string): string {
   return contrast(color, LIGHT_PAGE) >= 1.5 ? color : "rgb(var(--fg))";
+}
+
+const round = (n: number) => Number(n.toFixed(4));
+
+/**
+ * The thickness as CSS: <Logo> draws the original radii and scales each band's
+ * group to its new radius (k), with the stroke set so that, scaled, it comes
+ * out at the new width (w). The dashes scale with the circle, so the break
+ * stays the same angle.
+ */
+function thicknessVars(logo: LogoStyle): string[] {
+  return (["mark", "tile"] as const).flatMap((variant) => {
+    const geometry = ringGeometry(variant, logo.outer.thickness, logo.inner.thickness);
+    return (["outer", "inner"] as const).flatMap((ring) => {
+      const k = geometry[ring].r / RING[variant][ring].r;
+      return [`--logo-${variant}-${ring}-k:${round(k)}`, `--logo-${variant}-${ring}-w:${round(geometry[ring].width / k)}`];
+    });
+  });
 }
 
 function ringVars(name: "outer" | "inner", ring: RingStyle): string[] {
@@ -117,17 +177,40 @@ function ringVars(name: "outer" | "inner", ring: RingStyle): string[] {
  */
 export function logoCssVars(logo: LogoStyle): { light: string; dark: string } {
   const glow = logo.glow > 0 ? `drop-shadow(0 0 ${(logo.glow * 6).toFixed(1)}px ${logo.inner.color}${Math.round(80 + logo.glow * 120).toString(16)})` : "none";
-  const shared = [...ringVars("outer", logo.outer), ...ringVars("inner", logo.inner), `--logo-filter:${glow}`, `--logo-bg:${logo.iconBackground}`];
+  const shared = [...ringVars("outer", logo.outer), ...ringVars("inner", logo.inner), ...thicknessVars(logo), `--logo-filter:${glow}`, `--logo-bg:${logo.iconBackground}`];
   return {
     light: [`--logo-outer:${onLightPage(logo.outer.color)}`, `--logo-inner:${onLightPage(logo.inner.color)}`, ...shared].join(";"),
     dark: [`--logo-outer:${logo.outer.color}`, `--logo-inner:${logo.inner.color}`].join(";"),
   };
 }
 
+/**
+ * How each place's logos move, as CSS rules (`.logo[data-place=…]`). `scope`
+ * prefixes every rule: the Logo Studio shows unsaved settings with it.
+ * "hover" starts paused and runs while the logo, or the link or button it's
+ * in, is pointed at or focused with the keyboard.
+ */
+export function logoPlaceCss(logo: LogoStyle, scope = ""): string {
+  return LOGO_PLACES.map((place) => {
+    const { trigger, speed } = logo.places[place];
+    const logoSel = `${scope}.logo[data-place="${place}"]`;
+    if (trigger === "still") return `${logoSel} .logo-ring{animation:none}`;
+    const ring = (name: "outer" | "inner", style: RingStyle) =>
+      style.seconds
+        ? `${logoSel} .logo-ring-${name}{animation:ring-turn ${round(style.seconds / speed)}s linear infinite ${style.direction === "cw" ? "normal" : "reverse"}${trigger === "hover" ? ";animation-play-state:paused" : ""}}`
+        : `${logoSel} .logo-ring-${name}{animation:none}`;
+    const hover =
+      trigger === "hover"
+        ? `${scope}:is(a,button):is(:hover,:focus-visible) .logo[data-place="${place}"] .logo-ring,${logoSel}:hover .logo-ring{animation-play-state:running}`
+        : "";
+    return ring("outer", logo.outer) + ring("inner", logo.inner) + hover;
+  }).join("");
+}
+
 /** The <style> the root layout puts in <head>. */
 export function logoStyleTag(logo: LogoStyle): string {
   const { light, dark } = logoCssVars(logo);
-  return `:root{${light}}.dark{${dark}}`;
+  return `:root{${light}}.dark{${dark}}${logoPlaceCss(logo)}`;
 }
 
 // ─── The ring as an image ────────────────────────────────────────────────────
@@ -159,7 +242,7 @@ function ringAnimation(name: string, ring: RingStyle): string {
  * the Logo Studio's downloads. Each ring has its own group, so each can turn.
  */
 export function ringSvg({ variant = "tile", background = BRAND.black, shape = "rounded", logo = DEFAULT_LOGO, animated = false }: RingSvgOptions = {}): string {
-  const { outer, inner } = RING[variant];
+  const { outer, inner } = ringGeometry(variant, logo.outer.thickness, logo.inner.thickness);
   const circle = (ring: { r: number; width: number }, color: string) =>
     `<circle cx="50" cy="50" r="${ring.r}" stroke="${color}" stroke-width="${ring.width}" stroke-dasharray="${ringDasharray(ring.r)}"/>`;
   const glow = logo.glow > 0;

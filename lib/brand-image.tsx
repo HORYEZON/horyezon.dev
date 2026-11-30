@@ -11,11 +11,11 @@
  * app/icons/[file]/route.ts and lib/og.tsx.
  */
 import { ImageResponse } from "next/og";
-import { DEFAULT_LOGO, RING, ringDasharray, type LogoStyle } from "@/lib/brand";
+import { DEFAULT_LOGO, RING, ringDasharray, ringGeometry, type LogoStyle } from "@/lib/brand";
 
 /** The two rings, still, in the logo's colours. `accent` replaces the inner ring's colour (a project's card). */
 export function RingArt({ size, logo = DEFAULT_LOGO, variant = "mark", accent }: { size: number; logo?: LogoStyle; variant?: "mark" | "tile"; accent?: string }) {
-  const { outer, inner } = RING[variant];
+  const { outer, inner } = ringGeometry(variant, logo.outer.thickness, logo.inner.thickness);
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" fill="none">
       <g transform={`rotate(${RING.startDeg} 50 50)`}>

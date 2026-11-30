@@ -188,9 +188,9 @@ Admin → **Ask Ryan** (under Visitors).
 
 Admin → **Logo** (under Site). The ring is two rings, and each can turn on its own.
 
-- **Outer ring / Inner ring:** pick a **Colour** (the square opens a colour picker, or type a code like `#7AD6FA`). Slide **Speed** left for still, right for faster ("one turn every 60s" tells you the speed). Choose **Clockwise** or **Counter-clockwise**.
+- **Outer ring / Inner ring:** pick a **Colour** (the square opens a colour picker, or type a code like `#7AD6FA`). Slide **Speed** left for still, right for faster ("one turn every 60s" tells you the speed). Choose **Clockwise** or **Counter-clockwise**. Slide **Thickness** for a thinner or bolder band (1× is the original); the logo keeps its size.
 - **Glow:** a soft light around the rings, from none to strong.
-- **Where it turns:** the home page's big logo only, every logo (header and footer too), or nowhere. Visitors whose device asks for less motion always see it still.
+- **Movement by place:** one row each for the home page's big logo, the site header, the site footer, the admin sidebar and the Museum Room. Choose **Still**, **Always** (it turns by itself) or **On hover** (it turns while someone points at it or its link), and slide **speed** (1× is the rings' own speed, 2× twice as fast). Point at the sample on the left of a row to try it before saving. Visitors whose device asks for less motion always see it still.
 - **Icons:** the background and shape of the browser-tab icon and the phone's home-screen icon. **Generate** cycles through backgrounds that keep both rings easy to see; the small squares under it are the same suggestions.
 - **Preview:** shows your changes before saving, on a dark page, a light page, or as the icon, with the real icon sizes underneath.
 - **Download:** pick a size (512 to 2048 px) and a background (transparent or the icon background), then **PNG**, **SVG**, or **Turning SVG** (it keeps turning when opened in a browser). Downloads use what's on screen, saved or not.

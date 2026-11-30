@@ -124,6 +124,14 @@ const ringStyleSchema = z.object({
   /** Seconds per full turn; 0 = still. Over 10 minutes a turn is invisible anyway. */
   seconds: z.number().min(0).max(600),
   direction: z.enum(["cw", "ccw"]),
+  /** Band width, as a multiple of the original's. */
+  thickness: z.number().min(0.4).max(2.5),
+});
+
+const placeMotionSchema = z.object({
+  trigger: z.enum(["still", "always", "hover"]),
+  /** Multiplies the rings' own speeds in this place. */
+  speed: z.number().min(0.25).max(4),
 });
 
 /** The two-ring logo (Admin → Logo). Shape and meaning: LogoStyle in lib/brand.ts. */
@@ -131,7 +139,7 @@ const logoSchema = z.object({
   outer: ringStyleSchema,
   inner: ringStyleSchema,
   glow: z.number().min(0).max(1),
-  motion: z.enum(["hero", "everywhere", "off"]),
+  places: z.object({ hero: placeMotionSchema, header: placeMotionSchema, footer: placeMotionSchema, admin: placeMotionSchema, museum: placeMotionSchema }),
   iconBackground: hexColor,
   iconShape: z.enum(["rounded", "square", "circle"]),
 });

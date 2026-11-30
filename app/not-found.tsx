@@ -11,7 +11,7 @@ import { ButtonLink } from "@/components/ui/Button";
 export default function NotFound() {
   return (
     <main className="container-page flex min-h-dvh flex-col items-center justify-center py-24 text-center">
-      <Logo size={72} spin />
+      <Logo size={72} place="hero" />
       <p className="kicker mt-8">404 · not found</p>
       <h1 className="mt-4 text-4xl font-semibold tracking-display sm:text-5xl">This page is past the horizon.</h1>
       <p className="mt-4 max-w-md text-muted">The link may be old, or the page moved. These still work:</p>

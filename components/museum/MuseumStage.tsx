@@ -100,7 +100,7 @@ export function MuseumStage({ doors, logo }: { doors: Door[]; logo: LogoStyle })
         <>
           <Preview doors={doors} />
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 bg-gradient-to-t from-black/70 via-black/20 to-transparent px-6 text-center text-white">
-            <Logo size={44} spin className="[&_circle:last-child]:stroke-white" />
+            <Logo size={44} place="museum" className="dark" />
             <div>
               <p className="text-2xl font-semibold tracking-tight sm:text-3xl">Walk in. Every door is a product.</p>
               <p className="mt-2 text-sm text-white/70">

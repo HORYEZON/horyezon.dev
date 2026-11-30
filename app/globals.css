@@ -89,9 +89,9 @@
 
 /*
  * The logo's two rings (components/brand/Logo.tsx). Colours, speeds,
- * directions and glow are custom properties set from Admin → Logo
- * (lib/brand.ts → logoStyleTag, in <head>). <html data-logo-motion> says
- * where they turn: "hero" (logos marked spin), "everywhere", or "off".
+ * directions, thickness and glow are custom properties, and how each place's
+ * logos move (still, always, on hover) are rules on `.logo[data-place=…]`,
+ * all written into <head> from Admin → Logo (lib/brand.ts → logoStyleTag).
  */
 .logo {
   filter: var(--logo-filter, none);
@@ -99,19 +99,12 @@
 .logo-ring {
   transform-origin: 50px 50px;
 }
-.logo-spin .logo-ring-outer,
-[data-logo-motion="everywhere"] .logo-ring-outer,
+/* The Logo Studio's big preview always turns, at the rings' own speeds. */
 .logo-preview .logo-ring-outer {
-  animation: var(--logo-outer-anim, ring-turn) var(--logo-outer-turn, 60s) linear infinite var(--logo-outer-dir, normal);
+  animation: var(--logo-outer-anim, ring-turn) var(--logo-outer-turn, 60s) linear infinite var(--logo-outer-dir, normal) !important;
 }
-.logo-spin .logo-ring-inner,
-[data-logo-motion="everywhere"] .logo-ring-inner,
 .logo-preview .logo-ring-inner {
-  animation: var(--logo-inner-anim, ring-turn) var(--logo-inner-turn, 45s) linear infinite var(--logo-inner-dir, reverse);
-}
-/* "Nowhere" wins over spin, except in the Logo Studio's own preview. */
-[data-logo-motion="off"] .logo-ring:not(.logo-preview .logo-ring) {
-  animation: none;
+  animation: var(--logo-inner-anim, ring-turn) var(--logo-inner-turn, 45s) linear infinite var(--logo-inner-dir, reverse) !important;
 }
 @keyframes ring-turn {
   to {

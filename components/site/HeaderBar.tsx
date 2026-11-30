@@ -48,7 +48,7 @@ export function HeaderBar({ shortName, knownAs, nav, paletteItems, email }: Head
       <header className="sticky top-0 z-40 border-b bg-bg/80 backdrop-blur-md">
         <div className="container-page flex h-16 items-center gap-4">
           <Link href="/" className="flex shrink-0 items-center gap-2.5">
-            <Logo size={26} />
+            <Logo size={26} place="header" />
             <span className="font-semibold tracking-tight">{shortName}</span>
             <span className="hidden text-sm text-subtle lg:inline">/ {knownAs}</span>
           </Link>
