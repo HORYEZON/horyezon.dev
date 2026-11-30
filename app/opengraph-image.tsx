@@ -12,7 +12,7 @@ export const size = OG_SIZE;
 export const contentType = "image/png";
 
 export default async function OpengraphImage() {
-  const { person, brand } = await getSiteSettings();
+  const { person, brand, logo } = await getSiteSettings();
   return new ImageResponse(
     (
       <OgCard
@@ -20,6 +20,7 @@ export default async function OpengraphImage() {
         title={person.name}
         subtitle={person.title}
         footer={`${new URL(env.siteUrl).host} · Work · Museum Room · Arcade · Ship log`}
+        logo={logo}
       />
     ),
     { ...OG_SIZE, fonts: await ogFonts() }

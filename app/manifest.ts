@@ -1,8 +1,9 @@
 /**
  * app/manifest.ts — the web app manifest (/manifest.webmanifest).
  *
- * Lets phones "Add to Home Screen" with the ring as the icon. Icons are made
- * by `yarn icons` from lib/brand.ts.
+ * Lets phones "Add to Home Screen" with the ring as the icon. The icons are
+ * drawn from Admin → Logo at request time (app/icons/[file]/route.ts). A
+ * phone keeps the icon it installed until the app is added again.
  */
 import type { MetadataRoute } from "next";
 import { BRAND } from "@/lib/brand";

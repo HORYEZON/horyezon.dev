@@ -87,6 +87,38 @@
   }
 }
 
+/*
+ * The logo's two rings (components/brand/Logo.tsx). Colours, speeds,
+ * directions and glow are custom properties set from Admin → Logo
+ * (lib/brand.ts → logoStyleTag, in <head>). <html data-logo-motion> says
+ * where they turn: "hero" (logos marked spin), "everywhere", or "off".
+ */
+.logo {
+  filter: var(--logo-filter, none);
+}
+.logo-ring {
+  transform-origin: 50px 50px;
+}
+.logo-spin .logo-ring-outer,
+[data-logo-motion="everywhere"] .logo-ring-outer,
+.logo-preview .logo-ring-outer {
+  animation: var(--logo-outer-anim, ring-turn) var(--logo-outer-turn, 60s) linear infinite var(--logo-outer-dir, normal);
+}
+.logo-spin .logo-ring-inner,
+[data-logo-motion="everywhere"] .logo-ring-inner,
+.logo-preview .logo-ring-inner {
+  animation: var(--logo-inner-anim, ring-turn) var(--logo-inner-turn, 45s) linear infinite var(--logo-inner-dir, reverse);
+}
+/* "Nowhere" wins over spin, except in the Logo Studio's own preview. */
+[data-logo-motion="off"] .logo-ring:not(.logo-preview .logo-ring) {
+  animation: none;
+}
+@keyframes ring-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* Motion is decoration here: anyone who asks for less gets none. */
 @media (prefers-reduced-motion: reduce) {
   *,

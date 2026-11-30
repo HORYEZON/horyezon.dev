@@ -7,6 +7,7 @@
  *
  * Shape and validation: lib/content/site.ts.
  */
+import { DEFAULT_LOGO } from "@/lib/brand";
 import type { SiteSettings } from "@/lib/content/site";
 
 export const builtInSite: SiteSettings = {
@@ -105,4 +106,6 @@ export const builtInSite: SiteSettings = {
       },
     ],
   },
+  // Admin → Logo. The original colours, the rings turning against each other on the home page.
+  logo: DEFAULT_LOGO,
 };

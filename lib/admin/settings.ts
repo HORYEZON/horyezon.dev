@@ -9,7 +9,7 @@
  * by the STRICT schema.
  */
 import "server-only";
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { builtInSite } from "@/content/site";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import { parseSiteSettings, siteSettingsSchema, type SiteSettings } from "@/lib/content/site";
@@ -42,5 +42,11 @@ export async function patchSettings(input: unknown): Promise<SiteSettings> {
   const unknownSections = Object.keys(input).filter((key) => !SECTION_NAMES.includes(key));
   if (unknownSections.length) throw new BadRequestError(`Unknown settings section: ${unknownSections.join(", ")}.`);
   const { settings } = await readSettings();
-  return saveSettings({ ...settings, ...input });
+  const saved = await saveSettings({ ...settings, ...input });
+  // The icons are their own routes: redraw them now rather than in 5 minutes.
+  if ("logo" in input) for (const path of LOGO_ROUTES) revalidatePath(path);
+  return saved;
 }
+
+/** Everything drawn from Admin → Logo besides the pages. */
+const LOGO_ROUTES = ["/icon", "/apple-icon", "/favicon.ico", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png", "/opengraph-image"];

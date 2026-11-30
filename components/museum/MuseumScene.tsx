@@ -21,6 +21,7 @@ import { ArrowUpRight, Expand, Lock, LogOut, Shrink } from "lucide-react";
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Kbd } from "@/components/ui/Badge";
+import type { LogoStyle } from "@/lib/brand";
 import type { Door } from "@/lib/museum/doors";
 import { ROOM, doorPlacement, yawToward } from "@/lib/museum/layout";
 import { cn } from "@/lib/utils";
@@ -33,6 +34,8 @@ const MOVE_KEYS = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown
 
 type MuseumSceneProps = {
   doors: Door[];
+  /** Admin → Logo, for the ceiling ring. */
+  logo: LogoStyle;
   /** Start facing this door (from /museum?door=<slug>). */
   initialSlug: string | null;
   onExit: () => void;
@@ -40,7 +43,7 @@ type MuseumSceneProps = {
   stageRef: React.RefObject<HTMLDivElement | null>;
 };
 
-export default function MuseumScene({ doors, initialSlug, onExit, stageRef }: MuseumSceneProps) {
+export default function MuseumScene({ doors, logo, initialSlug, onExit, stageRef }: MuseumSceneProps) {
   const keys = useRef(new Set<string>());
   const moveRef = useRef({ x: 0, y: 0 });
   const lookRef = useRef({ x: 0, y: 0 });
@@ -186,7 +189,7 @@ export default function MuseumScene({ doors, initialSlug, onExit, stageRef }: Mu
         aria-label="The Museum Room"
       >
         <Suspense fallback={null}>
-          <Room doorAngles={placements.map((p) => p.angle)} />
+          <Room doorAngles={placements.map((p) => p.angle)} logo={logo} />
           {doors.map((door, index) => (
             <Door3D
               key={door.slug}

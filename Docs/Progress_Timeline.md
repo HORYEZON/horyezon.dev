@@ -10,14 +10,65 @@
 - v0.6 → Arcade (Phase 5)
 - v0.7 → Ask Ryan (Phase 6)
 - v0.8 → Status & DevOps (Phase 7)
-- v0.9 → Logo Studio *(planned, Phase 8)*
+- v0.9 → Logo Studio (Phase 8)
 - v0.10 → Entrance *(planned, Phase 9)*
 - v0.11 → Arcade 2 *(planned, Phase 10)*
-- v1.0 → Polish & launch *(planned, Phase 11)*
+- v0.12 → Gear & workspace *(planned, Phase 11)*
+- v0.13 → Release Notes hub *(planned, Phase 12)*
+- v1.0 → Polish & launch *(planned, Phase 13)*
 
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-12-01 — v0.9 Logo Studio (Phase 8)
+
+The owner, 12/01/26: "Yung Logo Circle ng HoryeZon gawin mong moving 2 circles parang nag rotate. tapos yung movement, speed, color etc na configure sa Admin side at pwede i save as image at pwede generate background color or png. tapos apply sa faveico/ app pwa icon, etc."
+
+**What landed**
+
+- **Two rings** (`components/brand/Logo.tsx`): the outer and inner bands are separate groups, each with its own break, so each turns on its own. By default they turn against each other: outer 60 s clockwise, inner 45 s counter-clockwise, on the home page's big logo.
+- **Settings → CSS** (`lib/brand.ts`):
+  - `LogoStyle` / `DEFAULT_LOGO` define the shape of the new `logo` settings section (validated in `lib/content/site.ts`);
+  - `logoCssVars` / `logoStyleTag` turn the settings into custom properties that the root layout puts in `<head>`, with `<html data-logo-motion>` saying where the rings turn;
+  - every `<Logo>`, server or client, follows the admin without props, and the turning is CSS;
+  - a ring too pale for the light theme (contrast under 1.5 against the page) takes the theme's ink there, so the white band stays visible on paper, as before.
+- **Admin → Logo** (`components/admin/LogoStudio.tsx`):
+  - per ring: colour, speed (slider; left is still) and direction;
+  - glow, and where it turns: hero, everywhere or nowhere;
+  - icon background with **Generate** and the readable-background swatches (`lib/color.ts`, WCAG contrast ≥ 3 against both rings), and the icon shape (rounded, circle, square);
+  - a live preview on a dark page, a light page or as the icon, with the real 16–72 px icon sizes;
+  - **Original** to reset, and saving with `PATCH { logo }`;
+  - downloads made in the browser: PNG at 512 / 1024 / 2048 px (transparent or on the icon background), SVG, and a turning SVG.
+- **Icons drawn from the settings** (`lib/brand-image.tsx`, next/og): `/icon` (64 px, linked as the tab icon), `/favicon.ico` (16/32/48 PNGs in one .ico, built in code), `/apple-icon` (180, square), and the manifest's `/icons/icon-192.png`, `/icons/icon-512.png` and `/icons/maskable-512.png`. They're redrawn at most every 5 minutes, and at once when the logo is saved (`revalidatePath`). The share cards use the logo's colours too.
+- **Removed:** the static icon files, `scripts/generate-icons.ts`, `yarn icons` and the `sharp` dev dependency (it was only there for that script).
+- **The Museum Room's ceiling ring** is two bands that turn at the logo's speeds and directions, in its colours (still for reduced motion, or when the logo is set to nowhere); the floor inlay uses the colours.
+- **The admin has the light / dark switch** (owner's ask, 12/01/26): beside the ADMIN badge at the top of the sidebar, the same switch and saved choice as the site's header. It sits clear of the phone drawer's close button.
+
+**Verified**
+
+- **8 new unit tests** (129 in all):
+  - contrast maths, and suggestions that keep every ring readable, best first;
+  - the SVG: each ring's colour and group, the chosen shape, the glow, a turning SVG's keyframes per ring and none for a still ring;
+  - the CSS variables, including the light-theme ink fallback;
+  - the logo settings' validation and defaults for settings saved before v0.9.
+- **Every icon route**: the right type and size (PNG 64, 180, 192, 512, 512; ICO with 3 images), and an unknown `/icons/…` answers 404.
+- **Playwright** against Docker Postgres:
+  - the hero's rings turned 60 s normal / 45 s reverse, and the header logo stayed still;
+  - in Admin → Logo, a new outer colour, the inner ring clockwise, "every logo" and Generate (#040205 → #0B1020) showed in the preview before saving;
+  - the PNG download was a real 1024 px PNG, and the turning SVG had its keyframes;
+  - after saving, `/icon` was redrawn, and the header logo turned in the new colour;
+  - in the light theme the too-pale ring took the ink;
+  - **Original** + Save drew `/icon` byte-for-byte as before;
+  - the admin's switch turned the panel light, kept the choice after a reload, and switched back, and in the phone drawer it ended at x 211 with the close button at 239;
+  - no console errors.
+- **Lighthouse** `/` (mobile, three runs): 98 / 100 / 100 / 100. One earlier run right after the server started read 90 (Speed Index 7.7 s), and the reruns didn't repeat it.
+
+**Open**
+
+- Browsers cache tab icons, and phones keep an installed app's icon; a changed logo shows there after a hard refresh or a reinstall (said in the guide).
 
 ---
 

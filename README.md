@@ -86,6 +86,14 @@ An AI assistant that answers visitors' questions about Ryan, the products and wo
 - **CI** (`.github/workflows/ci.yml`): type-check, lint, tests and a production build on every push and pull request, with nothing configured, which proves the site builds before Neon and R2 exist.
 - **Security headers:** a Content-Security-Policy (each allowance explained in [`lib/security/csp.ts`](lib/security/csp.ts)), `X-Frame-Options`, `Cross-Origin-Opener-Policy`, `Referrer-Policy`, `Permissions-Policy`, `X-Content-Type-Options` and HSTS. Every page, the Museum Room with its 3D text worker, Ask Ryan and Swagger were checked with no violations.
 
+**Logo Studio** (Admin → Logo, v0.9)
+
+- **Two rings:** the white outer band and the sky inner band turn on their own (by default against each other: 60 s clockwise, 45 s the other way). Each ring's colour, speed (or still) and direction are set in the admin, along with a glow and where the rings turn (the home page's big logo, every logo, or nowhere). Reduced motion always wins.
+- **No props, no JavaScript:** the settings become CSS custom properties in `<head>` (`lib/brand.ts` → `logoStyleTag`), and the turning is CSS. A ring too pale for the light theme takes the theme's ink there automatically.
+- **Icons follow the logo:** `/icon` (the tab), `/favicon.ico` (16/32/48 in one .ico), `/apple-icon`, the manifest's `/icons/*.png` (one of them maskable) and the share cards are drawn at request time with next/og (`lib/brand-image.tsx`), redrawn when the logo is saved. The Museum Room's ceiling ring turns the same way, in the same colours.
+- **Icon background and shape:** any colour, with **Generate** cycling through backgrounds that keep both rings readable (WCAG contrast ≥ 3, `lib/color.ts`); rounded, circle or square.
+- **Downloads:** PNG (512 / 1024 / 2048, transparent or on the icon background), SVG, and a turning SVG, made in the browser from the same drawing.
+
 **Admin** (`/admin`, v0.4)
 
 | Page | What it does |
@@ -96,6 +104,7 @@ An AI assistant that answers visitors' questions about Ryan, the products and wo
 | Arcade scores | Every verified score: rename a player, or delete a score (v0.6) |
 | Ask Ryan | Is it connected and showing; its mode (AI, saved answers only, off), name, greeting, notes for the AI, model (with **Test this model**), daily cap and how long to keep chats; the saved answers; the last 14 days of use; recent conversations (v0.7) |
 | Settings | You (name, title, pitch, bio, photo, résumé PDF), brand, availability, social links, SEO, home sections, and switches for the Museum Room, Arcade, Ask Ryan and Status. It saves only its own sections (`PATCH`), so it never overwrites Ask Ryan's |
+| Logo | The two rings' colours, speeds and directions, the glow, where they turn, the icon background and shape, a live preview, and downloads (v0.9) |
 | System | Live checks (database ping, R2 bucket, AI, email, cron, site URL), which variables are set (names only), and the running build |
 | Trash | Everything deleted, to restore or delete for good |
 | API docs | Swagger UI over the generated OpenAPI document (65 operations) |
@@ -192,7 +201,6 @@ On a **private** repository, the 30-minute schedule uses about 1,440 of GitHub's
 | `yarn typecheck` | `tsc --noEmit` |
 | `yarn test` | Unit tests (Vitest) |
 | `yarn check` | All of the above, in the order the pre-push rule asks for |
-| `yarn icons` | Re-render every app icon from the ring in `lib/brand.ts` |
 | `yarn format` | Prettier |
 | `yarn db:push` | Create or update the tables to match `prisma/schema.prisma` (production once Neon is connected) |
 | `yarn db:seed` | Load the built-in content into the database (only adds what's missing) |
@@ -209,8 +217,9 @@ app/
   (site)/             the public pages (a route group: shares the header/footer layout)
   admin/              (auth)/login, and (panel)/: dashboard, [resource] lists and forms, messages, settings, system, trash, api-docs
   api/                API routes (documented in lib/openapi.ts + lib/admin/openapi.ts)
-  layout.tsx          <html>, fonts, theme bootstrap, site-wide metadata
+  layout.tsx          <html>, fonts, theme bootstrap, the logo's CSS variables, site-wide metadata
   opengraph-image.tsx sitemap.ts robots.ts manifest.ts not-found.tsx
+  icon.tsx apple-icon.tsx favicon.ico/ icons/[file]/   icons drawn from Admin → Logo
 components/
   admin/              admin shell, generic ResourceTable / ResourceForm / FieldInput, AdminSelect,
                       AdminDatePicker + CalendarPanel, AdminConfirmModal (ported from kalamari), inbox, settings,
@@ -228,7 +237,9 @@ lib/
   assistant/          Ask Ryan: provider client, facts + system prompt, answering, redaction, usage, transcripts, widget props
   auth/               password hashing (scrypt), requireAdmin() for API routes
   storage/            Cloudflare R2: client (ported from kalamari), upload signing, browser upload + WebP resize
-  brand.ts            the ring's geometry and colours (logo, icons, OG cards)
+  brand.ts            the ring's geometry, the logo's settings type and defaults, its CSS variables and SVG
+  brand-image.tsx     the ring as a picture (next/og): icons, the favicon .ico, share cards
+  color.ts            contrast maths and background suggestions (Logo Studio)
   cache-tags.ts       data-cache tags (reads tag, writes revalidate)
   contact.ts          contact form schema, shared by the form and the API
   content/            reading content: types, cached getters, DB → type mappers, site settings
@@ -252,7 +263,6 @@ vercel.json           region (sin1) and the daily cron
 docker-compose.yml    the local Postgres
 public/brand/         the original logo
 public/fonts/         Space Grotesk .ttf (share cards, museum signs)
-public/icons/         generated app icons
 ```
 
 ## Lighthouse notes
@@ -269,6 +279,7 @@ Measured on a production build (`yarn build && yarn start`), Lighthouse 12, mobi
 | `/play`, `/play/pipeline-fix` (v0.6) | 98 | 100 | 100 | 100 |
 | `/`, `/about` with the Ask Ryan button (v0.7) | 98 | 100 | 100 | 100 |
 | `/`, `/status` with live checks, the CSP and the footer status (v0.8) | 98 | 100 | 100 | 100 |
+| `/` with the two turning rings (v0.9, three runs) | 98 | 100 | 100 | 100 |
 
 What was changed to get there:
 
@@ -280,7 +291,7 @@ What was changed to get there:
 
 ## The logo
 
-The ring is rebuilt as SVG from the original (`public/brand/horyezon-logo.jpg`). Its measured geometry and the reason it's drawn the way it is are documented in [`lib/brand.ts`](lib/brand.ts). The React component is [`components/brand/Logo.tsx`](components/brand/Logo.tsx), and `yarn icons` regenerates `app/icon.svg`, `app/favicon.ico`, `app/apple-icon.png` and `public/icons/*` from the same numbers.
+The ring is rebuilt as SVG from the original (`public/brand/horyezon-logo.jpg`). Its measured geometry and the reason it's drawn the way it is are documented in [`lib/brand.ts`](lib/brand.ts). The React component is [`components/brand/Logo.tsx`](components/brand/Logo.tsx): two rings, each in its own group so each can turn. How they look and move is set in Admin → Logo, and every icon is drawn from the same numbers and settings at request time (see "Logo Studio" above), so there's no icon script to rerun.
 
 ## Docs
 

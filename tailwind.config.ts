@@ -53,7 +53,6 @@ const config: Config = {
         display: "-0.045em", // big headings: tight, as in Geist
       },
       keyframes: {
-        "ring-turn": { to: { transform: "rotate(360deg)" } },
         "status-ping": {
           "0%": { transform: "scale(1)", opacity: "0.55" },
           "80%, 100%": { transform: "scale(2.6)", opacity: "0" },
@@ -61,7 +60,6 @@ const config: Config = {
         caret: { "0%, 49%": { opacity: "1" }, "50%, 100%": { opacity: "0" } },
       },
       animation: {
-        "ring-turn": "ring-turn 60s linear infinite",
         "status-ping": "status-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite",
         caret: "caret 1.1s steps(1) infinite",
       },

@@ -47,6 +47,8 @@ Added by the owner on 2026-12-01, after v0.7:
 | D14 | Entrance | Optional, chosen in the admin: **Off**, **Entrance Splash**, or **Museum Room Spawn** = a **separate foyer** (owner's pick): a small 3D lobby with one door, `horyezon.dev`, whose transition effect (pixel squares, fade, …) leads into the site (§6.8) |
 | D15 | More games | Four more: **Guess the Logo**, **Where Does It Belong?**, **Pick the Stack** (an optional written reason earns 0–3 bonus points, **graded by the AI**, owner's pick), and **Put It in Order** (SDLC / DevOps cycle) (§6.9) |
 | D16 | Git | Push to `https://github.com/HORYEZON/horyezon.dev.git` once every phase is done |
+| D17 | Gear | A **Gear & workspace** page (the MacBook, the ergonomic chair, the mouse…): each item with details and a **Where I bought it** button, managed in the admin (§6.10) |
+| D18 | Release notes hub | Each product's **What's New** panel gets the Horyezon logo in its header's right corner, linking to that product's page on horyezon.dev that lists **every release from v1.0 to now** (§6.11). Owner's picks: **auto-sync** (horyezon.dev pulls every published note from each app; edits, hiding and deleting in horyezon's admin stick); the **history before each panel existed is imported from the repos' `Docs/Progress_Timeline.md`**, rewritten for visitors; **KStudio gets a What's New panel** of its own (it has none); the app changes **go live after each repo's full ship workflow** |
 
 ---
 
@@ -253,6 +255,22 @@ All four use the Arcade's shell and its server-checked scores (sessions, seeds, 
 - **Pick the Stack:** a brief ("a banking system", "a real-time chat for 100k users", "a marketing site"…), then a choice of stacks. Each choice scores 0–3 and explains why after. An optional written reason earns 0–3 bonus points, graded by the AI (Ask Ryan's provider) against the brief; with no AI key it earns a flat bonus for a real sentence. Reasons are redacted and kept for the owner to read in Admin → Arcade scores.
 - **Put It in Order:** the steps of a process, shuffled (the SDLC, the DevOps loop, a CI/CD pipeline, incident response, a pull request's life), to put in order by dragging or tapping two to swap.
 
+### 6.10 Gear & workspace (D17)
+
+- **`/gear`:** the hardware and setup Ryan works with, grouped (Computer, Desk & chair, Input, Audio, Software…), each with a photo, a short note on why, and a **Where I bought it** button (the shop's name, a new tab). A link marked as an affiliate link says so and gets `rel="sponsored"`.
+- **About** shows a short "Gear & workspace" section linking to the page.
+- **Admin → Gear:** a new resource in the registry (name, category, photo, details, shop name, shop link, affiliate, order, published), so it gets the list, form, trash and API like every other type.
+
+### 6.11 Release Notes hub (D18)
+
+- **On horyezon.dev:** `/work/<slug>/releases` lists every release of that product, newest first, grouped by year: version, date, category and the full note. Each case study and the ship log link to it.
+- **Where notes come from:**
+  - **Synced:** kalamari.arts and scriptovernovel.music (and KStudio once its panel exists) get a public endpoint listing every *published* note (drafts never leave). The cron (`/api/cron/status`, a new `releases` job) pulls them and upserts each by its id in that app.
+  - **History:** the versions before each app's panel existed come from that repo's `Docs/Progress_Timeline.md`, rewritten as short notes for visitors and loaded once.
+  - **Manual:** the owner can add one in the admin too.
+- **The owner's word is final:** in Admin → Ship log a synced note can be edited (then marked customised, so the sync never overwrites it), hidden, or deleted (to the Trash, and the sync remembers it and doesn't bring it back).
+- **In each app:** the What's New panel's header gets the Horyezon ring in its right corner, linking to that product's releases page on horyezon.dev. KStudio gets a What's New panel like the other two (navbar icon, the newest notes, admin to write them).
+
 ### 6.5 Ship log
 
 Releases across every product, seeded with the real latest versions of kalamari.arts (v7.8), scriptovernovel.music (v6.28) and KStudio (v1.30). It's shown on the home page, on `/log` with RSS, and per project on its case study.
@@ -307,7 +325,9 @@ Each phase ends with tsc + lint + test + build passing, an entry in `Docs/Progre
 | **8 — Logo Studio** | v0.9 | Two rotating rings, Admin → Logo with a live preview, PNG / SVG downloads, icons and share cards drawn from the settings (§6.7) | Changing a colour in the admin changes the favicon and the PWA icon |
 | **9 — Entrance** | v0.10 | Admin → Entrance, the splash, the 3D foyer with the `horyezon.dev` door, the transition effects (§6.8) | Each mode and effect works on desktop and phone, and can be skipped |
 | **10 — Arcade 2** | v0.11 | Guess the Logo, Where Does It Belong?, Pick the Stack (AI-graded reasons), Put It in Order (§6.9) | Tests prove every round has one right answer and the server rejects wrong or too-fast ones |
-| **11 — Polish & launch** | v1.0 | Lighthouse pass (mobile), accessibility sweep, README, `User_Training.md`, a final review, the launch steps, and the push to GitHub. Found in v0.7: the contact form and the ⌘K search use 14px text, so iOS Safari zooms in when they're tapped; they need 16px on phones, as Ask Ryan's box has | Lighthouse targets met, or each exception written down |
+| **11 — Gear & workspace** | v0.12 | `/gear`, the About section, Admin → Gear (§6.10) | Items added in the admin show with their shop buttons |
+| **12 — Release Notes hub** | v0.13 | `/work/<slug>/releases`, the sync job, the timeline import, admin control; in kalamari.arts, scriptovernovel.music and KStudio: the public notes endpoint and the logo link, plus KStudio's new What's New panel (§6.11) | A note published in an app appears on horyezon.dev after the next sync, and an owner's edit there survives the next sync |
+| **13 — Polish & launch** | v1.0 | Lighthouse pass (mobile), accessibility sweep, README, `User_Training.md`, a final review, the launch steps, and the push to GitHub. Found in v0.7: the contact form and the ⌘K search use 14px text, so iOS Safari zooms in when they're tapped; they need 16px on phones, as Ask Ryan's box has | Lighthouse targets met, or each exception written down |
 
 ---
 

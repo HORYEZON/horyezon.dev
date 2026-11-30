@@ -116,6 +116,26 @@ const assistantSchema = z.object({
     .max(12),
 });
 
+/** A colour as the admin's pickers write it. */
+const hexColor = z.string().trim().regex(/^#[0-9a-fA-F]{6}$/, "A colour like #7AD6FA.");
+
+const ringStyleSchema = z.object({
+  color: hexColor,
+  /** Seconds per full turn; 0 = still. Over 10 minutes a turn is invisible anyway. */
+  seconds: z.number().min(0).max(600),
+  direction: z.enum(["cw", "ccw"]),
+});
+
+/** The two-ring logo (Admin → Logo). Shape and meaning: LogoStyle in lib/brand.ts. */
+const logoSchema = z.object({
+  outer: ringStyleSchema,
+  inner: ringStyleSchema,
+  glow: z.number().min(0).max(1),
+  motion: z.enum(["hero", "everywhere", "off"]),
+  iconBackground: hexColor,
+  iconShape: z.enum(["rounded", "square", "circle"]),
+});
+
 const sections = {
   brand: brandSchema,
   person: personSchema,
@@ -125,6 +145,7 @@ const sections = {
   home: homeSchema,
   features: featuresSchema,
   assistant: assistantSchema,
+  logo: logoSchema,
 } as const;
 
 /**

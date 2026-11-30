@@ -15,6 +15,7 @@ import { ArrowDown, DoorOpen } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/brand/Logo";
+import type { LogoStyle } from "@/lib/brand";
 import type { Door } from "@/lib/museum/doors";
 
 const MuseumScene = dynamic(() => import("./MuseumScene"), {
@@ -68,7 +69,7 @@ function Preview({ doors }: { doors: Door[] }) {
   );
 }
 
-export function MuseumStage({ doors }: { doors: Door[] }) {
+export function MuseumStage({ doors, logo }: { doors: Door[]; logo: LogoStyle }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const [entered, setEntered] = useState(false);
   const [webgl, setWebgl] = useState<boolean | null>(null);
@@ -94,7 +95,7 @@ export function MuseumStage({ doors }: { doors: Door[] }) {
       className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-line-strong bg-[#040205] sm:aspect-[16/9]"
     >
       {entered ? (
-        <MuseumScene doors={doors} initialSlug={startDoor} onExit={() => setEntered(false)} stageRef={stageRef} />
+        <MuseumScene doors={doors} logo={logo} initialSlug={startDoor} onExit={() => setEntered(false)} stageRef={stageRef} />
       ) : (
         <>
           <Preview doors={doors} />

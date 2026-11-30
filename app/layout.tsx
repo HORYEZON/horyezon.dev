@@ -9,9 +9,14 @@
  * The inline script runs before first paint and removes it only for a visitor
  * who chose light earlier (saved in localStorage by the theme toggle). That
  * order means nobody ever sees the wrong theme flash.
+ *
+ * Logo: Admin → Logo's colours and speeds go into <head> as CSS custom
+ * properties (one small <style>), and <html data-logo-motion> says where the
+ * rings turn. Every <Logo> reads them, so no component needs the settings.
  */
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { logoStyleTag } from "@/lib/brand";
 import { getSiteSettings } from "@/lib/content";
 import { env } from "@/lib/env";
 import "./globals.css";
@@ -56,16 +61,19 @@ export const viewport: Viewport = {
 
 const themeBootstrap = `try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")}catch(e){}`;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { logo } = await getSiteSettings();
   return (
     <html
       lang="en"
       className={`dark ${geistSans.variable} ${geistMono.variable}`}
+      data-logo-motion={logo.motion}
       // The theme script may change the class before React hydrates.
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
+        <style dangerouslySetInnerHTML={{ __html: logoStyleTag(logo) }} />
       </head>
       <body>{children}</body>
     </html>
