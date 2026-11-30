@@ -1,0 +1,105 @@
+/**
+ * lib/env.ts — the ONE place that reads process.env.
+ *
+ * Everything else imports `env` (typed values) or `features` (what's switched
+ * on). That gives three things:
+ *   - one list of every variable the app understands (mirrored in .env.example);
+ *   - "is X configured?" answered the same way everywhere (the admin's Setup
+ *     checklist reads `features`);
+ *   - no secret reaches client code: this module is server-only and the build
+ *     fails if a client component imports it.
+ *
+ * The site is built to run with NOTHING set (see Docs/Horyezon_Portfolio_Plan.md
+ * §5, "Works before Neon and R2 exist"), so every value here is optional.
+ */
+import "server-only";
+
+/** A trimmed variable, or undefined when it's unset or blank (Vercel can store ""). */
+function read(name: string): string | undefined {
+  const value = process.env[name]?.trim();
+  return value ? value : undefined;
+}
+
+/** The site's public origin, without a trailing slash. */
+function resolveSiteUrl(): string {
+  const explicit = read("NEXT_PUBLIC_SITE_URL");
+  if (explicit) return explicit.replace(/\/+$/, "");
+  // On Vercel, fall back to the production domain it assigns.
+  const vercel = read("VERCEL_PROJECT_PRODUCTION_URL");
+  if (vercel) return `https://${vercel}`;
+  return "http://localhost:3000";
+}
+
+export const env = {
+  siteUrl: resolveSiteUrl(),
+  isProduction: process.env.NODE_ENV === "production",
+
+  /** Neon: the pooled URL (runtime). DIRECT_URL is only read by prisma.config.ts. */
+  databaseUrl: read("DATABASE_URL"),
+
+  /** The one admin account, and the secret that signs its session cookie. */
+  auth: {
+    secret: read("AUTH_SECRET"),
+    adminEmail: read("ADMIN_EMAIL")?.toLowerCase(),
+    /** "scrypt:…" from `yarn admin:password` (never a plain password). */
+    adminPasswordHash: read("ADMIN_PASSWORD_HASH"),
+  },
+
+  /** Cloudflare R2 (S3-compatible). All five are needed for uploads. */
+  r2: {
+    accountId: read("R2_ACCOUNT_ID"),
+    accessKeyId: read("R2_ACCESS_KEY_ID"),
+    secretAccessKey: read("R2_SECRET_ACCESS_KEY"),
+    bucket: read("R2_BUCKET"),
+    publicUrl: read("R2_PUBLIC_URL")?.replace(/\/+$/, ""),
+  },
+
+  /** Ask Ryan: Groq by default; any OpenAI-compatible Chat Completions API works. */
+  ai: {
+    apiKey: read("AI_API_KEY") ?? read("GROQ_API_KEY"),
+    baseUrl: (read("AI_BASE_URL") ?? "https://api.groq.com/openai/v1").replace(/\/+$/, ""),
+    model: read("AI_MODEL") ?? "openai/gpt-oss-20b",
+    /** Optional second provider, tried when the first fails. */
+    fallback: {
+      apiKey: read("AI_FALLBACK_API_KEY"),
+      baseUrl: read("AI_FALLBACK_BASE_URL")?.replace(/\/+$/, ""),
+      model: read("AI_FALLBACK_MODEL"),
+    },
+  },
+
+  /** Contact form email alerts through Resend (optional: messages are always saved). */
+  email: {
+    resendApiKey: read("RESEND_API_KEY"),
+    from: read("CONTACT_FROM_EMAIL"),
+    notifyTo: read("CONTACT_NOTIFY_EMAIL"),
+  },
+
+  /** Protects /api/cron/* (Vercel Cron sends it as a Bearer token). */
+  cronSecret: read("CRON_SECRET"),
+
+  /** Salt for hashing visitor IPs before they're stored or rate-limited. */
+  ipHashSalt: read("IP_HASH_SALT") ?? read("AUTH_SECRET") ?? "horyezon-dev-salt",
+
+  /** What's running: shown in the footer and Admin → System. */
+  build: {
+    commit: read("VERCEL_GIT_COMMIT_SHA"),
+    branch: read("VERCEL_GIT_COMMIT_REF"),
+    environment: read("VERCEL_ENV") ?? process.env.NODE_ENV ?? "development",
+    time: read("BUILD_TIME"), // set by next.config.ts at build time
+    region: read("VERCEL_REGION"),
+  },
+} as const;
+
+/** What's switched on. Each flag is true only when every variable it needs is set. */
+export const features = {
+  database: Boolean(env.databaseUrl),
+  admin: Boolean(env.auth.secret && env.auth.adminEmail && env.auth.adminPasswordHash),
+  uploads: Boolean(
+    env.r2.accountId && env.r2.accessKeyId && env.r2.secretAccessKey && env.r2.bucket && env.r2.publicUrl
+  ),
+  ai: Boolean(env.ai.apiKey),
+  emailAlerts: Boolean(env.email.resendApiKey && env.email.from && env.email.notifyTo),
+  cron: Boolean(env.cronSecret),
+} as const;
+
+export type FeatureName = keyof typeof features;
