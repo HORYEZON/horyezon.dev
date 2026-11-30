@@ -1,10 +1,14 @@
 /**
  * lib/games/catalog.ts — the Arcade's games: names, pitches and rules.
  *
- * Shown on /play and in each game's preview. The games themselves (generators,
- * scoring, verification) arrive in Phase 5 under lib/games/<game>/.
+ * Shown on /play and on each game's page. The games themselves live beside
+ * this file: pipeline.ts, loghunt.ts, podpacker.ts, codesprint.ts (puzzles,
+ * scoring, verification) and server.ts (sessions and the leaderboard).
  */
 export type GameId = "pipeline-fix" | "log-hunt" | "pod-packer" | "code-sprint";
+
+/** One line of a leaderboard. */
+export type LeaderboardEntry = { name: string; score: number; createdAt: string };
 
 export type GameInfo = {
   id: GameId;

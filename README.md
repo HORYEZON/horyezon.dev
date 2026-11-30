@@ -9,7 +9,7 @@ The brand site of **Horyezon Indie Solutions Inc.** and the portfolio of **John 
 ![Neon](https://img.shields.io/badge/Neon-00E599?style=flat&logo=neon&logoColor=black)
 ![Cloudflare R2](https://img.shields.io/badge/Cloudflare_R2-F38020?style=flat&logo=cloudflare&logoColor=white)
 
-> **Status:** v0.5: Phases 0–4 of the build plan are done (foundation, content & data, the public site, the admin, the Museum Room). The full plan, the design research and every decision so far are in [`Docs/Horyezon_Portfolio_Plan.md`](Docs/Horyezon_Portfolio_Plan.md), and what has landed is in [`Docs/Progress_Timeline.md`](Docs/Progress_Timeline.md).
+> **Status:** v0.6: Phases 0–5 of the build plan are done (foundation, content & data, the public site, the admin, the Museum Room, the Arcade). The full plan, the design research and every decision so far are in [`Docs/Horyezon_Portfolio_Plan.md`](Docs/Horyezon_Portfolio_Plan.md), and what has landed is in [`Docs/Progress_Timeline.md`](Docs/Progress_Timeline.md).
 
 ---
 
@@ -26,7 +26,8 @@ The brand site of **Horyezon Indie Solutions Inc.** and the portfolio of **John 
 | `/contact` | The contact form (saved to the database, with an optional email alert), plus the other ways to reach Ryan |
 | `/log` and `/log/rss.xml` | The ship log, grouped by month and filterable by product, plus an RSS feed |
 | `/museum` | **The Museum Room** (v0.5): a round 3D rotunda under the Horyezon ring with a door per project (described under "The Museum Room" below), plus the same doors as a plain list for search engines, screen readers and devices without WebGL |
-| `/play`, `/status` | The Arcade's line-up and each product's stage. The games and live checks arrive in v0.6 and v0.8 |
+| `/play` and `/play/[game]` | **The Arcade** (v0.6): four original games with server-checked leaderboards (described under "The Arcade" below) |
+| `/status` | Each product's stage. Live checks arrive in v0.8 |
 
 Everywhere:
 
@@ -45,6 +46,23 @@ Everywhere:
 - **Ported from kalamari's museum:** the speeds, eye height and touch conventions, trimmed to one room.
 - **Setting the doors:** Admin → Projects → **Museum Room door** (on/off, where it leads). `/museum?door=<slug>` starts the visitor facing that door; the case studies link there.
 
+**The Arcade** (`lib/games/`, `components/games/`, v0.6)
+
+| Game | Play | The server checks |
+| --- | --- | --- |
+| **Pipeline Fix** | Turn pipes so `commit` flows through `build` and `test` to `prod`. Three boards, 4×4 → 6×6 | It rebuilds the boards from the session's seed, flood-fills the submitted turns, and scores extra turns and time |
+| **Log Hunt** | Ten rounds of ten log lines, one of them off (a 5xx, a latency spike, an OOMKill, a stuck rollout, a full disk, a clock going backwards…) | The answer key never leaves the server. Each pick is judged as it's made, in order, once |
+| **Pod Packer** | Schedule pods onto nodes within CPU and memory. Level 2 adds anti-affinity, level 3 a tainted GPU node | It re-checks every placement against capacity and the rules |
+| **Code Sprint** | Type a real snippet (TS, Python, SQL, Bash, YAML, Dockerfile, Terraform, Go, Prisma). Score = WPM × accuracy² × 10 | It compares the text character by character, times the round itself, and refuses superhuman speeds |
+
+- **Generators are seeded** (`lib/games/random.ts`), so the browser and the server build the same puzzle.
+- **Every promise is tested over 60 seeds:** every board solvable, exactly one odd log line, every packing valid.
+- **Timing is the server's,** start to submit. Rounds finished faster than a person could are refused, and sessions are single-use and expire after 30 minutes.
+- **Leaderboards** show the top ten per game and are cached; a new score refreshes them.
+- **Player names** are 2–16 safe characters, with a short blocklist. They're remembered in the browser, with your best score.
+- **Without a database** the games still play from a local seed, scored in the browser with the same functions, but nothing is saved.
+- **Admin → Arcade scores:** rename a rude name, or delete a score (it goes to the Trash).
+
 **Admin** (`/admin`, v0.4)
 
 | Page | What it does |
@@ -52,6 +70,7 @@ Everywhere:
 | Dashboard | Counts (projects, releases, experience drafts, new messages), a live **Setup** checklist with what's missing and how to fix it, and the latest messages |
 | Projects · Ship log · Experience · Services · Skills · Testimonials | List (search, Published switch, ↑ ↓ reorder) and a form per row (sections, help text, field errors, unsaved-changes guard). Image fields upload to R2 or take a pasted URL; Markdown fields have a preview |
 | Messages | The contact inbox. Opening marks a message read; reply by email, archive, delete |
+| Arcade scores | Every verified score: rename a player, or delete a score (v0.6) |
 | Settings | You (name, title, pitch, bio, photo, résumé PDF), brand, availability, social links, SEO, home sections, and switches for the Museum Room, Arcade, Ask Ryan and Status |
 | System | Live checks (database ping, R2 bucket, AI, email, cron, site URL), which variables are set (names only), and the running build |
 | Trash | Everything deleted, to restore or delete for good |
@@ -196,6 +215,7 @@ Measured on a production build (`yarn build && yarn start`), Lighthouse 12, mobi
 | `/contact` | 98 | 100 | 100 | 100 |
 | `/log` | 98 | 100 | 100 | 100 |
 | `/museum` (v0.5, before entering) | 98 | 100 | 100 | 100 |
+| `/play`, `/play/pipeline-fix` (v0.6) | 98 | 100 | 100 | 100 |
 
 What was changed to get there:
 

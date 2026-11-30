@@ -2,7 +2,7 @@
 
 A click-by-click guide to the site and its admin, written for people with no coding knowledge. It grows with each build phase.
 
-> **Status:** v0.5. The public site, the admin and the 3D Museum Room all work. Coming next: the Arcade (v0.6), Ask Ryan (v0.7) and the live status page (v0.8).
+> **Status:** v0.6. The public site, the admin, the 3D Museum Room and the Arcade all work. Coming next: Ask Ryan (v0.7) and the live status page (v0.8).
 
 ---
 
@@ -58,6 +58,19 @@ If a field needs fixing, the form says which one, in red under it. If the form s
 5. A door marked **COMING SOON** belongs to a product that isn't live yet. Opening it offers the product's case study instead.
 
 The square button at the top right makes the room full screen, and **Leave** returns to the page. Below the room, **The doors** lists the same doors as plain links, for anyone who'd rather not walk. A case study's **Enter its door** button opens the room facing that product's door.
+
+### 1.6 Arcade
+
+Open **Arcade**, pick a game, type a name for the leaderboard and press **Start**.
+
+- **Pipeline Fix:** tap a tile to turn it. Connect **commit** to **prod**, passing through **build** and **test**. The lit pipes show how far the flow gets. Three boards; fewer turns and less time score more.
+- **Log Hunt:** each round shows ten log lines and one of them is wrong. Tap it before the bar runs out. The right line lights up green after every pick.
+- **Pod Packer:** tap a pod, then the node to run it on. The bars show the CPU and memory left. Tap a placed pod to take it back. Later levels add rules, shown above the board.
+- **Code Sprint:** type the snippet exactly. Mistakes turn red. Tab types indentation; paste is off. Best with a keyboard.
+
+Your score, your place on the board and your best score show at the end. Scores are checked before they're saved. A round finished impossibly fast doesn't count.
+
+**For the owner:** Admin → **Arcade scores** lists every score. Open one to change a rude name, or delete it (it goes to the Trash).
 
 ## 2. The owner (Admin)
 
