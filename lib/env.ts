@@ -79,6 +79,9 @@ export const env = {
   /** Protects /api/cron/* (Vercel Cron sends it as a Bearer token). */
   cronSecret: read("CRON_SECRET"),
 
+  /** Lets scripts and CI call the admin API with an `x-api-key` header (optional). */
+  apiSecretKey: read("API_SECRET_KEY"),
+
   /** Salt for hashing visitor IPs before they're stored or rate-limited. */
   ipHashSalt: read("IP_HASH_SALT") ?? read("AUTH_SECRET") ?? "horyezon-dev-salt",
 
@@ -107,6 +110,26 @@ export const features = {
   ai: Boolean(env.ai.apiKey),
   emailAlerts: Boolean(env.email.resendApiKey && env.email.from && env.email.notifyTo),
   cron: Boolean(env.cronSecret),
+  apiKey: Boolean(env.apiSecretKey && env.apiSecretKey.length >= 24),
 } as const;
 
 export type FeatureName = keyof typeof features;
+
+/** Every variable the app reads (mirrors .env.example), grouped for Admin → System. */
+const KNOWN_VARIABLES: Array<[group: string, names: string[]]> = [
+  ["Site", ["NEXT_PUBLIC_SITE_URL"]],
+  ["Database", ["DATABASE_URL", "DIRECT_URL"]],
+  ["Admin", ["AUTH_SECRET", "ADMIN_EMAIL", "ADMIN_PASSWORD_HASH", "API_SECRET_KEY"]],
+  ["Media (R2)", ["R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET", "R2_PUBLIC_URL"]],
+  ["Ask Ryan", ["GROQ_API_KEY", "AI_API_KEY", "AI_BASE_URL", "AI_MODEL", "AI_FALLBACK_API_KEY"]],
+  ["Email alerts", ["RESEND_API_KEY", "CONTACT_FROM_EMAIL", "CONTACT_NOTIFY_EMAIL"]],
+  ["Ops", ["CRON_SECRET", "IP_HASH_SALT"]],
+];
+
+/**
+ * Which variables are set, by NAME only: values never leave this module.
+ * Admin → System shows this so a missing variable is easy to spot.
+ */
+export function variablePresence(): Array<{ group: string; name: string; set: boolean }> {
+  return KNOWN_VARIABLES.flatMap(([group, names]) => names.map((name) => ({ group, name, set: Boolean(read(name)) })));
+}

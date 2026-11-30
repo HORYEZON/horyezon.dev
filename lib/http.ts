@@ -9,7 +9,7 @@
  */
 import "server-only";
 import { createHash } from "node:crypto";
-import { ZodError, type ZodType } from "zod";
+import { ZodError, type ZodTypeAny, type z } from "zod";
 import { DatabaseUnavailableError } from "@/lib/db";
 import { env } from "@/lib/env";
 
@@ -46,19 +46,33 @@ export function jsonError(status: number, error: string, extra?: Record<string, 
   return Response.json({ error, ...extra }, { status });
 }
 
+/** An error that already knows its HTTP status. apiError() answers with it. */
+export class HttpError extends Error {
+  constructor(
+    readonly status: number,
+    message: string
+  ) {
+    super(message);
+    this.name = "HttpError";
+  }
+}
+
 /** Thrown by readJson when the body isn't valid; apiError turns it into a 400. */
-export class BadRequestError extends Error {
+export class BadRequestError extends HttpError {
   constructor(
     message: string,
     readonly fieldErrors?: Record<string, string[] | undefined>
   ) {
-    super(message);
+    super(400, message);
     this.name = "BadRequestError";
   }
 }
 
-/** Parses a JSON body and validates it. Throws BadRequestError on bad input. */
-export async function readJson<T>(request: Request, schema: ZodType<T>): Promise<T> {
+/**
+ * Parses a JSON body and validates it. Throws BadRequestError on bad input.
+ * Returns the schema's OUTPUT type (defaults applied, transforms run).
+ */
+export async function readJson<S extends ZodTypeAny>(request: Request, schema: S): Promise<z.output<S>> {
   let body: unknown;
   try {
     body = await request.json();
@@ -79,6 +93,9 @@ export async function readJson<T>(request: Request, schema: ZodType<T>): Promise
 export function apiError(error: unknown): Response {
   if (error instanceof BadRequestError) {
     return jsonError(400, error.message, error.fieldErrors ? { fieldErrors: error.fieldErrors } : undefined);
+  }
+  if (error instanceof HttpError) {
+    return jsonError(error.status, error.message);
   }
   if (error instanceof DatabaseUnavailableError) {
     return jsonError(503, error.message);
