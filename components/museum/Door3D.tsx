@@ -24,7 +24,7 @@ export type DoorState = "closed" | "open" | "rattle";
 
 const FONT_BOLD = "/fonts/SpaceGrotesk-Bold.ttf";
 const FONT_MEDIUM = "/fonts/SpaceGrotesk-Medium.ttf";
-const LAMP = { ok: "#4ADE80", warn: "#FBBF24", idle: "#7C7C86" } as const;
+const LAMP = { ok: "#4ADE80", warn: "#FBBF24", idle: "#7C7C86", down: "#F87171" } as const;
 
 type Door3DProps = {
   door: Door;

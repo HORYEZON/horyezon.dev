@@ -2,8 +2,9 @@
  * next.config.ts — Next.js configuration.
  *
  * Kept small on purpose. Three things live here:
- *  1. Security headers sent with every response. (The Content-Security-Policy
- *     joins them in Phase 7, once every feature that needs an origin exists.)
+ *  1. Security headers sent with every response, including the
+ *     Content-Security-Policy (built in lib/security/csp.ts, where each
+ *     allowance is explained).
  *  2. Images are served as they are: pre-sized WebP from R2, so the Vercel
  *     image optimizer and its monthly quota are never involved.
  *  3. BUILD_TIME and BUILD_COMMIT, baked in at build so the footer can say
@@ -12,6 +13,7 @@
  */
 import { execSync } from "node:child_process";
 import type { NextConfig } from "next";
+import { contentSecurityPolicy } from "./lib/security/csp";
 
 /** The current git commit, for local builds. Empty outside a git checkout. */
 function gitCommit(): string {
@@ -36,6 +38,17 @@ const securityHeaders = [
   },
   // HTTPS only, for a year. (Browsers ignore this on http://localhost.)
   { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+  // Windows this site opens can't reach back into it, and vice versa.
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  // What the page may load, and from where.
+  {
+    key: "Content-Security-Policy",
+    value: contentSecurityPolicy({
+      development: process.env.NODE_ENV !== "production",
+      r2AccountId: process.env.R2_ACCOUNT_ID?.trim() || undefined,
+      preview: process.env.VERCEL_ENV === "preview",
+    }),
+  },
 ];
 
 const nextConfig: NextConfig = {

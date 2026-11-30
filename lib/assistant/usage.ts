@@ -8,17 +8,13 @@
  */
 import "server-only";
 import { db } from "@/lib/db";
+import { manilaDay } from "@/lib/utils";
 
 export type UsageDelta = { answers?: number; capped?: number; failures?: number; promptTokens?: number; completionTokens?: number };
 export type UsageDay = Required<UsageDelta> & { day: string };
 
 const ZERO: Required<UsageDelta> = { answers: 0, capped: 0, failures: 0, promptTokens: 0, completionTokens: 0 };
 const memory = new Map<string, Required<UsageDelta>>();
-
-/** "2026-11-30": today in Manila. */
-export function manilaDay(now: Date = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(now);
-}
 
 export async function recordUsage(delta: UsageDelta, now: Date = new Date()): Promise<void> {
   const counts = { ...ZERO, ...delta };

@@ -1,16 +1,19 @@
 /**
  * components/site/SiteFooter.tsx — the footer, with the build it's running.
  *
- * The bottom line shows the commit and when it was built (from Vercel's git
- * variables, or `git rev-parse` locally; see next.config.ts) — a small DevOps
- * tell, and handy for checking which deploy you're looking at.
+ * The bottom line shows the overall status (linking to /status) and the
+ * commit and time of the build (from Vercel's git variables, or `git
+ * rev-parse` locally; see next.config.ts): a small DevOps tell, and handy for
+ * checking which deploy you're looking at.
  */
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
+import { OverallLine } from "@/components/status/StatusParts";
 import { Icon } from "@/components/ui/Icon";
 import type { SiteSettings } from "@/lib/content/site";
 import type { Project } from "@/lib/content/types";
 import { env } from "@/lib/env";
+import type { StatusReport } from "@/lib/status/types";
 import { ALL_PAGES, visibleNav } from "@/lib/site-nav";
 import { AvailabilityBadge } from "./AvailabilityBadge";
 
@@ -25,7 +28,7 @@ function FooterColumn({ title, children }: { title: string; children: React.Reac
 
 const linkClass = "text-muted transition-colors hover:text-fg";
 
-export function SiteFooter({ settings, projects }: { settings: SiteSettings; projects: Project[] }) {
+export function SiteFooter({ settings, projects, status }: { settings: SiteSettings; projects: Project[]; status: StatusReport | null }) {
   const commit = env.build.commit?.slice(0, 7) ?? "local";
   const builtAt = env.build.time ? new Date(env.build.time) : null;
   const pages = visibleNav(ALL_PAGES, settings.features).filter((page) => page.href !== "/");
@@ -94,10 +97,16 @@ export function SiteFooter({ settings, projects }: { settings: SiteSettings; pro
       </div>
 
       <div className="border-t">
-        <div className="container-page flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-5 font-mono text-xs text-subtle">
+        {/* pb-20: room for the floating Ask Ryan button, so it never covers the build line. */}
+        <div className="container-page flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pb-20 pt-5 font-mono text-xs text-subtle">
           <span>
             © {new Date().getFullYear()} {settings.brand.company}
           </span>
+          {status && status.overall !== "unknown" ? (
+            <Link href="/status" className="transition-colors hover:text-fg">
+              <OverallLine state={status.overall} />
+            </Link>
+          ) : null}
           <span>
             build <span className="text-muted">{commit}</span>
             {builtAt ? (

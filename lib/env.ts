@@ -81,6 +81,13 @@ export const env = {
   /** Protects /api/cron/* (Vercel Cron sends it as a Bearer token). */
   cronSecret: read("CRON_SECRET"),
 
+  /**
+   * STATUS_CHECKS="off" stops the site from requesting the products' URLs
+   * (the status page, the home terminal, the cron). For runs that shouldn't
+   * touch production: local builds, CI, preview deployments.
+   */
+  statusChecks: read("STATUS_CHECKS") !== "off",
+
   /** Lets scripts and CI call the admin API with an `x-api-key` header (optional). */
   apiSecretKey: read("API_SECRET_KEY"),
 
@@ -125,7 +132,7 @@ const KNOWN_VARIABLES: Array<[group: string, names: string[]]> = [
   ["Media (R2)", ["R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET", "R2_PUBLIC_URL"]],
   ["Ask Ryan", ["GROQ_API_KEY", "AI_API_KEY", "AI_BASE_URL", "AI_FALLBACK_API_KEY", "AI_FALLBACK_BASE_URL", "AI_FALLBACK_MODEL"]],
   ["Email alerts", ["RESEND_API_KEY", "CONTACT_FROM_EMAIL", "CONTACT_NOTIFY_EMAIL"]],
-  ["Ops", ["CRON_SECRET", "IP_HASH_SALT"]],
+  ["Ops", ["CRON_SECRET", "IP_HASH_SALT", "STATUS_CHECKS"]],
 ];
 
 /**

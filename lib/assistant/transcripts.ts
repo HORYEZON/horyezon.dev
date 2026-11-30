@@ -5,8 +5,9 @@
  *
  * What's stored was already redacted (lib/assistant/redact.ts). Conversations
  * older than the retention period are deleted after every typed answer, kept
- * or not (pruneConversations), so turning "Keep conversations" off doesn't
- * leave the old ones behind forever. Without a database nothing is kept.
+ * or not, and by the daily cron (pruneConversations), so turning "Keep
+ * conversations" off doesn't leave the old ones behind. Without a database
+ * nothing is kept.
  */
 import "server-only";
 import { randomBytes } from "node:crypto";
@@ -56,10 +57,11 @@ export async function appendExchange({
   await pruneConversations(retentionDays);
 }
 
-/** Retention: deletes conversations untouched for longer than the setting allows. */
-export async function pruneConversations(retentionDays: number, now: Date = new Date()): Promise<void> {
-  if (!db) return;
-  await db.assistantConversation.deleteMany({ where: { updatedAt: { lt: new Date(now.getTime() - retentionDays * 86_400_000) } } });
+/** Retention: deletes conversations untouched for longer than the setting allows. Returns how many. */
+export async function pruneConversations(retentionDays: number, now: Date = new Date()): Promise<number> {
+  if (!db) return 0;
+  const { count } = await db.assistantConversation.deleteMany({ where: { updatedAt: { lt: new Date(now.getTime() - retentionDays * 86_400_000) } } });
+  return count;
 }
 
 export type ConversationSummary = { id: string; pagePath: string | null; createdAt: string; messages: Exchange[] };

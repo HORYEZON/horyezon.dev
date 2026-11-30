@@ -130,6 +130,57 @@ const publicPaths: OpenAPIV3.PathsObject = {
   },
 };
 
+// ─── Ops ──────────────────────────────────────────────────────────────────────
+
+const opsPaths: OpenAPIV3.PathsObject = {
+  "/health": {
+    get: {
+      tags: ["Ops"],
+      summary: "Is the site up, and its database?",
+      description:
+        "For uptime monitors. Always 200 while the site runs; `status` is `degraded` when the database is configured but unreachable (the public pages serve their built-in content meanwhile). Rate limit: 60 a minute.",
+      responses: {
+        "200": {
+          description: "The health report",
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  status: { type: "string", enum: ["ok", "degraded"] },
+                  version: { type: "string", example: "0.8.0" },
+                  commit: { type: "string", nullable: true },
+                  builtAt: { type: "string", format: "date-time", nullable: true },
+                  environment: { type: "string", example: "production" },
+                  region: { type: "string", nullable: true },
+                  database: { type: "string", enum: ["ok", "off", "error"] },
+                  databaseMs: { type: "integer", nullable: true },
+                },
+              },
+            },
+          },
+        },
+        "429": errorResponse("Too many requests"),
+      },
+    },
+  },
+  "/cron/status": {
+    get: {
+      tags: ["Ops"],
+      security: [{ cronSecret: [] }],
+      summary: "Run the scheduled jobs",
+      description:
+        "Vercel Cron (daily) and GitHub Actions (every 30 minutes) call this. Jobs: `status` checks every product and this site and records the results, `history` deletes checks older than 90 days, `assistant` deletes Ask Ryan conversations past their retention. Each runs on its own; the answer reports each, and is 500 if any failed.",
+      responses: {
+        "200": { description: "{ ranAt, results: { status, history, assistant } }" },
+        "401": errorResponse("Missing or wrong Bearer token"),
+        "500": { description: "At least one job failed; its result has an `error`" },
+        "503": errorResponse("CRON_SECRET isn't set"),
+      },
+    },
+  },
+};
+
 // ─── Arcade ───────────────────────────────────────────────────────────────────
 
 const gameParam: OpenAPIV3.ParameterObject = {
@@ -233,8 +284,13 @@ export function buildOpenApiSpec(extraPaths: OpenAPIV3.PathsObject = {}): OpenAP
           name: "x-api-key",
           description: "The `API_SECRET_KEY` environment variable, for scripts and CI",
         },
+        cronSecret: {
+          type: "http",
+          scheme: "bearer",
+          description: "The `CRON_SECRET` environment variable (Vercel Cron sends it by itself)",
+        },
       },
     },
-    paths: { ...publicPaths, ...gamePaths, ...extraPaths },
+    paths: { ...publicPaths, ...opsPaths, ...gamePaths, ...extraPaths },
   };
 }

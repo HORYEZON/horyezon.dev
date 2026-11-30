@@ -9,12 +9,77 @@
 - v0.5 → Museum Room (Phase 4)
 - v0.6 → Arcade (Phase 5)
 - v0.7 → Ask Ryan (Phase 6)
-- v0.8 → Status & DevOps *(planned, Phase 7)*
-- v1.0 → Polish & launch *(planned, Phase 8)*
+- v0.8 → Status & DevOps (Phase 7)
+- v0.9 → Logo Studio *(planned, Phase 8)*
+- v0.10 → Entrance *(planned, Phase 9)*
+- v0.11 → Arcade 2 *(planned, Phase 10)*
+- v1.0 → Polish & launch *(planned, Phase 11)*
 
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-12-01 — v0.8 Status & DevOps (Phase 7)
+
+**What landed**
+
+- **Status checks** (`lib/status/`):
+  - `check.ts`: what to check (each published project's `statusUrl`, else its live site) and one check (a GET with a 5-second limit; up = an answer below 400, timed to the response).
+  - `health.ts`: this site's own health, checked from inside (its database; `degraded`, not down, when the database is out, since the pages keep serving the built-in content).
+  - `history.ts`: recording checks in `StatusCheck`, deleting those older than 90 days, the per-Manila-day counts behind the uptime bars, and the newest recorded check per target (SQL, with explicit UTC → Manila conversion).
+  - `uptime.ts`: the pure math (30-day series, percentage, a day's colour, the overall state).
+  - `index.ts` → `getStatus()`: live checks reused for 5 minutes. While `next build` prerenders it uses the newest recorded checks, so a build never calls the production sites. `STATUS_CHECKS=off` turns outbound checks off entirely (for local runs, CI and previews).
+- **`/status`** rebuilt:
+  - the overall line (*All systems operational* / *Partial outage* / *Major outage* / *Not checked yet*) and when it was checked, in Manila time;
+  - a row per product with its response time or the reason it's down, plus 30-day uptime bars and percentage;
+  - this site's row, and the products not deployed yet;
+  - re-rendered at most once a minute.
+- **The home terminal** shows each live product's response time or `down`, and `n/n up`. **The footer** shows the overall line, linking to `/status`, and leaves room for the Ask Ryan button.
+- **`GET /api/cron/status`** (Bearer `CRON_SECRET`, compared in constant time), following KStudio's cron pattern of independent jobs:
+  - `status` checks and records;
+  - `history` deletes checks older than 90 days;
+  - `assistant` deletes Ask Ryan conversations past their retention (the v0.7 follow-up).
+  - It answers 500 if any job failed, so GitHub shows a failed run.
+- **`GET /api/health`** for outside monitors: `ok` / `degraded`, version, commit, build time, region, database state and round trip. It's rate-limited and never shows an error's details.
+- **Scheduling and CI:**
+  - `vercel.json`: region `sin1` and the daily Vercel Cron (Hobby's limit).
+  - `.github/workflows/status-check.yml`: every 30 minutes. It passes with a notice until the `SITE_URL` and `CRON_SECRET` repository secrets exist, and notes the Actions-minutes cost on a private repo.
+  - `.github/workflows/ci.yml`: type-check, lint, test and build on every push and PR, with nothing configured and `STATUS_CHECKS=off`. It uses `actions/checkout@v6` and `actions/setup-node@v6` (Node 24 runtimes), Node 22 and yarn 1 with a frozen lockfile.
+- **Content-Security-Policy, enforced** (`lib/security/csp.ts`, each source explained), plus `Cross-Origin-Opener-Policy`. The museum's 3D text needed `blob:` in both `worker-src` and `script-src`: its worker loads more blob scripts with `importScripts`, which the first browser run caught.
+- **Docker for the local database** (owner, 12/01/26): `docker-compose.yml` (Postgres 17 on port 54329) with `yarn db:up` / `yarn db:down`, replacing `yarn db:local` (Prisma's dev server).
+- **Smaller changes:**
+  - one `manilaDay()` in `lib/utils.ts`, shared by Ask Ryan's usage and the uptime;
+  - a red `down` tone for status dots and the museum's door lamps;
+  - Admin → System's database ping reuses `lib/status/health.ts`;
+  - OpenAPI documents `/health` and `/cron/status` (with a `cronSecret` bearer scheme);
+  - `STATUS_CHECKS` is listed in Admin → System.
+
+**Verified**
+
+- **11 new unit tests** (121 in all):
+  - targets: statusUrl over liveUrl, non-http skipped;
+  - a check: up, an error status, timeout, no answer;
+  - the 30-day series over Manila days with gaps, and the percentage;
+  - a day's colour;
+  - the overall state: this site degraded only counts as partial;
+  - the cron's constant-time Bearer check;
+  - the CSP in production, dev and previews.
+- **Against Docker Postgres and three stand-in "products"** (a local server answering `/up` in 40 ms, `/down` with 503, and `/slow` past the limit; test projects pointed there, so nothing touched the real sites):
+  - the build made **zero** requests to the stand-ins;
+  - the cron answered 401 without or with a wrong token, then recorded 4 checks: up 43 ms, `HTTP 503`, `Timed out after 5s`, and this site 1 ms;
+  - `/api/health` answered ok, database 22 ms.
+- **Playwright:**
+  - `/status` showed *Partial outage*, each row's state and reason, uptime bars with percentages, and the not-deployed list;
+  - the home terminal showed `43ms` and `2 down`, and the footer *Partial outage*;
+  - every public page, the Museum Room entered (SwiftShader), Ask Ryan, Admin → System and Swagger showed **no CSP violations** after the `blob:` fix.
+- **Lighthouse** `/` and `/status` (mobile): 98 / 100 / 100 / 100.
+
+**Open**
+
+- **Owner:** set `CRON_SECRET` in Vercel; add `SITE_URL` and `CRON_SECRET` as GitHub repository secrets for the 30-minute history.
+- **Next:** Logo Studio (v0.9), Entrance (v0.10), Arcade 2 (v0.11), then Polish & launch (v1.0) and the push to GitHub (D10–D16, added 12/01/26).
 
 ---
 

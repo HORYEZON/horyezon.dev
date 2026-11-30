@@ -1,0 +1,38 @@
+# CI — the same checks the house rules ask for before every push:
+# type-check, lint, unit tests, production build.
+#
+# The build runs with nothing configured (no database, no keys), which is
+# exactly the "works before Neon and R2 exist" promise, and with
+# STATUS_CHECKS=off so CI never calls the production sites.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      STATUS_CHECKS: "off"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: yarn
+      # Yarn 1, like Vercel: the lockfile is the source of truth.
+      - run: yarn install --frozen-lockfile
+      - run: yarn typecheck
+      - run: yarn lint
+      - run: yarn test
+      - run: yarn build

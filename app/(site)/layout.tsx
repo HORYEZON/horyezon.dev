@@ -12,9 +12,10 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { assistantWidget } from "@/lib/assistant/widget";
 import { getProjects, getSiteSettings } from "@/lib/content";
 import { env } from "@/lib/env";
+import { getStatus } from "@/lib/status";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [settings, projects] = await Promise.all([getSiteSettings(), getProjects()]);
+  const [settings, projects, status] = await Promise.all([getSiteSettings(), getProjects(), getStatus()]);
   const askRyan = assistantWidget(settings);
 
   return (
@@ -27,7 +28,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </a>
       <SiteHeader settings={settings} projects={projects} assistantName={askRyan?.name ?? null} />
       <main id="main">{children}</main>
-      <SiteFooter settings={settings} projects={projects} />
+      <SiteFooter settings={settings} projects={projects} status={status} />
       {askRyan ? <AskRyanLauncher widget={askRyan} /> : null}
       {/* Page views only (no cookies). Only on Vercel: elsewhere its script
           404s and fills the console (and local Lighthouse runs) with errors. */}

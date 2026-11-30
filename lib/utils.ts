@@ -2,6 +2,14 @@
  * lib/utils.ts — tiny helpers used everywhere. No dependencies.
  */
 
+/**
+ * "2026-11-30": the calendar day in Manila. Daily counts (Ask Ryan's usage,
+ * uptime) use Manila days, the owner's own day, not UTC's.
+ */
+export function manilaDay(date: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(date);
+}
+
 /** Joins class names, skipping falsy ones: cn("a", isOn && "b") → "a b". */
 export function cn(...classes: Array<string | false | null | undefined>): string {
   return classes.filter(Boolean).join(" ");

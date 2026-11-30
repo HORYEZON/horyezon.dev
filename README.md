@@ -27,7 +27,7 @@ The brand site of **Horyezon Indie Solutions Inc.** and the portfolio of **John 
 | `/log` and `/log/rss.xml` | The ship log, grouped by month and filterable by product, plus an RSS feed |
 | `/museum` | **The Museum Room** (v0.5): a round 3D rotunda under the Horyezon ring with a door per project (described under "The Museum Room" below), plus the same doors as a plain list for search engines, screen readers and devices without WebGL |
 | `/play` and `/play/[game]` | **The Arcade** (v0.6): four original games with server-checked leaderboards (described under "The Arcade" below) |
-| `/status` | Each product's stage. Live checks arrive in v0.8 |
+| `/status` | **Live status** (v0.8): every deployed product checked from the server (up or down, response time), this site's database, and 30-day uptime bars from the recorded history (described under "Status & DevOps" below) |
 
 Everywhere:
 
@@ -76,6 +76,16 @@ An AI assistant that answers visitors' questions about Ryan, the products and wo
 - **Privacy:** emails, phone numbers and card-like numbers are replaced (`[email]`, `[phone]`, `[number]`) before a question reaches the provider or a transcript. Kept conversations are deleted after the retention period (30 days by default), and visitors are told before their first question.
 - **Light on the page:** only the button loads with the page; the chat panel downloads on first open, and the Lighthouse scores didn't move. The conversation survives page changes (sessionStorage). On a phone the panel is full screen, and a link in an answer closes it.
 
+**Status & DevOps** (`lib/status/`, v0.8)
+
+- **Checks:** each published project's `statusUrl` (or its live site) gets a plain GET with a 5-second limit. Up means an answer below 400; the time is to the first byte of the answer. This site checks its own database from inside.
+- **Shown in three places:** `/status` (an overall banner, a row per product, uptime bars), the home page's `ps` terminal (each live product's response time, or `down`), and the footer's status line.
+- **Cheap on purpose:** a round of checks is reused for 5 minutes, and `next build` never reaches out: while prerendering, pages show the newest *recorded* checks instead. `STATUS_CHECKS=off` stops all outbound checks (local runs, CI, previews).
+- **History:** `GET /api/cron/status` (Bearer `CRON_SECRET`) checks everything and records it in `StatusCheck`. The same run deletes checks older than 90 days and Ask Ryan conversations past their retention. Vercel Cron runs it daily (`vercel.json`), and GitHub Actions every 30 minutes (`.github/workflows/status-check.yml`).
+- **`GET /api/health`:** for outside monitors. `ok` or `degraded` (the database is configured but unreachable, and the pages serve the built-in content meanwhile), with the version and build. It's rate-limited and never shows an error's details.
+- **CI** (`.github/workflows/ci.yml`): type-check, lint, tests and a production build on every push and pull request, with nothing configured, which proves the site builds before Neon and R2 exist.
+- **Security headers:** a Content-Security-Policy (each allowance explained in [`lib/security/csp.ts`](lib/security/csp.ts)), `X-Frame-Options`, `Cross-Origin-Opener-Policy`, `Referrer-Policy`, `Permissions-Policy`, `X-Content-Type-Options` and HSTS. Every page, the Museum Room with its 3D text worker, Ask Ryan and Swagger were checked with no violations.
+
 **Admin** (`/admin`, v0.4)
 
 | Page | What it does |
@@ -119,7 +129,8 @@ Optional: `API_SECRET_KEY` (24+ characters) lets scripts and CI call `/api/admin
 | 3D | three.js via React Three Fiber + drei, `/museum` only *(Phase 4)* |
 | AI | Groq by default, or any OpenAI-compatible API, called with fetch and streamed; optional fallback provider |
 | Tests | Vitest |
-| Hosting | Vercel |
+| Hosting | Vercel (`sin1`, next to Neon's Singapore region), Vercel Cron |
+| CI | GitHub Actions: checks on every push, status checks every 30 minutes |
 
 Versions are pinned exactly, matching kalamari.arts. Vercel installs with yarn 1, so this repo uses yarn 1 and its lockfile is honoured.
 
@@ -159,9 +170,17 @@ Pages read through the getters in [`lib/content/index.ts`](lib/content/index.ts)
 
 Another provider: set `AI_API_KEY` and `AI_BASE_URL` (Cloudflare Workers AI, OpenRouter, OpenAI, a local Ollama). A second provider for when the first fails: `AI_FALLBACK_API_KEY`, `AI_FALLBACK_BASE_URL` and `AI_FALLBACK_MODEL`. Without any key, Ask Ryan shows its saved answers only.
 
-### A local database (no Docker needed)
+### Status checks (cron)
 
-`yarn db:local` starts Prisma's own local Postgres and prints its `TCP` URL. Put that URL in both `DATABASE_URL` and `DIRECT_URL`, then run `yarn db:push && yarn db:seed`. It's good for trying the admin without touching Neon.
+1. Make a secret: `openssl rand -hex 32`. Put it in `CRON_SECRET` in Vercel. Vercel Cron then calls `/api/cron/status` once a day by itself.
+2. For checks every 30 minutes, add two repository secrets in GitHub (Settings → Secrets and variables → Actions): `SITE_URL` (`https://horyezon.dev`) and `CRON_SECRET` (the same value).
+3. Optional: give a product a **Status check URL** in Admin → Projects (a health endpoint, for example) to check that instead of its home page.
+
+On a **private** repository, the 30-minute schedule uses about 1,440 of GitHub's free 2,000 Actions minutes a month; switch it to hourly there (the comment in the workflow says how). Public repositories run Actions free.
+
+### A local database (Docker)
+
+`yarn db:up` starts Postgres 17 in Docker (`docker-compose.yml`, port 54329) and waits until it's ready. Put `postgres://postgres:postgres@localhost:54329/horyezon?sslmode=disable` in both `DATABASE_URL` and `DIRECT_URL`, then run `yarn db:push && yarn db:seed`. It's good for trying the admin without touching Neon. `yarn db:down` stops it; the data stays in a Docker volume.
 
 ## Scripts
 
@@ -178,7 +197,7 @@ Another provider: set `AI_API_KEY` and `AI_BASE_URL` (Cloudflare Workers AI, Ope
 | `yarn db:push` | Create or update the tables to match `prisma/schema.prisma` (production once Neon is connected) |
 | `yarn db:seed` | Load the built-in content into the database (only adds what's missing) |
 | `yarn db:studio` | Prisma Studio, a table browser |
-| `yarn db:local` | Start a local Postgres (Prisma dev server) for development |
+| `yarn db:up` / `yarn db:down` | Start / stop the local Postgres in Docker (`docker-compose.yml`) |
 | `yarn db:generate` | Regenerate the Prisma client (runs on install too) |
 | `yarn admin:password` | Make the admin password hash (and an AUTH_SECRET) |
 
@@ -199,6 +218,7 @@ components/
   assistant/          the Ask Ryan button (AskRyanLauncher) and its chat panel (AskRyanPanel, loaded on first open)
   brand/              the logo
   site/               header, footer, command palette, theme toggle
+  status/             the status page's parts: a target's state, the overall line, uptime bars
   ui/                 primitives: Button, Badge/Chip, Section, Markdown, Icon
   home/ projects/ shiplog/ experience/ contact/ museum/ seo/   page parts by area
 content/              built-in content: what the site shows without a database, and the seed
@@ -218,12 +238,18 @@ lib/
   markdown.ts         the safe Markdown parser (no HTML ever)
   openapi.ts          the API's OpenAPI document
   og.tsx              share-card drawing
+  cron.ts             who may run the scheduled jobs (CRON_SECRET, compared in constant time)
   rate-limit.ts       in-memory rate limiter
+  security/csp.ts     the Content-Security-Policy, with why each source is allowed
+  status/             status checks: what to check, one check, uptime math, history, getStatus()
   site-nav.ts         the navigation, in one list
 prisma/               schema.prisma and seed.ts
 scripts/              one-off tools (icon generator)
 tests/                test helpers
 Docs/                 plan, progress timeline, user training
+.github/workflows/    ci.yml (checks on every push), status-check.yml (every 30 minutes)
+vercel.json           region (sin1) and the daily cron
+docker-compose.yml    the local Postgres
 public/brand/         the original logo
 public/fonts/         Space Grotesk .ttf (share cards, museum signs)
 public/icons/         generated app icons
@@ -242,6 +268,7 @@ Measured on a production build (`yarn build && yarn start`), Lighthouse 12, mobi
 | `/museum` (v0.5, before entering) | 98 | 100 | 100 | 100 |
 | `/play`, `/play/pipeline-fix` (v0.6) | 98 | 100 | 100 | 100 |
 | `/`, `/about` with the Ask Ryan button (v0.7) | 98 | 100 | 100 | 100 |
+| `/`, `/status` with live checks, the CSP and the footer status (v0.8) | 98 | 100 | 100 | 100 |
 
 What was changed to get there:
 
