@@ -9,7 +9,30 @@ The brand site of **Horyezon Indie Solutions Inc.** and the portfolio of **John 
 ![Neon](https://img.shields.io/badge/Neon-00E599?style=flat&logo=neon&logoColor=black)
 ![Cloudflare R2](https://img.shields.io/badge/Cloudflare_R2-F38020?style=flat&logo=cloudflare&logoColor=white)
 
-> **Status:** v0.2: Phase 0 (foundation) and Phase 1 (content & data) of the build plan are done. The full plan, the design research and every decision so far are in [`Docs/Horyezon_Portfolio_Plan.md`](Docs/Horyezon_Portfolio_Plan.md), and what has landed is in [`Docs/Progress_Timeline.md`](Docs/Progress_Timeline.md).
+> **Status:** v0.3: Phases 0–2 of the build plan are done (foundation, content & data, the public site). The full plan, the design research and every decision so far are in [`Docs/Horyezon_Portfolio_Plan.md`](Docs/Horyezon_Portfolio_Plan.md), and what has landed is in [`Docs/Progress_Timeline.md`](Docs/Progress_Timeline.md).
+
+---
+
+## Features
+
+**Public site** (v0.3)
+
+| Page | What's there |
+| --- | --- |
+| `/` | Hero with a `$ horyezon ps` terminal listing every product's version and status, then selected work, services, the latest releases, the stack, experience, testimonials (once there are any), and a call to action |
+| `/work` | Every project, filterable by status |
+| `/work/[slug]` | The case study: facts, metrics, overview, highlights, how it's built, gallery, recent releases, previous and next. Each has its own share card in the project's colour |
+| `/about` | Bio (Markdown), availability, links, résumé, experience by kind, stack |
+| `/contact` | The contact form (saved to the database, with an optional email alert), plus the other ways to reach Ryan |
+| `/log` and `/log/rss.xml` | The ship log, grouped by month and filterable by product, plus an RSS feed |
+| `/museum`, `/play`, `/status` | The Museum Room's doors in 2D for now, the Arcade's line-up, and each product's stage. The 3D room, the games and live checks arrive in v0.5, v0.6 and v0.8 |
+
+Everywhere:
+
+- a sticky header with a **⌘K / Ctrl+K command palette** (pages, projects, live sites, actions; also opened by `/`);
+- light and dark themes, applied before first paint;
+- a footer showing the build's commit and time;
+- `sitemap.xml`, `robots.txt`, canonical URLs, JSON-LD (Person, Organization, ProfilePage, CreativeWork) and generated Open Graph cards.
 
 ---
 
@@ -83,23 +106,58 @@ Pages read through the getters in [`lib/content/index.ts`](lib/content/index.ts)
 ## Project structure
 
 ```
-app/                  routes only (pages, layouts, API handlers, icons)
-components/brand/     the logo
+app/
+  (site)/             the public pages (a route group: shares the header/footer layout)
+  api/                API routes (documented in lib/openapi.ts)
+  layout.tsx          <html>, fonts, theme bootstrap, site-wide metadata
+  opengraph-image.tsx sitemap.ts robots.ts manifest.ts not-found.tsx
+components/
+  brand/              the logo
+  site/               header, footer, command palette, theme toggle
+  ui/                 primitives: Button, Badge/Chip, Section, Markdown, Icon
+  home/ projects/ shiplog/ experience/ contact/ museum/ seo/   page parts by area
 content/              built-in content: what the site shows without a database, and the seed
-lib/                  logic, one folder per area
+hooks/                useLockBodyScroll (every overlay uses it)
+lib/
   brand.ts            the ring's geometry and colours (logo, icons, OG cards)
+  cache-tags.ts       data-cache tags (reads tag, writes revalidate)
+  contact.ts          contact form schema, shared by the form and the API
   content/            reading content: types, cached getters, DB → type mappers, site settings
   db.ts               the Prisma client (or null), withFallback(), requireDb()
   env.ts              the only reader of process.env: `env` + `features`
-  icons.ts            icon names content may use
-  utils.ts            small helpers (cn, slugify, dates)
+  http.ts             API helpers: client IP, IP hashing, same-origin, JSON parsing, errors
+  markdown.ts         the safe Markdown parser (no HTML ever)
+  openapi.ts          the API's OpenAPI document
+  og.tsx              share-card drawing
+  rate-limit.ts       in-memory rate limiter
+  site-nav.ts         the navigation, in one list
 prisma/               schema.prisma and seed.ts
 scripts/              one-off tools (icon generator)
 tests/                test helpers
 Docs/                 plan, progress timeline, user training
 public/brand/         the original logo
+public/fonts/         Space Grotesk .ttf (share cards, museum signs)
 public/icons/         generated app icons
 ```
+
+## Lighthouse notes
+
+Measured on a production build (`yarn build && yarn start`), Lighthouse 12, mobile, two runs each (v0.3):
+
+| Page | Performance | Accessibility | Best Practices | SEO |
+| --- | --- | --- | --- | --- |
+| `/` | 98 | 100 | 100 | 100 |
+| `/work/kalamari-arts` | 98–99 | 100 | 100 | 100 |
+| `/contact` | 98 | 100 | 100 | 100 |
+| `/log` | 98 | 100 | 100 | 100 |
+
+What was changed to get there:
+
+- the stylesheet is inlined (`experimental.inlineCss`), which removed a render-blocking request;
+- link names now start with their visible text (WCAG 2.5.3);
+- Vercel Analytics loads only on Vercel, so local runs have no console errors.
+
+**Open:** the simulated LCP is 2.2–2.3s. The observed LCP is about 50ms, painted with the first frame. The simulation charges the framework's two JS chunks (~100KB) and the two preloaded fonts to the critical path. Leaving Geist Mono out of the preload gained nothing and added a small layout shift, so both stay preloaded. More in Phase 8.
 
 ## The logo
 
