@@ -1,0 +1,28 @@
+# docker-compose.yml — a local Postgres for development and tests.
+#
+#   yarn db:up      start it (and wait until it accepts connections)
+#   yarn db:down    stop it (the data stays in the "horyezon-db" volume)
+#
+# Then point .env at it, in both DATABASE_URL and DIRECT_URL:
+#   postgres://postgres:postgres@localhost:54329/horyezon?sslmode=disable
+# and run `yarn db:push && yarn db:seed`. Port 54329, not 5432, so it never
+# collides with another Postgres on the machine. Never Neon: production lives there.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: horyezon
+    ports:
+      - "54329:5432"
+    volumes:
+      - horyezon-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d horyezon"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  horyezon-db:

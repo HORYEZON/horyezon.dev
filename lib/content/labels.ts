@@ -6,7 +6,8 @@
  */
 import type { ExperienceKind, ProjectStatus } from "./types";
 
-export type Tone = "ok" | "warn" | "idle";
+/** ok green · warn amber · idle grey · down red (a failing status check). */
+export type Tone = "ok" | "warn" | "idle" | "down";
 
 export const PROJECT_STATUS_META: Record<
   ProjectStatus,
@@ -32,6 +33,7 @@ export const TONE_DOT: Record<Tone, string> = {
   ok: "bg-ok",
   warn: "bg-warn",
   idle: "bg-subtle",
+  down: "bg-down",
 };
 
 /** Tailwind classes for a tone's text. */
@@ -39,4 +41,5 @@ export const TONE_TEXT: Record<Tone, string> = {
   ok: "text-ok",
   warn: "text-warn",
   idle: "text-subtle",
+  down: "text-down",
 };

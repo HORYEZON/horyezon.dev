@@ -20,6 +20,7 @@ import { AvailabilityBadge } from "@/components/site/AvailabilityBadge";
 import { ButtonLink, buttonClass } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Section";
 import { assistantWidget } from "@/lib/assistant/widget";
+import { getStatus } from "@/lib/status";
 import {
   getExperience,
   getFeaturedProjects,
@@ -42,7 +43,7 @@ const seeAll = (href: string, label: string) => (
 );
 
 export default async function HomePage() {
-  const [settings, projects, featured, shipLog, services, skillGroups, experience, testimonials] = await Promise.all([
+  const [settings, projects, featured, shipLog, services, skillGroups, experience, testimonials, status] = await Promise.all([
     getSiteSettings(),
     getProjects(),
     getFeaturedProjects(),
@@ -51,6 +52,7 @@ export default async function HomePage() {
     getSkillGroups(),
     getExperience(),
     getTestimonials(),
+    getStatus(),
   ]);
   const { person, brand, home, features } = settings;
   const work = experience.filter((item) => item.kind === "WORK");
@@ -135,7 +137,7 @@ export default async function HomePage() {
             </div>
           </div>
           <div className="relative">
-            <StatusTerminal projects={projects} />
+            <StatusTerminal projects={projects} status={status} />
           </div>
         </div>
       </section>

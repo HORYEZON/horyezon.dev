@@ -2,7 +2,7 @@
 
 A click-by-click guide to the site and its admin, written for people with no coding knowledge. It grows with each build phase.
 
-> **Status:** v0.7. The public site, the admin, the 3D Museum Room, the Arcade and Ask Ryan all work. Coming next: the live status page (v0.8).
+> **Status:** v0.8. The public site, the admin, the 3D Museum Room, the Arcade, Ask Ryan and the live status page all work. Coming next: the Logo Studio (v0.9), the Entrance (v0.10) and four more games (v0.11).
 
 ---
 
@@ -84,6 +84,18 @@ The **✦ Ask Ryan** button sits at the bottom right of every page, except in th
 It's an AI: it answers from what's on this site and can be wrong. It won't quote prices; for hiring or a quote it points to the contact page. Emails and phone numbers typed into it are removed before anything is sent or kept.
 
 When it shows **saved answers** instead of a typing box, it's resting (switched to saved answers, no AI key yet, or the day's limit reached). The questions still answer, and the contact page always works.
+
+### 1.8 Status
+
+**Status** (in the footer, or ⌘K → Status) answers "is everything up?".
+
+- **The line at the top:** *All systems operational*, *Partial outage* (something is down), *Major outage* (every product is down) or *Not checked yet*.
+- **One row per live product:** green **Up** with how long it took to answer, or red **Down** with the reason (for example `HTTP 503` or `Timed out after 5s`).
+- **This site's own row** checks its database. **Degraded** (amber) means the database is unreachable, so the site is showing its built-in content in the meantime.
+- **The bars** are the last 30 days, one per day: green all up, amber a few misses, red an outage, grey no checks. Hover a bar for that day's count.
+- **Not deployed yet** lists the products still being built, with their stage.
+
+The home page's terminal card and the footer show the same results in short.
 
 ## 2. The owner (Admin)
 
@@ -170,7 +182,18 @@ Admin → **Ask Ryan** (under Visitors).
 
 **Setting it up:** Ask Ryan needs an AI key to answer typed questions. Create a free key at console.groq.com → **API Keys**, put it in Vercel → Settings → Environment Variables as `GROQ_API_KEY`, and redeploy. Then press **Test this model**.
 
-### 2.7 Trash, System and API docs
+### 2.7 Status checks
+
+The status page works on its own: products are checked when someone opens it (at most every 5 minutes). To keep the **history** behind the 30-day bars:
+
+1. In Vercel → Settings → Environment Variables, add `CRON_SECRET` (any long random text; `openssl rand -hex 32` makes one) and redeploy. Vercel then records the checks once a day.
+2. For a record every 30 minutes, add two secrets on GitHub (the repository → Settings → Secrets and variables → Actions): `SITE_URL` = `https://horyezon.dev`, and `CRON_SECRET` = the same value as in Vercel.
+3. **To check a different address** than a product's home page (a health page, for example), fill in its **Status check URL** in Admin → Projects.
+4. **To hide the status page,** switch off **Status** in Admin → Settings → Features. Checking stops too.
+
+Admin → System shows whether `CRON_SECRET` is set. Old checks (over 90 days) delete themselves.
+
+### 2.8 Trash, System and API docs
 
 - **Trash:** everything deleted. **Restore** puts it back exactly as it was. **Delete for good** can't be undone.
 - **System:** each service's live state, the build that's running, and which settings variables are present. It shows whether each is set, never its value.

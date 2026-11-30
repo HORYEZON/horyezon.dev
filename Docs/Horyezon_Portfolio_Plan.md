@@ -36,6 +36,18 @@ The owner runs everything from **/admin**: content, uploads, messages, games, th
 | D8 | Code | Commented, clean and easy to explore. **Reuse code from the owner's Vercel projects** where it fits (see §8) |
 | D9 | Design | Researched, minimal, "hindi OA". Senior engineer with a DevOps touch (see §3) |
 
+Added by the owner on 2026-12-01, after v0.7:
+
+| # | Decision | Answer |
+| --- | --- | --- |
+| D10 | Docs | `Docs/User_Training.md`, `Docs/Progress_Timeline.md` and this plan stay in `Docs/` and are updated with every release |
+| D11 | Local database | **Docker** (`docker-compose.yml`, `yarn db:up`) instead of Prisma's dev server |
+| D12 | Dark mode | Stays: dark by default, with the light / dark toggle |
+| D13 | Logo | **Two rotating rings** (the outer white band and the inner sky band turn on their own). Movement, speed, colours and the rest are set in the admin. It can be saved as an image (PNG with a chosen or generated background, or transparent; SVG), and the favicon, app icons and PWA icons are drawn from it (§6.7) |
+| D14 | Entrance | Optional, chosen in the admin: **Off**, **Entrance Splash**, or **Museum Room Spawn** = a **separate foyer** (owner's pick): a small 3D lobby with one door, `horyezon.dev`, whose transition effect (pixel squares, fade, …) leads into the site (§6.8) |
+| D15 | More games | Four more: **Guess the Logo**, **Where Does It Belong?**, **Pick the Stack** (an optional written reason earns 0–3 bonus points, **graded by the AI**, owner's pick), and **Put It in Order** (SDLC / DevOps cycle) (§6.9) |
+| D16 | Git | Push to `https://github.com/HORYEZON/horyezon.dev.git` once every phase is done |
+
 ---
 
 ## 3. Design direction
@@ -215,6 +227,31 @@ content/*.ts (built-in defaults) ──seed──► Neon (Prisma)
 - **`/api/health`:** database ping, R2 config and build info. The site checks itself on `/status` too.
 - **CI:** `.github/workflows/ci.yml` runs tsc, lint, test and build on every push.
 - **Footer:** `build a1b2c3d · deployed 2h ago`, from Vercel's git env vars.
+- **As built (v0.8):** this site checks itself from inside (its database), not over HTTP. A build never checks: while prerendering it shows the newest recorded checks. `STATUS_CHECKS=off` stops outbound checks. The CSP is enforced (`lib/security/csp.ts`).
+
+### 6.7 Logo Studio (D13)
+
+- **Two rings:** the outer white band and the inner sky band are separate rings, each with its own break (the two dashes at about 7 o'clock), so each can turn on its own.
+- **Admin → Logo** (a new settings section). For each ring: colour, seconds per turn (0 = still), direction. For the logo as a whole: glow, the background for icons and downloads (transparent or a colour, with a "generate" button that suggests colours that keep the rings readable), and where it moves (hero only, everywhere, nowhere). A live preview shows every change before saving. `prefers-reduced-motion` always wins.
+- **Downloads:** PNG (512 / 1024 / 2048, transparent or the chosen background) and SVG, made in the browser from the same drawing code.
+- **Icons follow the settings:** the favicon (`/icon`, `/favicon.ico`), the Apple touch icon, the PWA icons in the manifest and the share cards are drawn at request time from the saved logo settings (cached, refreshed on save), replacing the static files `yarn icons` writes.
+
+### 6.8 Entrance (D14)
+
+- **Admin → Entrance:** Off (default, so Lighthouse and first visits stay fast until the owner turns it on), **Entrance Splash** or **Museum Room Spawn**. Also: how often (once per session, every visit to the home page, or once per device), the transition effect, and the splash's words.
+- **Entrance Splash:** the animated logo, the company name and an **Enter** button (or it moves on by itself after a few seconds), then the transition into the home page.
+- **Museum Room Spawn = the foyer:** a small, separate 3D lobby (`/foyer`) with one door, `horyezon.dev`. The visitor spawns facing it, walks up (or taps **Enter**), the door opens, and the transition plays into the home page. Built from the Museum Room's parts (room, door, player rig, touch controls), so it's light. Without WebGL it falls back to the splash.
+- **Transition effects:** pixel squares (the page dissolves in blocks), fade, ring iris (opens from the logo), scanlines, and none. Chosen in the admin; the foyer and the splash both use them.
+- **Always skippable** (a Skip button and Esc), never shown to search engines' crawlers, and the home page's content is in the HTML underneath either way.
+
+### 6.9 Arcade 2 (D15)
+
+All four use the Arcade's shell and its server-checked scores (sessions, seeds, verification on the server, leaderboards).
+
+- **Guess the Logo:** ten logos from the full stack (frontend, backend, database, DevOps), four choices each, against the clock. Later rounds show less of the logo. Logos come from Simple Icons (CC0 SVG paths; the trademarks belong to their owners, credited in the game).
+- **Where Does It Belong?:** logos to sort into Frontend, Backend, Database and DevOps, by dragging or tapping a logo and then a bin. Only tools that clearly belong to one bin.
+- **Pick the Stack:** a brief ("a banking system", "a real-time chat for 100k users", "a marketing site"…), then a choice of stacks. Each choice scores 0–3 and explains why after. An optional written reason earns 0–3 bonus points, graded by the AI (Ask Ryan's provider) against the brief; with no AI key it earns a flat bonus for a real sentence. Reasons are redacted and kept for the owner to read in Admin → Arcade scores.
+- **Put It in Order:** the steps of a process, shuffled (the SDLC, the DevOps loop, a CI/CD pipeline, incident response, a pull request's life), to put in order by dragging or tapping two to swap.
 
 ### 6.5 Ship log
 
@@ -267,7 +304,10 @@ Each phase ends with tsc + lint + test + build passing, an entry in `Docs/Progre
 | **5 — Arcade** | v0.6 | Game shell, the four games, server sessions and verification, leaderboards, Admin → Arcade | Tests prove every generator is solvable and every verifier rejects cheats |
 | **6 — Ask Ryan** | v0.7 | The ported Docent: provider, context, redaction, cap, saved answers, widget, admin page | It answers from site content, and falls back to saved answers without a key |
 | **7 — Status & DevOps** | v0.8 | `/status`, checks and history, cron + GitHub Actions, `/api/health`, CI workflow, security headers + CSP, build info. The cron also prunes Ask Ryan's kept conversations past their retention (today that happens after each typed answer, so it waits while nobody asks) | The status page is live, and CI runs on push |
-| **8 — Polish & launch** | v1.0 | Lighthouse pass (mobile), accessibility sweep, README, `User_Training.md`, a final review, and the launch steps. Found in v0.7: the contact form and the ⌘K search use 14px text, so iOS Safari zooms in when they're tapped; they need 16px on phones, as Ask Ryan's box has | Lighthouse targets met, or each exception written down |
+| **8 — Logo Studio** | v0.9 | Two rotating rings, Admin → Logo with a live preview, PNG / SVG downloads, icons and share cards drawn from the settings (§6.7) | Changing a colour in the admin changes the favicon and the PWA icon |
+| **9 — Entrance** | v0.10 | Admin → Entrance, the splash, the 3D foyer with the `horyezon.dev` door, the transition effects (§6.8) | Each mode and effect works on desktop and phone, and can be skipped |
+| **10 — Arcade 2** | v0.11 | Guess the Logo, Where Does It Belong?, Pick the Stack (AI-graded reasons), Put It in Order (§6.9) | Tests prove every round has one right answer and the server rejects wrong or too-fast ones |
+| **11 — Polish & launch** | v1.0 | Lighthouse pass (mobile), accessibility sweep, README, `User_Training.md`, a final review, the launch steps, and the push to GitHub. Found in v0.7: the contact form and the ⌘K search use 14px text, so iOS Safari zooms in when they're tapped; they need 16px on phones, as Ask Ryan's box has | Lighthouse targets met, or each exception written down |
 
 ---
 
@@ -275,7 +315,7 @@ Each phase ends with tsc + lint + test + build passing, an entry in `Docs/Progre
 
 Step-by-step versions of each go in the README's Setup section.
 
-1. **GitHub repo:** create `HORYEZON/horyezon.dev` (there's no `gh` CLI on this machine), then `git remote add origin … && git push -u origin main`.
+1. **GitHub repo:** `https://github.com/HORYEZON/horyezon.dev` exists (2026-12-01). Claude pushes once every phase is done (D16).
 2. **Neon:** create a project, then copy the **pooled** URL into `DATABASE_URL` and the **direct** URL into `DIRECT_URL`. Then run `yarn db:push` and `yarn db:seed`. Both write to whatever `DATABASE_URL` points at, so they run against a fresh Neon database.
 3. **Admin password:** run `yarn admin:password`, then set `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH` and `AUTH_SECRET`.
 4. **Cloudflare R2:** a bucket with a public URL, an API token, and CORS for the site's origin. That's five `R2_*` vars.

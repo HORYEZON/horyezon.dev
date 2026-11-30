@@ -9,8 +9,8 @@
 import "server-only";
 import { Prisma } from "@prisma/client";
 import nextPackage from "next/package.json";
-import { db } from "@/lib/db";
 import { env, features, variablePresence } from "@/lib/env";
+import { pingDatabase } from "@/lib/status/health";
 import { pingBucket } from "@/lib/storage/r2";
 
 export type Check = {
@@ -21,16 +21,6 @@ export type Check = {
   /** What to do about it, when it isn't ok. */
   fix?: string;
 };
-
-async function pingDatabase(): Promise<{ ok: boolean; ms: number; error?: string }> {
-  const started = Date.now();
-  try {
-    await db!.$queryRaw`SELECT 1`;
-    return { ok: true, ms: Date.now() - started };
-  } catch (error) {
-    return { ok: false, ms: Date.now() - started, error: error instanceof Error ? error.message.split("\n")[0] : String(error) };
-  }
-}
 
 export async function healthChecks(): Promise<Check[]> {
   const [database, storage] = await Promise.all([
