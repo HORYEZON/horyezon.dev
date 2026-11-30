@@ -6,7 +6,7 @@
 - v0.2 → Content & data (Phase 1)
 - v0.3 → Public site (Phase 2)
 - v0.4 → Admin (Phase 3)
-- v0.5 → Museum Room *(planned, Phase 4)*
+- v0.5 → Museum Room (Phase 4)
 - v0.6 → Arcade *(planned, Phase 5)*
 - v0.7 → Ask Ryan *(planned, Phase 6)*
 - v0.8 → Status & DevOps *(planned, Phase 7)*
@@ -15,6 +15,58 @@
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-11-30 — v0.5 Museum Room (Phase 4)
+
+The owner, 11/30/26: "may button doon na Museum Room na sa isang room may mga different doors na redirected mismo sa mga vercel projects ko."
+
+**What landed**
+
+- **The room** (`components/museum/Room.tsx`): a round rotunda, 7.5 m across, under the Horyezon ring.
+  - The ring is the ceiling light: white and sky tori with the logo's break and two dashes, the same `RING` numbers as the SVG logo. It's inlaid again in the floor.
+  - Also: a light line where the wall meets the floor, and thin light strips between the doors.
+  - All simple geometry and glowing materials: no models, shadows or post-processing.
+- **A door per project** (`Door3D.tsx`), facing the centre:
+  - a frame with light strips in the project's colour, brighter while it's aimed at;
+  - a hinged panel and a glowing doorway behind it;
+  - a name plate and a `LIVE · v7.8` line with a status lamp, in Space Grotesk;
+  - **COMING SOON** on doors that aren't live.
+- **The visitor** (`PlayerRig.tsx`):
+  - W A S D / ↑ ↓, Shift to run, mouse look under pointer lock, and ←/→ to turn for keyboard-only visitors;
+  - a touch joystick plus drag-to-look (`TouchControls.tsx`, ported in spirit from kalamari: same 46px stick and 0.0035 rad/px);
+  - a wider field of view on portrait screens.
+- **Entering** (`MuseumScene.tsx`):
+  - Aim plus E, a click or **Open**. The door swings open, you glide through, the view fades into the project's colour, then `location.assign(url)`. Ctrl/⌘ opens a new tab.
+  - A coming-soon door rattles and offers its case study.
+  - Back (bfcache) resets the room.
+- **The stage** (`MuseumStage.tsx`): a drawn preview of the doors and **Enter the room**.
+  - three.js loads only on that press (`next/dynamic`).
+  - Without WebGL, a note points to the 2D doors. On a phone, entering asks for full screen.
+  - `/museum?door=<slug>` starts the visitor facing that door, read in the browser so the page stays static.
+- **The math** (`lib/museum/layout.ts`): door placement, facing, aim (within 3.6 m and 22°), walking that's no faster on a diagonal, and room bounds. All tested.
+
+**Verified** (headless Chrome with SwiftShader WebGL, Playwright)
+
+- **Before and after entering:** 118 KB of JS before **Enter**, 409 KB after, so the 3D chunk arrives only on demand.
+- **Desktop:**
+  - walking forward brings up **Enter kalamari-arts.vercel.app**, and E navigates there. The product site was stubbed in the test, so the live site was never touched;
+  - `?door=questboard` starts facing Questboard, its prompt says coming soon, and E opens the card linking `/work/questboard`.
+- **Phone (390 × 844, touch):** the joystick walks to a door, and the **Open** button and the prompt appear above the joystick. No page errors.
+- **Lighthouse** `/museum` (mobile): 98 / 100 / 100 / 100.
+- 8 new unit tests (60 in all).
+
+**Decisions made along the way**
+
+- **A round room.** Collisions are one clamp on a circle, every door is the same distance from the middle, and the logo ring becomes the architecture.
+- **The room was shrunk from 9 m to 7.5 m and lit a little more** after the first screenshots. At 9 m the doors were too small to read from the centre.
+- **Mouse look is a short Pointer Lock handler** rather than drei's `PointerLockControls`, so the owner can read the whole thing in `PlayerRig.tsx`.
+- **The text renderer starts `blob:` workers.** Phase 7's CSP must allow `worker-src 'self' blob:`.
+
+**Follow-ups**
+
+- Check on a real phone and a real GPU. SwiftShader draws a softer, darker room than hardware does.
 
 ---
 

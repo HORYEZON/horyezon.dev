@@ -2,7 +2,7 @@
 
 A click-by-click guide to the site and its admin, written for people with no coding knowledge. It grows with each build phase.
 
-> **Status:** v0.4. The public site and the admin both work. Coming next: the 3D Museum Room (v0.5), the Arcade (v0.6), Ask Ryan (v0.7) and the live status page (v0.8).
+> **Status:** v0.5. The public site, the admin and the 3D Museum Room all work. Coming next: the Arcade (v0.6), Ask Ryan (v0.7) and the live status page (v0.8).
 
 ---
 
@@ -46,7 +46,18 @@ If a field needs fixing, the form says which one, in red under it. If the form s
 
 ### 1.5 Museum Room
 
-For now, **Museum** shows a door for each product. Click a door to enter that product's website. A door with a lock leads to the product's case study, because the product isn't live yet. The walk-through 3D room arrives in v0.5.
+1. Open **Museum** and press **Enter the room**.
+2. **On a computer:**
+   - click once to look around with the mouse;
+   - walk with **W A S D** (or the arrow keys: ↑ ↓ walk, ← → turn);
+   - hold **Shift** to run, and press **Esc** to get your mouse back.
+3. **On a phone:** walk with the round joystick at the bottom left, and drag anywhere else to look.
+4. Walk up to a door and face it. A label says where it leads.
+   - Press **E** (or click), or tap **Open** on a phone. The door opens and you step through into the product's website.
+   - Hold **Ctrl** (⌘ on a Mac) to open it in a new tab and stay in the room.
+5. A door marked **COMING SOON** belongs to a product that isn't live yet. Opening it offers the product's case study instead.
+
+The square button at the top right makes the room full screen, and **Leave** returns to the page. Below the room, **The doors** lists the same doors as plain links, for anyone who'd rather not walk. A case study's **Enter its door** button opens the room facing that product's door.
 
 ## 2. The owner (Admin)
 

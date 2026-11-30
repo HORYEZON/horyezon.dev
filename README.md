@@ -9,7 +9,7 @@ The brand site of **Horyezon Indie Solutions Inc.** and the portfolio of **John 
 ![Neon](https://img.shields.io/badge/Neon-00E599?style=flat&logo=neon&logoColor=black)
 ![Cloudflare R2](https://img.shields.io/badge/Cloudflare_R2-F38020?style=flat&logo=cloudflare&logoColor=white)
 
-> **Status:** v0.4: Phases 0–3 of the build plan are done (foundation, content & data, the public site, the admin). The full plan, the design research and every decision so far are in [`Docs/Horyezon_Portfolio_Plan.md`](Docs/Horyezon_Portfolio_Plan.md), and what has landed is in [`Docs/Progress_Timeline.md`](Docs/Progress_Timeline.md).
+> **Status:** v0.5: Phases 0–4 of the build plan are done (foundation, content & data, the public site, the admin, the Museum Room). The full plan, the design research and every decision so far are in [`Docs/Horyezon_Portfolio_Plan.md`](Docs/Horyezon_Portfolio_Plan.md), and what has landed is in [`Docs/Progress_Timeline.md`](Docs/Progress_Timeline.md).
 
 ---
 
@@ -25,7 +25,8 @@ The brand site of **Horyezon Indie Solutions Inc.** and the portfolio of **John 
 | `/about` | Bio (Markdown), availability, links, résumé, experience by kind, stack |
 | `/contact` | The contact form (saved to the database, with an optional email alert), plus the other ways to reach Ryan |
 | `/log` and `/log/rss.xml` | The ship log, grouped by month and filterable by product, plus an RSS feed |
-| `/museum`, `/play`, `/status` | The Museum Room's doors in 2D for now, the Arcade's line-up, and each product's stage. The 3D room, the games and live checks arrive in v0.5, v0.6 and v0.8 |
+| `/museum` | **The Museum Room** (v0.5): a round 3D rotunda under the Horyezon ring with a door per project (described under "The Museum Room" below), plus the same doors as a plain list for search engines, screen readers and devices without WebGL |
+| `/play`, `/status` | The Arcade's line-up and each product's stage. The games and live checks arrive in v0.6 and v0.8 |
 
 Everywhere:
 
@@ -33,6 +34,16 @@ Everywhere:
 - light and dark themes, applied before first paint;
 - a footer showing the build's commit and time;
 - `sitemap.xml`, `robots.txt`, canonical URLs, JSON-LD (Person, Organization, ProfilePage, CreativeWork) and generated Open Graph cards.
+
+**The Museum Room** (`components/museum/`, v0.5)
+
+- **Walking:** W A S D or the touch joystick. Look with the mouse (pointer lock) or by dragging. ←/→ turn, for keyboard-only visitors.
+- **Opening a door:** aim at it and press E, click, or tap **Open**. A live product's door swings open, you glide through, the view fades into the project's colour, and the browser goes to the product. Ctrl/⌘ opens it in a new tab instead. A door that isn't live rattles, then offers its case study.
+- **Light on the page:** three.js loads only when **Enter the room** is pressed: 118 KB of JS before, about 290 KB more after.
+- **Built in code:** simple geometry and glowing materials, with no models, shadows or post-processing.
+- **The math is tested:** door placement, aim, movement and room bounds live in `lib/museum/layout.ts`, with unit tests.
+- **Ported from kalamari's museum:** the speeds, eye height and touch conventions, trimmed to one room.
+- **Setting the doors:** Admin → Projects → **Museum Room door** (on/off, where it leads). `/museum?door=<slug>` starts the visitor facing that door; the case studies link there.
 
 **Admin** (`/admin`, v0.4)
 
@@ -184,6 +195,7 @@ Measured on a production build (`yarn build && yarn start`), Lighthouse 12, mobi
 | `/work/kalamari-arts` | 98–99 | 100 | 100 | 100 |
 | `/contact` | 98 | 100 | 100 | 100 |
 | `/log` | 98 | 100 | 100 | 100 |
+| `/museum` (v0.5, before entering) | 98 | 100 | 100 | 100 |
 
 What was changed to get there:
 
