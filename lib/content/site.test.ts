@@ -85,7 +85,9 @@ describe("the logo's settings", () => {
     expect(withLogo({})).toBe(true);
     expect(withLogo({ iconBackground: "navy" })).toBe(false);
     expect(withLogo({ outer: { ...builtInSite.logo.outer, seconds: 601 } })).toBe(false);
-    expect(withLogo({ motion: "sometimes" as never })).toBe(false);
+    expect(withLogo({ places: { ...builtInSite.logo.places, header: { trigger: "sometimes" as never, speed: 1 } } })).toBe(false);
+    expect(withLogo({ places: { ...builtInSite.logo.places, hero: { trigger: "always", speed: 8 } } })).toBe(false);
+    expect(withLogo({ inner: { ...builtInSite.logo.inner, thickness: 3 } })).toBe(false);
     expect(withLogo({ glow: 2 })).toBe(false);
   });
 

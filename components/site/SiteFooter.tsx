@@ -38,7 +38,7 @@ export function SiteFooter({ settings, projects, status }: { settings: SiteSetti
       <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div>
           <Link href="/" className="inline-flex items-center gap-2.5">
-            <Logo size={28} />
+            <Logo size={28} place="footer" />
             <span className="font-semibold tracking-tight">{settings.brand.company}</span>
           </Link>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">

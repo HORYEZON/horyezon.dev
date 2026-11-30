@@ -10,16 +10,52 @@
 - v0.6 → Arcade (Phase 5)
 - v0.7 → Ask Ryan (Phase 6)
 - v0.8 → Status & DevOps (Phase 7)
-- v0.9 → Logo Studio (Phase 8)
+- v0.9 → Logo Studio (Phase 8); v0.9.1 movement by place and thickness
 - v0.10 → Entrance *(planned, Phase 9)*
 - v0.11 → Arcade 2 *(planned, Phase 10)*
 - v0.12 → Gear & workspace *(planned, Phase 11)*
 - v0.13 → Release Notes hub *(planned, Phase 12)*
-- v1.0 → Polish & launch *(planned, Phase 13)*
+- v0.14 → Marquee & modules from the other apps *(planned, Phase 13)*
+- v0.15 → Merch *(planned, Phase 14)*
+- v1.0 → Polish & launch *(planned, Phase 15)*
 
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-12-01 — v0.9.1 Logo: movement by place, and thickness
+
+The owner, 12/01/26: "kaya mo ba gawin sa Admin Sidebar Horyezon Logo at sa Site Page gumagalaw yung logo rotating circles … may active button kung pwede ko sila turn on/off na kusang gagalaw or hover trigger … pwede ko cuztomise speed, movements etc", then "pati din thickness ng circle".
+
+**What landed**
+
+- **Movement by place** replaces v0.9's single "where it turns" setting.
+  - The logo's places are the home page's big logo, the site header, the footer, the admin sidebar and the Museum Room. Each can be **still**, **always** or **on hover**, with a speed multiplier (0.25–4×).
+  - `<Logo place="…">` marks where a logo is. `logoPlaceCss` writes a rule per place into `<head>`: "on hover" starts paused and runs while the logo, or the link or button it sits in, is hovered or keyboard-focused.
+  - Defaults: the big logo and the museum turn by themselves; the header, footer and admin logos give a quick 4× turn on hover.
+  - The Museum Room's ceiling ring follows its place (hover counts as always; nothing to point at on a ceiling).
+- **Thickness per ring** (0.4–2.5×):
+  - `ringGeometry` keeps the logo's outer edge where the original has it and the inner band tucked just under the outer one, at any thickness (1× gives the original exactly).
+  - `<Logo>` draws it by scaling each band's group to its new radius, with the stroke pre-divided. The dashes scale with the circle, so the break keeps its angle.
+  - Icons, downloads, share cards and the museum's 3D ring use the same geometry.
+- **Admin → Logo:** a Thickness slider per ring, and a "Movement by place" list. Each row has Still / Always / On hover, speed, and a sample to point at. The studio scopes the unsaved settings to itself, so its samples and previews show them while the rest of the admin keeps the saved ones.
+- **Fixed (from v0.9):** the Museum page's poster lost its forced-white outer ring when the logo moved to CSS variables (the inline stroke beat its class), so the ring turned ink on the dark poster in the light theme. The poster's logo now carries the dark theme's colours (`className="dark"`).
+- The test database's logo saved under v0.9's shape falls back to the defaults, which are the same as before. Nothing outside it was saved under v0.9.
+
+**Verified**
+
+- **2 new unit tests** (131 in all):
+  - geometry at thickness 1, and at 0.4–2.5: the edge stays put and the bands still meet;
+  - per-place CSS: speed divides the duration, hover starts paused and runs on hover or focus, still is none, and the scope prefix works.
+- **Playwright** against Docker Postgres:
+  - the hero turned 60 s; the header waited paused (15 s at 4×), turned while its link was hovered and paused after; the admin sidebar logo waited for hover;
+  - in the studio, header "Always" at 2× and outer thickness 2× showed on the sample before saving (30 s running, scale 0.9675);
+  - after saving, the site header turned by itself at 30 s and was drawn thicker;
+  - the museum poster's outer ring stayed white in the light theme;
+  - Original restored the defaults;
+  - no console errors.
 
 ---
 

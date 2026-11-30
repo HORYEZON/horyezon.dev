@@ -103,7 +103,7 @@ export default async function HomePage() {
         <div className="container-page relative grid items-center gap-12 py-16 sm:py-24 lg:grid-cols-[1.15fr_0.85fr] lg:py-28">
           <div>
             <div className="flex items-center gap-3">
-              <Logo size={40} spin />
+              <Logo size={40} place="hero" />
               <p className="kicker">{brand.company}</p>
             </div>
             <h1 id="hero-heading" className="mt-7 text-5xl font-semibold tracking-display sm:text-6xl lg:text-7xl">

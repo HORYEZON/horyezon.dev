@@ -1,10 +1,12 @@
 /**
  * components/admin/LogoStudio.tsx — Admin → Logo.
  *
- * Edits the "logo" section of the site settings: each ring's colour, speed
- * and direction, the glow, where the rings turn, and the icon background and
- * shape. The preview uses the real <Logo> with the same CSS custom properties
- * the site gets (lib/brand.ts → logoCssVars), so what you see is what ships.
+ * Edits the "logo" section of the site settings: each ring's colour, speed,
+ * direction and thickness, the glow, how the logo moves in each place (still,
+ * always, or on hover, at its own speed), and the icon background and shape.
+ * Everything inside the studio uses the real <Logo> with the same CSS the
+ * site gets (lib/brand.ts → logoCssVars / logoPlaceCss), scoped to the
+ * studio, so what you see before saving is what ships.
  *
  * Downloads are made here in the browser from the same drawing as the icons
  * (lib/brand.ts → ringSvg): SVG (still or turning) and PNG at 512–2048 px,
@@ -21,7 +23,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/Button";
 import { AdminApiError, adminApi } from "@/lib/admin/client";
-import { DEFAULT_LOGO, logoCssVars, ringSvg, type LogoStyle, type RingStyle } from "@/lib/brand";
+import { DEFAULT_LOGO, LOGO_PLACES, LOGO_PLACE_LABELS, logoCssVars, logoPlaceCss, ringSvg, type LogoPlace, type LogoStyle, type PlaceMotion, type RingStyle } from "@/lib/brand";
 import { suggestBackgrounds } from "@/lib/color";
 import { cn } from "@/lib/utils";
 import { AdminSelect } from "./AdminSelect";
@@ -129,8 +131,62 @@ function RingControls({ name, ring, onChange, disabled }: { name: "outer" | "inn
             { value: "ccw", label: <><RotateCcw size={14} aria-hidden="true" /> Counter-clockwise</> },
           ]}
         />
+        <div>
+          <label htmlFor={`${name}-thickness`} className="mb-1.5 flex justify-between text-sm font-medium">
+            <span>Thickness</span>
+            <span className="font-mono text-xs text-subtle">{ring.thickness === 1 ? "1× (original)" : `${ring.thickness}×`}</span>
+          </label>
+          <input
+            id={`${name}-thickness`}
+            type="range"
+            min={0.4}
+            max={2.5}
+            step={0.05}
+            disabled={disabled}
+            value={ring.thickness}
+            onChange={(e) => onChange({ ...ring, thickness: Number(e.target.value) })}
+            className="w-full accent-[rgb(var(--accent))]"
+          />
+        </div>
       </div>
     </fieldset>
+  );
+}
+
+/** How the logo moves in one place, with a sample to point at. */
+function PlaceRow({ place, motion, onChange, disabled }: { place: LogoPlace; motion: PlaceMotion; onChange: (motion: PlaceMotion) => void; disabled: boolean }) {
+  // A ceiling can't be pointed at: the Museum Room offers still or always.
+  const triggers: Array<{ value: PlaceMotion["trigger"]; label: string }> =
+    place === "museum"
+      ? [{ value: "still", label: "Still" }, { value: "always", label: "Always" }]
+      : [{ value: "still", label: "Still" }, { value: "always", label: "Always" }, { value: "hover", label: "On hover" }];
+  return (
+    <li className="grid items-center gap-3 py-4 sm:grid-cols-[3.5rem_1fr]">
+      {/* The sample sits in a button, like the real logos sit in links, so "on hover" can be tried here. */}
+      <button type="button" className="flex size-14 items-center justify-center rounded-xl border bg-bg" aria-label={`Sample: ${LOGO_PLACE_LABELS[place]}`}>
+        <Logo size={place === "hero" || place === "museum" ? 40 : 28} place={place} />
+      </button>
+      <div className="min-w-0 space-y-2.5">
+        <p className="text-sm font-medium">{LOGO_PLACE_LABELS[place]}</p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Segmented label={`${LOGO_PLACE_LABELS[place]}: how it moves`} value={place === "museum" && motion.trigger === "hover" ? "always" : motion.trigger} disabled={disabled} onChange={(trigger) => onChange({ ...motion, trigger })} options={triggers} />
+          <label className={cn("flex min-w-[12rem] flex-1 items-center gap-3 text-xs text-subtle", motion.trigger === "still" && "opacity-50")}>
+            <span className="w-16 shrink-0 font-mono">speed {motion.speed}×</span>
+            <input
+              type="range"
+              min={0.25}
+              max={4}
+              step={0.25}
+              value={motion.speed}
+              disabled={disabled || motion.trigger === "still"}
+              onChange={(e) => onChange({ ...motion, speed: Number(e.target.value) })}
+              className="w-full accent-[rgb(var(--accent))]"
+              aria-label={`${LOGO_PLACE_LABELS[place]}: speed`}
+            />
+          </label>
+        </div>
+      </div>
+    </li>
   );
 }
 
@@ -195,7 +251,9 @@ export function LogoStudio({ initial, readOnly }: { initial: LogoStyle; readOnly
   );
 
   return (
-    <div className="pb-28">
+    <div className="logo-studio pb-28">
+      {/* The unsaved settings, for every logo inside the studio (the saved ones apply everywhere else). */}
+      <style>{`.logo-studio{${vars.light}}.dark .logo-studio{${vars.dark}}${logoPlaceCss(logo, ".logo-studio ")}`}</style>
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <div className="space-y-6">
           <RingControls name="outer" ring={logo.outer} disabled={readOnly} onChange={(outer) => update({ outer })} />
@@ -212,18 +270,20 @@ export function LogoStudio({ initial, readOnly }: { initial: LogoStyle; readOnly
                 </label>
                 <input id="logo-glow" type="range" min={0} max={1} step={0.05} value={logo.glow} disabled={readOnly} onChange={(e) => update({ glow: Number(e.target.value) })} className="w-full accent-[rgb(var(--accent))]" />
               </div>
-              <div>
-                <label htmlFor="logo-motion" className="mb-1.5 block text-sm font-medium">
-                  Where it turns
-                </label>
-                <AdminSelect id="logo-motion" value={logo.motion} disabled={readOnly} onChange={(e) => update({ motion: e.target.value as LogoStyle["motion"] })}>
-                  <option value="hero">The home page&apos;s big logo only</option>
-                  <option value="everywhere">Every logo (header, footer…)</option>
-                  <option value="off">Nowhere (always still)</option>
-                </AdminSelect>
-              </div>
             </div>
-            <p className="mt-3 text-xs text-subtle">Visitors who ask their device for reduced motion always see it still.</p>
+          </fieldset>
+
+          <fieldset className="rounded-2xl border bg-panel/40 p-5">
+            <legend className="sr-only">Movement by place</legend>
+            <h2 className="kicker">Movement by place</h2>
+            <p className="mt-1 text-xs text-subtle">
+              <strong className="font-medium text-muted">Always</strong> turns by itself; <strong className="font-medium text-muted">On hover</strong> turns while the logo (or its link) is pointed at. Speed multiplies the rings&apos; own speeds. Point at a sample to try it. Visitors who ask their device for reduced motion always see it still.
+            </p>
+            <ul className="mt-2 divide-y">
+              {LOGO_PLACES.map((place) => (
+                <PlaceRow key={place} place={place} motion={logo.places[place]} disabled={readOnly} onChange={(motion) => update({ places: { ...logo.places, [place]: motion } })} />
+              ))}
+            </ul>
           </fieldset>
 
           <fieldset className="rounded-2xl border bg-panel/40 p-5">

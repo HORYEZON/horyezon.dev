@@ -7,8 +7,9 @@
  * run on a mid-range phone.
  *
  * The ceiling ring follows Admin → Logo: its two bands are separate rings in
- * the logo's colours, turning at the logo's speeds and directions (unless the
- * logo is set to turn nowhere, or the visitor asks for reduced motion).
+ * the logo's colours and thickness, turning at the logo's speeds and
+ * directions times the Museum Room's own speed (still when that place is set
+ * to still, or the visitor asks for reduced motion).
  */
 "use client";
 
@@ -31,10 +32,10 @@ function ringArcs(): Array<[number, number]> {
 const DEG = Math.PI / 180;
 
 /** One band of the ceiling ring: the arcs of its break, turning on its own. */
-function TurningBand({ radius, thickness, style, still }: { radius: number; thickness: number; style: RingStyle; still: boolean }) {
+function TurningBand({ radius, thickness, style, speedFactor, still }: { radius: number; thickness: number; style: RingStyle; speedFactor: number; still: boolean }) {
   const ref = useRef<Group>(null);
   // Radians per second; the logo turns clockwise seen from below, as on screen.
-  const speed = still || !style.seconds ? 0 : ((2 * Math.PI) / style.seconds) * (style.direction === "cw" ? -1 : 1);
+  const speed = still || !style.seconds ? 0 : ((2 * Math.PI * speedFactor) / style.seconds) * (style.direction === "cw" ? -1 : 1);
   useFrame((_, delta) => {
     if (ref.current && speed) ref.current.rotation.z += speed * delta;
   });
@@ -54,12 +55,14 @@ function TurningBand({ radius, thickness, style, still }: { radius: number; thic
 export function CeilingRing({ radius, y, logo = DEFAULT_LOGO }: { radius: number; y: number; logo?: LogoStyle }) {
   const [reducedMotion, setReducedMotion] = useState(false);
   useEffect(() => setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches), []);
-  const still = reducedMotion || logo.motion === "off";
+  // There's nothing to point at on a ceiling: "on hover" turns it like "always".
+  const { trigger, speed } = logo.places.museum;
+  const still = reducedMotion || trigger === "still";
   return (
     // Flat (torus is drawn in XY), turned so the break sits where the logo has it.
     <group position={[0, y, 0]} rotation={[-Math.PI / 2, 0, RING.startDeg * DEG]}>
-      <TurningBand radius={radius} thickness={0.055} style={logo.outer} still={still} />
-      <TurningBand radius={radius - 0.13} thickness={0.05} style={logo.inner} still={still} />
+      <TurningBand radius={radius} thickness={0.055 * logo.outer.thickness} style={logo.outer} speedFactor={speed} still={still} />
+      <TurningBand radius={radius - 0.13} thickness={0.05 * logo.inner.thickness} style={logo.inner} speedFactor={speed} still={still} />
     </group>
   );
 }

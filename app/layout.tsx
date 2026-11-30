@@ -10,9 +10,9 @@
  * who chose light earlier (saved in localStorage by the theme toggle). That
  * order means nobody ever sees the wrong theme flash.
  *
- * Logo: Admin → Logo's colours and speeds go into <head> as CSS custom
- * properties (one small <style>), and <html data-logo-motion> says where the
- * rings turn. Every <Logo> reads them, so no component needs the settings.
+ * Logo: Admin → Logo's colours, speeds and thickness go into <head> as CSS
+ * custom properties, with a rule per place for how its logos move (one small
+ * <style>). Every <Logo> reads them, so no component needs the settings.
  */
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
@@ -67,7 +67,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html
       lang="en"
       className={`dark ${geistSans.variable} ${geistMono.variable}`}
-      data-logo-motion={logo.motion}
       // The theme script may change the class before React hydrates.
       suppressHydrationWarning
     >

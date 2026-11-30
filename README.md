@@ -88,8 +88,9 @@ An AI assistant that answers visitors' questions about Ryan, the products and wo
 
 **Logo Studio** (Admin → Logo, v0.9)
 
-- **Two rings:** the white outer band and the sky inner band turn on their own (by default against each other: 60 s clockwise, 45 s the other way). Each ring's colour, speed (or still) and direction are set in the admin, along with a glow and where the rings turn (the home page's big logo, every logo, or nowhere). Reduced motion always wins.
-- **No props, no JavaScript:** the settings become CSS custom properties in `<head>` (`lib/brand.ts` → `logoStyleTag`), and the turning is CSS. A ring too pale for the light theme takes the theme's ink there automatically.
+- **Two rings:** the white outer band and the sky inner band turn on their own (by default against each other: 60 s clockwise, 45 s the other way). Each ring's colour, speed (or still), direction and **thickness** (0.4–2.5×; the logo's outer edge never moves) are set in the admin, with a glow. Reduced motion always wins.
+- **Movement by place** (v0.9.1): the home page's big logo, the site header, the footer, the admin sidebar and the Museum Room each move their own way: **still**, **always** (by itself) or **on hover** (while the logo or its link is pointed at or keyboard-focused), at their own speed (0.25–4×). By default the big logo and the museum turn by themselves, and the small logos give a quick turn on hover.
+- **No props, no JavaScript:** the settings become CSS custom properties plus one rule per place in `<head>` (`lib/brand.ts` → `logoStyleTag`), and the turning is CSS. Thickness is drawn by scaling each band to its new radius. A ring too pale for the light theme takes the theme's ink there automatically.
 - **Icons follow the logo:** `/icon` (the tab), `/favicon.ico` (16/32/48 in one .ico), `/apple-icon`, the manifest's `/icons/*.png` (one of them maskable) and the share cards are drawn at request time with next/og (`lib/brand-image.tsx`), redrawn when the logo is saved. The Museum Room's ceiling ring turns the same way, in the same colours.
 - **Icon background and shape:** any colour, with **Generate** cycling through backgrounds that keep both rings readable (WCAG contrast ≥ 3, `lib/color.ts`); rounded, circle or square.
 - **Downloads:** PNG (512 / 1024 / 2048, transparent or on the icon background), SVG, and a turning SVG, made in the browser from the same drawing.
@@ -104,7 +105,7 @@ An AI assistant that answers visitors' questions about Ryan, the products and wo
 | Arcade scores | Every verified score: rename a player, or delete a score (v0.6) |
 | Ask Ryan | Is it connected and showing; its mode (AI, saved answers only, off), name, greeting, notes for the AI, model (with **Test this model**), daily cap and how long to keep chats; the saved answers; the last 14 days of use; recent conversations (v0.7) |
 | Settings | You (name, title, pitch, bio, photo, résumé PDF), brand, availability, social links, SEO, home sections, and switches for the Museum Room, Arcade, Ask Ryan and Status. It saves only its own sections (`PATCH`), so it never overwrites Ask Ryan's |
-| Logo | The two rings' colours, speeds and directions, the glow, where they turn, the icon background and shape, a live preview, and downloads (v0.9) |
+| Logo | The two rings' colours, speeds, directions and thickness, the glow, how the logo moves in each place (still / always / on hover, with its speed), the icon background and shape, a live preview, and downloads (v0.9, v0.9.1) |
 | System | Live checks (database ping, R2 bucket, AI, email, cron, site URL), which variables are set (names only), and the running build |
 | Trash | Everything deleted, to restore or delete for good |
 | API docs | Swagger UI over the generated OpenAPI document (65 operations) |
