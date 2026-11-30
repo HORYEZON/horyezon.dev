@@ -1,0 +1,78 @@
+/**
+ * lib/content/index.ts — what pages import to read content.
+ *
+ *   const projects = await getProjects();
+ *
+ * Each getter is cached across requests (Next.js data cache) for 5 minutes and
+ * tagged "content". Every admin write calls revalidateTag(CONTENT_TAG), so an
+ * edit shows on the site right away rather than after 5 minutes.
+ *
+ * With no database, the getters return the built-in content (content/*.ts).
+ */
+import "server-only";
+import { unstable_cache } from "next/cache";
+import {
+  loadExperience,
+  loadProjects,
+  loadServices,
+  loadShipLog,
+  loadSiteSettings,
+  loadSkills,
+  loadTestimonials,
+} from "./queries";
+import type { Project, ShipLogEntry, Skill } from "./types";
+
+/** The cache tag every content read carries. Revalidate it after any write. */
+export const CONTENT_TAG = "content";
+
+/** How long a cached read lives without a write (seconds). */
+const REVALIDATE_SECONDS = 300;
+
+function cached<T>(key: string, load: () => Promise<T>): () => Promise<T> {
+  return unstable_cache(load, [key], { tags: [CONTENT_TAG], revalidate: REVALIDATE_SECONDS });
+}
+
+export const getSiteSettings = cached("site-settings", loadSiteSettings);
+export const getProjects = cached("projects", loadProjects);
+export const getShipLog = cached("ship-log", loadShipLog);
+export const getExperience = cached("experience", loadExperience);
+export const getServices = cached("services", loadServices);
+export const getSkills = cached("skills", loadSkills);
+export const getTestimonials = cached("testimonials", loadTestimonials);
+
+/** One project by slug (read from the cached list: no extra query). */
+export async function getProject(slug: string): Promise<Project | null> {
+  const projects = await getProjects();
+  return projects.find((project) => project.slug === slug) ?? null;
+}
+
+/** Projects marked "featured", for the home page. All projects if none are. */
+export async function getFeaturedProjects(): Promise<Project[]> {
+  const projects = await getProjects();
+  const featured = projects.filter((project) => project.featured);
+  return featured.length > 0 ? featured : projects;
+}
+
+/** The newest releases, optionally for one project. */
+export async function getRecentShipLog(
+  limit: number,
+  projectSlug?: string
+): Promise<ShipLogEntry[]> {
+  const entries = await getShipLog();
+  return entries
+    .filter((entry) => !projectSlug || entry.projectSlug === projectSlug)
+    .slice(0, limit);
+}
+
+/** Skills grouped under their headings, groups in first-seen order. */
+export async function getSkillGroups(): Promise<Array<{ group: string; skills: Skill[] }>> {
+  const skills = await getSkills();
+  const groups = new Map<string, Skill[]>();
+  for (const skill of skills) {
+    groups.set(skill.group, [...(groups.get(skill.group) ?? []), skill]);
+  }
+  return Array.from(groups, ([group, list]) => ({ group, skills: list }));
+}
+
+export type { SiteSettings } from "./site";
+export * from "./types";

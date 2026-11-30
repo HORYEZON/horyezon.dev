@@ -1,0 +1,264 @@
+// prisma/schema.prisma — the database (Neon Postgres).
+//
+// The site runs without a database (see lib/db.ts), so nothing here is needed
+// to boot. Once Neon is connected:  yarn db:push  then  yarn db:seed
+//
+// Conventions
+//  - Content models have `published` (visible on the site), `sortOrder` (lower
+//    first) and `deletedAt` (soft delete: set = in Admin → Trash).
+//  - Dates are stored in UTC. The site shows them in UTC as month/day.
+//  - The connection URL lives in prisma.config.ts (Prisma 7), not here.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Site ────────────────────────────────────────────────────────────────────
+
+/// One row (id "site"). `data` is validated by lib/content/site.ts, which also
+/// fills in anything missing from the defaults in content/site.ts.
+model SiteSettings {
+  id        String   @id @default("site")
+  data      Json
+  updatedAt DateTime @updatedAt
+}
+
+// ─── Portfolio content ───────────────────────────────────────────────────────
+
+enum ProjectStatus {
+  LIVE
+  BETA
+  BUILDING
+  RND
+  PLANNING
+  ARCHIVED
+}
+
+model Project {
+  id           String        @id @default(cuid())
+  slug         String        @unique
+  name         String
+  tagline      String        @default("")
+  summary      String        @default("")
+  /// Markdown: the case study's overview.
+  body         String        @default("")
+  /// Markdown: how it's built.
+  architecture String        @default("")
+  role         String        @default("")
+  status       ProjectStatus @default(BUILDING)
+  version      String?
+  startedAt    DateTime?
+  endedAt      DateTime?
+  liveUrl      String?
+  repoUrl      String?
+  docsUrl      String?
+  /// What /status checks. Empty = liveUrl.
+  statusUrl    String?
+  coverImage   String?
+  images       String[]      @default([])
+  accentColor  String        @default("#7AD6FA")
+  stack        String[]      @default([])
+  highlights   String[]      @default([])
+  /// [{ "label": "Commits", "value": "890+" }, …]
+  metrics      Json          @default("[]")
+  featured     Boolean       @default(false)
+  published    Boolean       @default(true)
+  sortOrder    Int           @default(0)
+  /// Museum Room: show a door for this project.
+  doorEnabled  Boolean       @default(true)
+  /// Where the door goes. Empty = liveUrl; no URL at all = a "Coming soon" door.
+  doorUrl      String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  deletedAt    DateTime?
+
+  @@index([published, deletedAt, sortOrder])
+}
+
+/// One release of one product. Not a foreign key to Project on purpose: a
+/// release stays in the log if its project is renamed or removed.
+model ShipLogEntry {
+  id          String    @id @default(cuid())
+  projectSlug String?
+  version     String    @default("")
+  title       String
+  /// Markdown, optional.
+  body        String    @default("")
+  url         String?
+  shippedAt   DateTime  @default(now())
+  published   Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  @@index([published, deletedAt, shippedAt])
+}
+
+enum ExperienceKind {
+  WORK
+  EDUCATION
+  CERTIFICATION
+  AWARD
+}
+
+model Experience {
+  id         String         @id @default(cuid())
+  kind       ExperienceKind @default(WORK)
+  title      String
+  org        String
+  orgUrl     String?
+  location   String?
+  startDate  DateTime?
+  endDate    DateTime?
+  current    Boolean        @default(false)
+  summary    String         @default("")
+  highlights String[]       @default([])
+  stack      String[]       @default([])
+  published  Boolean        @default(true)
+  sortOrder  Int            @default(0)
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+  deletedAt  DateTime?
+}
+
+model Service {
+  id        String    @id @default(cuid())
+  title     String
+  summary   String    @default("")
+  bullets   String[]  @default([])
+  /// A name from lib/icons.ts.
+  icon      String    @default("sparkles")
+  published Boolean   @default(true)
+  sortOrder Int       @default(0)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+}
+
+model Skill {
+  id        String    @id @default(cuid())
+  name      String
+  /// The heading it's listed under, e.g. "AI engineering".
+  group     String
+  published Boolean   @default(true)
+  sortOrder Int       @default(0)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+}
+
+model Testimonial {
+  id        String    @id @default(cuid())
+  quote     String
+  author    String
+  role      String    @default("")
+  company   String    @default("")
+  avatar    String?
+  url       String?
+  published Boolean   @default(true)
+  sortOrder Int       @default(0)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+}
+
+// ─── Inbox ───────────────────────────────────────────────────────────────────
+
+enum MessageStatus {
+  NEW
+  READ
+  ARCHIVED
+}
+
+model Message {
+  id        String        @id @default(cuid())
+  name      String
+  email     String
+  company   String?
+  budget    String?
+  topic     String?
+  body      String
+  status    MessageStatus @default(NEW)
+  /// Salted hash, never the IP itself.
+  ipHash    String?
+  userAgent String?
+  createdAt DateTime      @default(now())
+  readAt    DateTime?
+  deletedAt DateTime?
+
+  @@index([status, createdAt])
+}
+
+// ─── Arcade ──────────────────────────────────────────────────────────────────
+
+/// One round of one game, issued by the server. `secret` (the answer key or
+/// whatever the verifier needs) never leaves the server.
+model GameSession {
+  id         String    @id @default(cuid())
+  game       String
+  seed       Int
+  secret     Json?
+  ipHash     String?
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+
+  @@index([game, startedAt])
+}
+
+/// A verified score. One per session.
+model GameScore {
+  id        String    @id @default(cuid())
+  game      String
+  name      String
+  score     Int
+  details   Json      @default("{}")
+  sessionId String    @unique
+  ipHash    String?
+  createdAt DateTime  @default(now())
+  deletedAt DateTime?
+
+  @@index([game, score])
+}
+
+// ─── Status page ─────────────────────────────────────────────────────────────
+
+/// One check of one target, written by /api/cron/status.
+model StatusCheck {
+  id         String   @id @default(cuid())
+  /// A project slug, or "self" for this site.
+  target     String
+  ok         Boolean
+  statusCode Int?
+  latencyMs  Int?
+  error      String?
+  checkedAt  DateTime @default(now())
+
+  @@index([target, checkedAt])
+}
+
+// ─── Ask Ryan ────────────────────────────────────────────────────────────────
+
+/// Requests and tokens per day (Asia/Manila), for the daily cap.
+model AssistantUsage {
+  day       String @id
+  requests  Int    @default(0)
+  tokensIn  Int    @default(0)
+  tokensOut Int    @default(0)
+}
+
+/// A kept conversation, with emails and phone numbers already removed.
+model AssistantConversation {
+  id        String   @id @default(cuid())
+  /// [{ "role": "user" | "assistant", "content": "…" }]
+  messages  Json
+  pagePath  String?
+  ipHash    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([createdAt])
+}

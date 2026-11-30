@@ -1,0 +1,96 @@
+/**
+ * content/experience.ts — work, education and certifications (built-in content).
+ *
+ * The owner chose placeholders for now (11/30/26). Only the Horyezon entry is
+ * published. The rest are DRAFTS (published: false), so they never show on the
+ * site until they're filled in under Admin → Experience and published there.
+ */
+import type { Experience } from "@/lib/content/types";
+
+export const builtInExperience: Experience[] = [
+  {
+    id: "experience-horyezon",
+    kind: "WORK",
+    title: "Founder & Principal Engineer",
+    org: "Horyezon Indie Solutions Inc.",
+    orgUrl: null,
+    location: "Metro Manila, Philippines",
+    startDate: "2026-05-01T00:00:00.000Z",
+    endDate: null,
+    current: true,
+    summary:
+      "Designing, building and running Horyezon's products end to end: kalamari.arts, scriptovernovel.music, KStudio, WORLD LINE and Questboard.",
+    highlights: [
+      "Shipped two production platforms in 2026 in numbered, documented releases (kalamari.arts v7.8, scriptovernovel.music v6.28)",
+      "Built one 3D museum engine (React Three Fiber, WebXR, Durable Objects multiplayer) shared by three products",
+      "Took KStudio from architecture to a tested multi-tenant SaaS with plan enforcement, billing and an AI docent",
+    ],
+    stack: ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "Three.js", "Cloudflare", "Vercel", "LLMs"],
+    published: true,
+    sortOrder: 1,
+  },
+  {
+    id: "experience-placeholder-senior",
+    kind: "WORK",
+    title: "Senior Full-Stack Engineer",
+    org: "Company name",
+    orgUrl: null,
+    location: null,
+    startDate: null,
+    endDate: null,
+    current: false,
+    summary: "Placeholder: replace this with the real role in Admin → Experience, then publish it.",
+    highlights: [],
+    stack: [],
+    published: false,
+    sortOrder: 2,
+  },
+  {
+    id: "experience-placeholder-engineer",
+    kind: "WORK",
+    title: "Full-Stack Developer",
+    org: "Company name",
+    orgUrl: null,
+    location: null,
+    startDate: null,
+    endDate: null,
+    current: false,
+    summary: "Placeholder: replace this with the real role in Admin → Experience, then publish it.",
+    highlights: [],
+    stack: [],
+    published: false,
+    sortOrder: 3,
+  },
+  {
+    id: "experience-placeholder-education",
+    kind: "EDUCATION",
+    title: "Degree",
+    org: "School",
+    orgUrl: null,
+    location: null,
+    startDate: null,
+    endDate: null,
+    current: false,
+    summary: "Placeholder: replace in Admin → Experience, then publish it.",
+    highlights: [],
+    stack: [],
+    published: false,
+    sortOrder: 4,
+  },
+  {
+    id: "experience-placeholder-certification",
+    kind: "CERTIFICATION",
+    title: "Certification",
+    org: "Issuer",
+    orgUrl: null,
+    location: null,
+    startDate: null,
+    endDate: null,
+    current: false,
+    summary: "Placeholder: replace in Admin → Experience, then publish it.",
+    highlights: [],
+    stack: [],
+    published: false,
+    sortOrder: 5,
+  },
+];

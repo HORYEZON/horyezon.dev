@@ -3,7 +3,7 @@
 ### Product Versions
 
 - v0.1 → Foundation (build plan Phase 0)
-- v0.2 → Content & data *(planned, Phase 1)*
+- v0.2 → Content & data (Phase 1)
 - v0.3 → Public site *(planned, Phase 2)*
 - v0.4 → Admin *(planned, Phase 3)*
 - v0.5 → Museum Room *(planned, Phase 4)*
@@ -15,6 +15,42 @@
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-11-30 — v0.2 Content & data (Phase 1)
+
+**What landed**
+
+- **The schema** (`prisma/schema.prisma`, Neon Postgres): SiteSettings (one JSON document), Project, ShipLogEntry, Experience, Service, Skill, Testimonial, Message, GameSession / GameScore, StatusCheck, and AssistantUsage / AssistantConversation.
+  - Content rows have `published`, `sortOrder` and `deletedAt` (soft delete for the Trash).
+  - `prisma.config.ts` reads the URLs with `process.env`, so `prisma generate` and the Vercel build don't fail before Neon exists. Checked by generating with no URLs set.
+- **Built-in content** in `content/`, from each product's own README and Docs as of today:
+  - **Five projects**, each with a full case study (overview, architecture, highlights, metrics): kalamari.arts (v7.8), scriptovernovel.music (v6.28), KStudio (v1.30), WORLD LINE and Questboard.
+  - **15 real releases** for the Ship log, taken from the repos' release commits.
+  - Four services, 32 skills in five groups, and the site settings (bio, pitch, LinkedIn and GitHub, SEO).
+  - **Experience:** the owner chose placeholders, so only the Horyezon entry is published. The other four are drafts and never reach the site until they're filled in and published.
+- **The data layer:**
+  - `lib/db.ts` gives the Prisma client, or `null` without `DATABASE_URL`. `withFallback()` serves the built-in content when there's no database or a query throws (logged). `requireDb()` is for writes and throws a 503-ready error.
+  - `lib/content/queries.ts` loads published, non-deleted rows. `lib/content/index.ts` wraps those loaders in the Next.js data cache (5 minutes, tag `content`, cleared by every admin save) and adds `getProject`, `getFeaturedProjects`, `getRecentShipLog` and `getSkillGroups`.
+  - `lib/content/mappers.ts` turns rows into the site's own types (ISO date strings, typed metrics).
+  - `lib/content/site.ts` holds the settings schema. It's strict for saving, and `parseSiteSettings()` is tolerant for reading: each section merges over its defaults and falls back on its own.
+- **`yarn db:seed`** (`prisma/seed.ts`) loads the built-in content and is safe to repeat. Settings are created once, projects are matched by slug, and every other list is filled only while it's empty. `yarn db:local` starts a local Postgres with no Docker (`prisma dev`).
+- **26 unit tests:**
+  - content integrity: unique slugs, every release points at a known project, drafts stay drafts, the defaults pass the strict schema;
+  - the settings parser's fallbacks;
+  - every loader serving built-in content with no database.
+
+**Verified**
+
+- On a throwaway local Postgres (`prisma dev`): `db:push`, then `db:seed` twice. The second run added nothing.
+- The same loader tests, run against that database, return what the built-in path returns.
+
+**Decisions made along the way**
+
+- The settings schema doesn't carry its defaults. `content/site.ts` is typed by the schema, so attaching the defaults would make the type circular. `parseSiteSettings()` applies them instead.
+- An **empty** table means empty (for example, every project deleted on purpose). Only a missing database or a failing query falls back to the built-in content. After `db:push`, run `db:seed`.
+- Repo links are left empty because the repos are private. They can be added per project in the admin.
 
 ---
 
