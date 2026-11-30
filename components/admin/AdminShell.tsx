@@ -13,6 +13,7 @@ import {
   ExternalLink,
   FileCode2,
   FolderKanban,
+  Gamepad2,
   Inbox,
   LayoutDashboard,
   Layers,
@@ -51,7 +52,13 @@ function navGroups(newMessages: number): Array<[string, NavItem[]]> {
         { href: "/admin/testimonials", label: "Testimonials", icon: Quote },
       ],
     ],
-    ["Inbox", [{ href: "/admin/messages", label: "Messages", icon: Inbox, badge: newMessages }]],
+    [
+      "Visitors",
+      [
+        { href: "/admin/messages", label: "Messages", icon: Inbox, badge: newMessages },
+        { href: "/admin/scores", label: "Arcade scores", icon: Gamepad2 },
+      ],
+    ],
     [
       "Site",
       [

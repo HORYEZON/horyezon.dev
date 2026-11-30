@@ -11,7 +11,7 @@
  */
 import "server-only";
 import { unstable_cache } from "next/cache";
-import { CACHE_TAGS } from "@/lib/cache-tags";
+import { CACHE_TAGS, CACHE_VERSION } from "@/lib/cache-tags";
 import {
   loadExperience,
   loadProjects,
@@ -30,7 +30,7 @@ export const CONTENT_TAG = CACHE_TAGS.content;
 const REVALIDATE_SECONDS = 300;
 
 function cached<T>(key: string, load: () => Promise<T>): () => Promise<T> {
-  return unstable_cache(load, [key], { tags: [CONTENT_TAG], revalidate: REVALIDATE_SECONDS });
+  return unstable_cache(load, [key, CACHE_VERSION], { tags: [CONTENT_TAG], revalidate: REVALIDATE_SECONDS });
 }
 
 export const getSiteSettings = cached("site-settings", loadSiteSettings);

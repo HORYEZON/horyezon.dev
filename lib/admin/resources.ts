@@ -20,6 +20,7 @@ import { builtInShipLog } from "@/content/ship-log";
 import { builtInSkills } from "@/content/skills";
 import { builtInTestimonials } from "@/content/testimonials";
 import { EXPERIENCE_KIND_LABEL, PROJECT_STATUS_META } from "@/lib/content/labels";
+import { GAMES } from "@/lib/games/catalog";
 import { EXPERIENCE_KINDS, PROJECT_STATUSES } from "@/lib/content/types";
 import { ICON_NAMES } from "@/lib/icons";
 
@@ -73,7 +74,8 @@ export type ModelName =
   | "service"
   | "skill"
   | "testimonial"
-  | "message";
+  | "message"
+  | "gameScore";
 
 export type ResourceDef = {
   /** URL segment: /admin/<key>, /api/admin/<key>. */
@@ -317,6 +319,27 @@ export const RESOURCES: ResourceDef[] = [
     creatable: false,
     search: ["name", "email", "company", "body"],
     builtIn: () => [],
+  },
+  {
+    key: "scores",
+    model: "gameScore",
+    label: "Arcade scores",
+    singular: "Score",
+    description: "Every verified score. Rename a player's name if it's rude, or delete a score (it goes to the Trash).",
+    sections: [["Score", ["game", "name", "score"]]],
+    fields: [
+      { name: "game", label: "Game", type: "select", readOnly: true, options: GAMES.map((game) => ({ value: game.id, label: game.name })) },
+      { name: "name", label: "Player name", type: "text", required: true, max: 16 },
+      { name: "score", label: "Score", type: "number", readOnly: true },
+    ],
+    columns: ["name", "game", "score", "createdAt"],
+    orderBy: [{ createdAt: "desc" }],
+    sortable: false,
+    publishable: false,
+    creatable: false,
+    search: ["name", "game"],
+    builtIn: () => [],
+    publicHref: (row) => `/play/${String(row.game)}`,
   },
 ];
 

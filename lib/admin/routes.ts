@@ -16,5 +16,7 @@ export function resourceFrom(key: string): ResourceDef {
 
 /** After any write: the public site (and the dashboard) shows it right away. */
 export function afterWrite(resource: ResourceDef) {
-  revalidateTag(resource.model === "message" ? CACHE_TAGS.messages : CACHE_TAGS.content);
+  const tag =
+    resource.model === "message" ? CACHE_TAGS.messages : resource.model === "gameScore" ? CACHE_TAGS.leaderboard : CACHE_TAGS.content;
+  revalidateTag(tag);
 }

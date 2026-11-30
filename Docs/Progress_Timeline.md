@@ -7,7 +7,7 @@
 - v0.3 → Public site (Phase 2)
 - v0.4 → Admin (Phase 3)
 - v0.5 → Museum Room (Phase 4)
-- v0.6 → Arcade *(planned, Phase 5)*
+- v0.6 → Arcade (Phase 5)
 - v0.7 → Ask Ryan *(planned, Phase 6)*
 - v0.8 → Status & DevOps *(planned, Phase 7)*
 - v1.0 → Polish & launch *(planned, Phase 8)*
@@ -15,6 +15,58 @@
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-11-30 — v0.6 Arcade (Phase 5)
+
+The owner, 11/30/26: "add ka din pala ng magandang minigames na babagay dito", then picked all four proposed games.
+
+**What landed**
+
+- **Four original games, DevOps / AI-engineer themed** (`lib/games/` for the logic, `components/games/` for the UI):
+  - **Pipeline Fix:** rotate pipe tiles until `commit` flows through `build` and `test` to `prod`. Three boards, 4×4 to 6×6. Tiles animate, and the flow lights up as it reaches each cell.
+  - **Log Hunt:** ten rounds of ten realistic log lines with exactly one anomaly, from eight families: 5xx, latency spike, OOMKill, stuck rollout, full disk, cache collapse, expiring certificate, clock skew. The round clock runs from 15s down to 8s. Rounds are titled with plain file names (`access.log`, `kubelet.log`) so the title doesn't give the anomaly away.
+  - **Pod Packer:** schedule pods onto nodes within CPU and memory. Level 2 adds anti-affinity and level 3 a tainted GPU node. Refused placements say why.
+  - **Code Sprint:** type one of 16 original snippets (TS, Python, SQL, Bash, YAML, Dockerfile, Terraform, Go, React, Prisma). Score = WPM × accuracy² × 10. Paste is off, and Tab types the expected indentation.
+- **Server-checked scores** (`lib/games/server.ts`), the shape of kalamari's mini games: server-issued, server-scored.
+  - Sessions (`GameSession`) are seeded by the server. Log Hunt's answer key stays on the server, and its picks are judged one at a time, in order.
+  - On submit, the server rebuilds the puzzle from the seed, verifies the answer and times the round itself. It refuses faster-than-human rounds and single-use or expired sessions.
+  - The answer is ranked, and the leaderboard cache is refreshed.
+  - Routes: `/api/games/[game]/start|answer|submit|leaderboard`, documented in `lib/openapi.ts`, rate-limited per hashed IP.
+- **Pages:** `/play` (the four games with their top three) and `/play/[game]` (intro with rules, your name and your best score; the game; the result; the top-ten leaderboard).
+- **Without a database** the games play offline from a local seed, scored in the browser with the same functions, but not saved.
+- **Admin → Arcade scores:** a new resource in the registry. Rename a rude name (the score can't be edited) or delete a score (to the Trash).
+- **A deploy now starts with a fresh data cache.** Each cache key includes `BUILD_TIME`, because Next's data cache outlives a build, locally and on Vercel. Without it, scores cached by a run with a database were showing on a build without one.
+
+**Verified**
+
+- **16 new unit tests over 60 seeds:**
+  - every pipeline board is solvable, starts unsolved, and its minimal turns match;
+  - every Log Hunt round has exactly one odd line, judged the way a player would, and it's the answer;
+  - every pod level's own packing is valid, and `canPlace` agrees with the full check;
+  - wrong placements, anti-affinity and taint breaks are rejected;
+  - names are cleaned; sprint scoring rewards accuracy. 76 tests in all.
+- **The browser run (Playwright, against the local Postgres)**, with puzzles solved by a helper that asks the game library for the solution to the server's seed:
+  - Pipeline Fix scored 2,964;
+  - Pod Packer scored 2,931 (an over-fast first run was correctly refused);
+  - Code Sprint scored 1,275, typed at 85 ms a key;
+  - Log Hunt played all ten rounds, with no answers or seed in its start payload;
+  - every score ranked, and `/play` showed them;
+  - offline Log Hunt (no database) scored locally and said so;
+  - renaming a score in the admin updated the leaderboard at once, and an attempt to change the score itself was ignored;
+  - no console errors.
+- **Lighthouse** `/play` and `/play/pipeline-fix` (mobile): 98 / 100 / 100 / 100.
+
+**Decisions made along the way**
+
+- **Pipeline Fix scores the taps as played, not modulo 4**, so spinning a tile all the way round costs turns. A client can only under-report down to what the solved board proves, which is perfect play anyway.
+- **Pod names are unique** except deliberate replicas. Repeated names could have made a generated packing break its own anti-affinity rule.
+- **Puzzles are not secret** (except Log Hunt's answers): a script could solve them. The server's timing, single-use sessions and the admin's delete are the guard rails a portfolio arcade needs.
+
+**Follow-ups**
+
+- Per-game on/off switches (today Settings → Features turns the whole Arcade on or off).
 
 ---
 

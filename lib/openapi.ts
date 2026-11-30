@@ -85,6 +85,83 @@ const publicPaths: OpenAPIV3.PathsObject = {
   },
 };
 
+// ─── Arcade ───────────────────────────────────────────────────────────────────
+
+const gameParam: OpenAPIV3.ParameterObject = {
+  name: "game",
+  in: "path",
+  required: true,
+  schema: { type: "string", enum: ["pipeline-fix", "log-hunt", "pod-packer", "code-sprint"] },
+};
+
+const gamePaths: OpenAPIV3.PathsObject = {
+  "/games/{game}/start": {
+    post: {
+      tags: ["Arcade"],
+      summary: "Start a round",
+      description:
+        "Creates a server-side session. Answers `{ sessionId, seed }`; Log Hunt answers `{ sessionId, rounds }` instead and keeps its answer key on the server. 503 without a database (the browser then plays offline). Rate limit: 30 a minute.",
+      parameters: [gameParam],
+      responses: {
+        "200": { description: "The session", content: { "application/json": { schema: { type: "object", properties: { sessionId: { type: "string" }, seed: { type: "integer" }, rounds: { type: "array", items: { type: "object" } } } } } } },
+        "404": errorResponse("No such game"),
+        "429": errorResponse("Too many rounds"),
+        "503": errorResponse("The database isn't connected yet"),
+      },
+    },
+  },
+  "/games/{game}/answer": {
+    post: {
+      tags: ["Arcade"],
+      summary: "Log Hunt: judge one pick",
+      description: "Rounds in order, once each. `line` −1 means the round's time ran out.",
+      parameters: [gameParam],
+      requestBody: {
+        required: true,
+        content: { "application/json": { schema: { type: "object", required: ["sessionId", "round", "line"], properties: { sessionId: { type: "string" }, round: { type: "integer" }, line: { type: "integer", minimum: -1 } } } } },
+      },
+      responses: {
+        "200": { description: "The verdict", content: { "application/json": { schema: { type: "object", properties: { correct: { type: "boolean" }, answer: { type: "integer" } } } } } },
+        "409": errorResponse("Round already answered"),
+        "410": errorResponse("Session timed out"),
+      },
+    },
+  },
+  "/games/{game}/submit": {
+    post: {
+      tags: ["Arcade"],
+      summary: "Finish a round and post the score",
+      description:
+        "`answer` per game: Pipeline Fix `{ turns: number[][] }` (taps per cell, per board), Pod Packer `{ placements: Record<podId, nodeId>[] }`, Code Sprint `{ typed: string }`, Log Hunt `{}` (its picks are already on the server). The server rebuilds the puzzle from the session's seed, verifies the answer, times the round itself, then saves the score. Rate limit: 20 a minute.",
+      parameters: [gameParam],
+      requestBody: {
+        required: true,
+        content: { "application/json": { schema: { type: "object", required: ["sessionId", "name"], properties: { sessionId: { type: "string" }, name: { type: "string", description: "2–16 letters, numbers, spaces, . _ -" }, answer: { type: "object" } } } } },
+      },
+      responses: {
+        "200": { description: "Saved", content: { "application/json": { schema: { type: "object", properties: { score: { type: "integer" }, rank: { type: "integer" }, details: { type: "object" } } } } } },
+        "400": errorResponse("Bad name or answer shape"),
+        "409": errorResponse("Already submitted"),
+        "410": errorResponse("Session timed out"),
+        "422": errorResponse("Not solved, or faster than a person can play"),
+      },
+    },
+  },
+  "/games/{game}/leaderboard": {
+    get: {
+      tags: ["Arcade"],
+      summary: "The top ten",
+      parameters: [gameParam],
+      responses: {
+        "200": {
+          description: "Entries, best first",
+          content: { "application/json": { schema: { type: "object", properties: { entries: { type: "array", items: { type: "object", properties: { name: { type: "string" }, score: { type: "integer" }, createdAt: { type: "string", format: "date-time" } } } } } } } },
+        },
+      },
+    },
+  },
+};
+
 // ─── The document ─────────────────────────────────────────────────────────────
 
 export function buildOpenApiSpec(extraPaths: OpenAPIV3.PathsObject = {}): OpenAPIV3.Document {
@@ -113,6 +190,6 @@ export function buildOpenApiSpec(extraPaths: OpenAPIV3.PathsObject = {}): OpenAP
         },
       },
     },
-    paths: { ...publicPaths, ...extraPaths },
+    paths: { ...publicPaths, ...gamePaths, ...extraPaths },
   };
 }
