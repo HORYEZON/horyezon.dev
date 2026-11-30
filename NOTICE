@@ -1,0 +1,45 @@
+horyezon.dev
+Copyright 2026 John Ryan Briz / Horyezon Indie Solutions Inc.
+
+This product includes software developed by John Ryan Briz / Horyezon Indie Solutions Inc.
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+this software except in compliance with the License. You may obtain a copy of
+the License in the accompanying LICENSE file or at:
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+
+TRADEMARKS AND BRANDING
+----------------------------------------------------------------------
+
+The names "Horyezon", "Horyezon Indie Solutions", "horyezon.dev", the names of
+the products shown on the site (Kalamari, ScriptOverNovel, KStudio, WORLD LINE,
+Questboard), the Horyezon ring logo, and all associated visual identity,
+branding, and design assets are NOT licensed under the Apache License,
+Version 2.0. All rights to these names and marks are reserved.
+
+The License grants no permission to use these names or marks, except as required
+for reasonable and customary use in describing the origin of the work and
+reproducing the content of this NOTICE file (see Section 6 of the License).
+
+Any fork, redistribution, or derivative work must use a different name and
+branding, and must not state or imply that it is endorsed by, affiliated with,
+or the official continuation of the original project or its authors.
+
+
+THIRD-PARTY CONTENT
+----------------------------------------------------------------------
+
+Images, written content, and other media in this repository (including but not
+limited to files under `public/`, `content/`, and any seed data) are the
+property of their respective authors and are NOT covered by the Apache License.
+They may not be reused without separate permission from the rights holder.
+
+
+FONTS
+----------------------------------------------------------------------
+
+Geist and Geist Mono (loaded through next/font/google, self-hosted at build)
+Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font)
+Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
