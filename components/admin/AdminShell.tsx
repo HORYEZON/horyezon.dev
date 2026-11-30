@@ -9,6 +9,7 @@
 
 import {
   Activity,
+  Aperture,
   Briefcase,
   ExternalLink,
   FileCode2,
@@ -33,6 +34,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { useLockBodyScroll } from "@/hooks/useLockBodyScroll";
+import { ThemeToggle } from "@/components/site/ThemeToggle";
 import { cn } from "@/lib/utils";
 import { signOutAction } from "@/app/admin/actions";
 import { Toaster } from "./toast";
@@ -65,6 +67,7 @@ function navGroups(newMessages: number): Array<[string, NavItem[]]> {
       "Site",
       [
         { href: "/admin/settings", label: "Settings", icon: Settings2 },
+        { href: "/admin/logo", label: "Logo", icon: Aperture },
         { href: "/admin/system", label: "System", icon: Activity },
         { href: "/admin/trash", label: "Trash", icon: Trash2 },
         { href: "/admin/api-docs", label: "API docs", icon: FileCode2 },
@@ -80,11 +83,15 @@ function isActive(pathname: string, href: string) {
 function Sidebar({ pathname, newMessages, ownerEmail, onNavigate }: { pathname: string; newMessages: number; ownerEmail: string; onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col">
-      <Link href="/admin" onClick={onNavigate} className="flex items-center gap-2.5 px-5 py-5">
-        <Logo size={24} />
-        <span className="font-semibold tracking-tight">Horyezon</span>
-        <span className="rounded border px-1.5 py-0.5 font-mono text-[10px] uppercase text-subtle">admin</span>
-      </Link>
+      <div className="flex items-center gap-1.5 px-4 py-5">
+        <Link href="/admin" onClick={onNavigate} className="flex items-center gap-2.5">
+          <Logo size={24} />
+          <span className="font-semibold tracking-tight">Horyezon</span>
+          <span className="rounded border px-1.5 py-0.5 font-mono text-[10px] uppercase text-subtle">admin</span>
+        </Link>
+        {/* Light / dark for the admin too: the same switch and saved choice as the site's header. */}
+        <ThemeToggle />
+      </div>
       <nav aria-label="Admin" className="flex-1 space-y-6 overflow-y-auto px-3 pb-6">
         {navGroups(newMessages).map(([group, items]) => (
           <div key={group}>

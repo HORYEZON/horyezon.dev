@@ -5,11 +5,17 @@
  * Built from simple geometry with glowing (unlit) materials and a handful of
  * lights: no models to download, no shadows, no post-processing. It has to
  * run on a mid-range phone.
+ *
+ * The ceiling ring follows Admin → Logo: its two bands are separate rings in
+ * the logo's colours, turning at the logo's speeds and directions (unless the
+ * logo is set to turn nowhere, or the visitor asks for reduced motion).
  */
 "use client";
 
-import { BackSide } from "three";
-import { BRAND, RING } from "@/lib/brand";
+import { useFrame } from "@react-three/fiber";
+import { useEffect, useRef, useState } from "react";
+import { BackSide, type Group } from "three";
+import { BRAND, DEFAULT_LOGO, RING, type LogoStyle, type RingStyle } from "@/lib/brand";
 import { ROOM } from "@/lib/museum/layout";
 
 /** The logo's break as [start°, length°] arcs: the ring, then two dashes. */
@@ -24,40 +30,53 @@ function ringArcs(): Array<[number, number]> {
 
 const DEG = Math.PI / 180;
 
-/** The ring as glowing tori hanging flat from the ceiling. */
-function CeilingRing({ radius, y }: { radius: number; y: number }) {
+/** One band of the ceiling ring: the arcs of its break, turning on its own. */
+function TurningBand({ radius, thickness, style, still }: { radius: number; thickness: number; style: RingStyle; still: boolean }) {
+  const ref = useRef<Group>(null);
+  // Radians per second; the logo turns clockwise seen from below, as on screen.
+  const speed = still || !style.seconds ? 0 : ((2 * Math.PI) / style.seconds) * (style.direction === "cw" ? -1 : 1);
+  useFrame((_, delta) => {
+    if (ref.current && speed) ref.current.rotation.z += speed * delta;
+  });
   return (
-    // Flat (torus is drawn in XY), turned so the break sits where the logo has it.
-    <group position={[0, y, 0]} rotation={[-Math.PI / 2, 0, RING.startDeg * DEG]}>
+    <group ref={ref}>
       {ringArcs().map(([start, length]) => (
-        <group key={start} rotation={[0, 0, start * DEG]}>
-          <mesh>
-            <torusGeometry args={[radius, 0.055, 12, 160, length * DEG]} />
-            <meshBasicMaterial color={BRAND.white} toneMapped={false} />
-          </mesh>
-          <mesh>
-            <torusGeometry args={[radius - 0.13, 0.05, 12, 160, length * DEG]} />
-            <meshBasicMaterial color={BRAND.sky} toneMapped={false} />
-          </mesh>
-        </group>
+        <mesh key={start} rotation={[0, 0, start * DEG]}>
+          <torusGeometry args={[radius, thickness, 12, 160, length * DEG]} />
+          <meshBasicMaterial color={style.color} toneMapped={false} />
+        </mesh>
       ))}
     </group>
   );
 }
 
+/** The ring as glowing tori hanging flat from the ceiling: two bands, like the logo. */
+export function CeilingRing({ radius, y, logo = DEFAULT_LOGO }: { radius: number; y: number; logo?: LogoStyle }) {
+  const [reducedMotion, setReducedMotion] = useState(false);
+  useEffect(() => setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches), []);
+  const still = reducedMotion || logo.motion === "off";
+  return (
+    // Flat (torus is drawn in XY), turned so the break sits where the logo has it.
+    <group position={[0, y, 0]} rotation={[-Math.PI / 2, 0, RING.startDeg * DEG]}>
+      <TurningBand radius={radius} thickness={0.055} style={logo.outer} still={still} />
+      <TurningBand radius={radius - 0.13} thickness={0.05} style={logo.inner} still={still} />
+    </group>
+  );
+}
+
 /** The same ring, inlaid in the floor as two thin flat bands. */
-function FloorRing({ radius }: { radius: number }) {
+function FloorRing({ radius, logo }: { radius: number; logo: LogoStyle }) {
   return (
     <group position={[0, 0.005, 0]} rotation={[-Math.PI / 2, 0, RING.startDeg * DEG]}>
       {ringArcs().map(([start, length]) => (
         <group key={start}>
           <mesh>
             <ringGeometry args={[radius, radius + 0.07, 160, 1, start * DEG, length * DEG]} />
-            <meshBasicMaterial color={BRAND.white} toneMapped={false} transparent opacity={0.55} />
+            <meshBasicMaterial color={logo.outer.color} toneMapped={false} transparent opacity={0.55} />
           </mesh>
           <mesh>
             <ringGeometry args={[radius - 0.07, radius, 160, 1, start * DEG, length * DEG]} />
-            <meshBasicMaterial color={BRAND.sky} toneMapped={false} transparent opacity={0.55} />
+            <meshBasicMaterial color={logo.inner.color} toneMapped={false} transparent opacity={0.55} />
           </mesh>
         </group>
       ))}
@@ -65,7 +84,7 @@ function FloorRing({ radius }: { radius: number }) {
   );
 }
 
-export function Room({ doorAngles }: { doorAngles: number[] }) {
+export function Room({ doorAngles, logo = DEFAULT_LOGO }: { doorAngles: number[]; logo?: LogoStyle }) {
   const { radius, height } = ROOM;
   // Thin vertical light strips halfway between neighbouring doors.
   const stripAngles = doorAngles.map((angle, i) => {
@@ -87,7 +106,7 @@ export function Room({ doorAngles }: { doorAngles: number[] }) {
         <circleGeometry args={[radius, 96]} />
         <meshStandardMaterial color="#0c0b10" roughness={0.72} metalness={0.15} />
       </mesh>
-      <FloorRing radius={2.1} />
+      <FloorRing radius={2.1} logo={logo} />
 
       {/* Wall: an open cylinder seen from inside */}
       <mesh position={[0, height / 2, 0]}>
@@ -106,7 +125,7 @@ export function Room({ doorAngles }: { doorAngles: number[] }) {
         <circleGeometry args={[radius, 96]} />
         <meshStandardMaterial color="#09080c" roughness={1} />
       </mesh>
-      <CeilingRing radius={2.6} y={height - 0.35} />
+      <CeilingRing radius={2.6} y={height - 0.35} logo={logo} />
 
       {stripAngles.map((angle) => (
         <mesh key={angle} position={[(radius - 0.03) * Math.sin(angle), 2.1, -(radius - 0.03) * Math.cos(angle)]} rotation={[0, -angle, 0]}>

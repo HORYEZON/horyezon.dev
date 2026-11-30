@@ -2,7 +2,7 @@
 
 A click-by-click guide to the site and its admin, written for people with no coding knowledge. It grows with each build phase.
 
-> **Status:** v0.8. The public site, the admin, the 3D Museum Room, the Arcade, Ask Ryan and the live status page all work. Coming next: the Logo Studio (v0.9), the Entrance (v0.10) and four more games (v0.11).
+> **Status:** v0.9. The public site, the admin, the 3D Museum Room, the Arcade, Ask Ryan, the live status page and the Logo Studio all work. Coming next: the Entrance (v0.10), four more games (v0.11), the Gear page (v0.12) and the Release Notes hub (v0.13).
 
 ---
 
@@ -109,6 +109,8 @@ Go to **/admin** (for example `https://horyezon.dev/admin`). The first time, the
 
 After 5 wrong tries, sign-in waits 15 minutes. **Sign out** is at the bottom of the menu.
 
+The **sun / moon** button beside the ADMIN badge at the top of the menu switches the admin between dark and light. It's the same choice as the site's: switch it on either and both follow.
+
 ### 2.2 The dashboard
 
 - **The four numbers:** projects on the site, releases, experience drafts waiting for you, and new messages. Click one to go there.
@@ -182,7 +184,19 @@ Admin → **Ask Ryan** (under Visitors).
 
 **Setting it up:** Ask Ryan needs an AI key to answer typed questions. Create a free key at console.groq.com → **API Keys**, put it in Vercel → Settings → Environment Variables as `GROQ_API_KEY`, and redeploy. Then press **Test this model**.
 
-### 2.7 Status checks
+### 2.7 Logo
+
+Admin → **Logo** (under Site). The ring is two rings, and each can turn on its own.
+
+- **Outer ring / Inner ring:** pick a **Colour** (the square opens a colour picker, or type a code like `#7AD6FA`). Slide **Speed** left for still, right for faster ("one turn every 60s" tells you the speed). Choose **Clockwise** or **Counter-clockwise**.
+- **Glow:** a soft light around the rings, from none to strong.
+- **Where it turns:** the home page's big logo only, every logo (header and footer too), or nowhere. Visitors whose device asks for less motion always see it still.
+- **Icons:** the background and shape of the browser-tab icon and the phone's home-screen icon. **Generate** cycles through backgrounds that keep both rings easy to see; the small squares under it are the same suggestions.
+- **Preview:** shows your changes before saving, on a dark page, a light page, or as the icon, with the real icon sizes underneath.
+- **Download:** pick a size (512 to 2048 px) and a background (transparent or the icon background), then **PNG**, **SVG**, or **Turning SVG** (it keeps turning when opened in a browser). Downloads use what's on screen, saved or not.
+- Press **Save**. The site, the browser-tab icon, the app icons and the share pictures change right away. Browsers keep an old tab icon for a while (a hard refresh shows the new one), and a phone keeps the icon it installed until the app is added again. **Original** puts back the original logo (then Save).
+
+### 2.8 Status checks
 
 The status page works on its own: products are checked when someone opens it (at most every 5 minutes). To keep the **history** behind the 30-day bars:
 
@@ -193,7 +207,7 @@ The status page works on its own: products are checked when someone opens it (at
 
 Admin → System shows whether `CRON_SECRET` is set. Old checks (over 90 days) delete themselves.
 
-### 2.8 Trash, System and API docs
+### 2.9 Trash, System and API docs
 
 - **Trash:** everything deleted. **Restore** puts it back exactly as it was. **Delete for good** can't be undone.
 - **System:** each service's live state, the build that's running, and which settings variables are present. It shows whether each is set, never its value.

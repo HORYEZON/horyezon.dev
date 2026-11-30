@@ -76,3 +76,23 @@ describe("the assistant's settings", () => {
     }
   });
 });
+
+describe("the logo's settings", () => {
+  const withLogo = (logo: Partial<typeof builtInSite.logo>) =>
+    siteSettingsSchema.safeParse({ ...builtInSite, logo: { ...builtInSite.logo, ...logo } }).success;
+
+  it("take hex colours, sane speeds and the known options only", () => {
+    expect(withLogo({})).toBe(true);
+    expect(withLogo({ iconBackground: "navy" })).toBe(false);
+    expect(withLogo({ outer: { ...builtInSite.logo.outer, seconds: 601 } })).toBe(false);
+    expect(withLogo({ motion: "sometimes" as never })).toBe(false);
+    expect(withLogo({ glow: 2 })).toBe(false);
+  });
+
+  it("are filled in for settings saved before Admin → Logo existed", () => {
+    const stored = { ...builtInSite } as Record<string, unknown>;
+    delete stored.logo;
+    expect(parseSiteSettings(stored).logo).toEqual(builtInSite.logo);
+  });
+});
+

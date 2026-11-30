@@ -9,7 +9,8 @@
  */
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { BRAND, RING, ringDasharray } from "@/lib/brand";
+import { BRAND, DEFAULT_LOGO, type LogoStyle } from "@/lib/brand";
+import { RingArt } from "@/lib/brand-image";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -25,29 +26,20 @@ export async function ogFonts() {
   ];
 }
 
-/** The ring, drawn as SVG (Satori renders inline SVG). */
-function Ring({ size, accent = BRAND.sky }: { size: number; accent?: string }) {
-  const { outer, inner } = RING.mark;
-  return (
-    <svg width={size} height={size} viewBox="0 0 100 100" fill="none">
-      <g transform={`rotate(${RING.startDeg} 50 50)`}>
-        <circle cx="50" cy="50" r={inner.r} stroke={accent} strokeWidth={inner.width} strokeDasharray={ringDasharray(inner.r)} />
-        <circle cx="50" cy="50" r={outer.r} stroke={BRAND.white} strokeWidth={outer.width} strokeDasharray={ringDasharray(outer.r)} />
-      </g>
-    </svg>
-  );
-}
-
 type CardProps = {
   kicker: string;
   title: string;
   subtitle: string;
   footer: string;
-  /** A project's colour; the brand sky by default. */
+  /** A project's colour; the logo's inner ring by default. */
   accent?: string;
+  /** Admin → Logo, for the ring's colours. */
+  logo?: LogoStyle;
 };
 
-export function OgCard({ kicker, title, subtitle, footer, accent = BRAND.sky }: CardProps) {
+export function OgCard({ kicker, title, subtitle, footer, accent, logo = DEFAULT_LOGO }: CardProps) {
+  // A project's card takes its colour; the site's card, the logo's inner ring.
+  const tint = accent ?? logo.inner.color;
   return (
     <div
       style={{
@@ -56,7 +48,7 @@ export function OgCard({ kicker, title, subtitle, footer, accent = BRAND.sky }: 
         display: "flex",
         position: "relative",
         backgroundColor: BRAND.black,
-        backgroundImage: `radial-gradient(circle at 85% 20%, ${accent}33, transparent 55%)`,
+        backgroundImage: `radial-gradient(circle at 85% 20%, ${tint}33, transparent 55%)`,
         fontFamily: "Space Grotesk",
         color: "#F4F4F6",
         padding: "72px 80px",
@@ -64,7 +56,7 @@ export function OgCard({ kicker, title, subtitle, footer, accent = BRAND.sky }: 
     >
       {/* The ring, large and off to the right, cropped by the edge. */}
       <div style={{ position: "absolute", right: -120, top: -40, display: "flex", opacity: 0.9 }}>
-        <Ring size={560} accent={accent} />
+        <RingArt size={560} logo={logo} accent={accent} />
       </div>
       <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: "100%" }}>
         <div style={{ display: "flex", flexDirection: "column", maxWidth: 760 }}>
@@ -77,7 +69,7 @@ export function OgCard({ kicker, title, subtitle, footer, accent = BRAND.sky }: 
           <div style={{ marginTop: 24, fontSize: 34, fontWeight: 500, color: "#C9C9D1", lineHeight: 1.3 }}>{subtitle}</div>
         </div>
         <div style={{ display: "flex", alignItems: "center", fontSize: 24, fontWeight: 500, color: "#A3A3AD" }}>
-          <div style={{ width: 12, height: 12, borderRadius: 12, backgroundColor: accent, marginRight: 14 }} />
+          <div style={{ width: 12, height: 12, borderRadius: 12, backgroundColor: tint, marginRight: 14 }} />
           {footer}
         </div>
       </div>

@@ -1,6 +1,6 @@
 {
   "name": "horyezon.dev",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "license": "Apache-2.0",
   "description": "Horyezon Indie Solutions Inc. — the brand site for Horyezon's products and the portfolio of John Ryan Briz.",
@@ -13,7 +13,6 @@
     "test": "vitest run",
     "check": "tsc --noEmit && next lint && vitest run && next build",
     "format": "prettier --write .",
-    "icons": "tsx scripts/generate-icons.ts",
     "postinstall": "prisma generate",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
@@ -57,7 +56,6 @@
     "postcss": "8.5.14",
     "prettier": "3.9.6",
     "prisma": "7.9.1",
-    "sharp": "0.35.4",
     "tailwindcss": "3.4.19",
     "tsx": "4.21.0",
     "typescript": "5.9.3",
