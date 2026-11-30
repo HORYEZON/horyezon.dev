@@ -87,6 +87,35 @@ const featuresSchema = z.object({
   status: z.boolean(),
 });
 
+/**
+ * Ask Ryan (the assistant, ported from KStudio's Docent settings).
+ * The provider's keys live in the environment, never here.
+ */
+const assistantSchema = z.object({
+  /** ai: typed questions answered by the AI; faq: saved answers only; off: no assistant. */
+  mode: z.enum(["ai", "faq", "off"]),
+  name: z.string().trim().min(1, "Give the assistant a name.").max(40),
+  greeting: z.string().trim().min(1, "Write a greeting.").max(300),
+  /** Facts the assistant may use beyond the site's own content. */
+  notes: z.string().trim().max(4000),
+  /** The provider's model id, e.g. "openai/gpt-oss-20b" on Groq. */
+  model: z
+    .string()
+    .trim()
+    .min(1)
+    .max(120)
+    .regex(/^[\w@./:-]+$/, "A model id is letters, digits and . / : - _ @ only."),
+  /** AI answers per day across the whole site (Manila days). 0 = saved answers only. */
+  dailyCap: z.number().int().min(0).max(100_000),
+  /** Keep conversations (emails and phone numbers removed) to improve the answers. */
+  saveTranscripts: z.boolean(),
+  retentionDays: z.number().int().min(1).max(365),
+  /** Answered instantly, without the AI, and offered as buttons. Markdown. */
+  savedAnswers: z
+    .array(z.object({ question: z.string().trim().min(1).max(160), answer: z.string().trim().min(1).max(1500) }))
+    .max(12),
+});
+
 const sections = {
   brand: brandSchema,
   person: personSchema,
@@ -95,6 +124,7 @@ const sections = {
   seo: seoSchema,
   home: homeSchema,
   features: featuresSchema,
+  assistant: assistantSchema,
 } as const;
 
 /**
@@ -107,6 +137,7 @@ export const siteSettingsSchema = z.object(sections);
 export type SiteSettings = z.infer<typeof siteSettingsSchema>;
 export type SiteSocial = z.infer<typeof socialSchema>;
 export type Availability = z.infer<typeof availabilitySchema>;
+export type AssistantSettings = z.infer<typeof assistantSchema>;
 
 type SectionName = keyof typeof sections;
 

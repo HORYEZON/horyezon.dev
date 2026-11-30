@@ -58,7 +58,7 @@ export async function healthChecks(): Promise<Check[]> {
         : { name: "Uploads (Cloudflare R2)", state: "error", detail: storage.error ?? "Unreachable", fix: "Check the five R2_* variables and the token's permissions." }
       : { name: "Uploads (Cloudflare R2)", state: "off", detail: "Image fields take pasted URLs instead.", fix: "Set the five R2_* variables (see .env.example)." },
     features.ai
-      ? { name: "Ask Ryan (AI)", state: "ok", detail: `${new URL(env.ai.baseUrl).host} · ${env.ai.model}` }
+      ? { name: "Ask Ryan (AI)", state: "ok", detail: `Key set for ${new URL(env.ai.baseUrl).host}. Test the connection in Admin → Ask Ryan.` }
       : { name: "Ask Ryan (AI)", state: "off", detail: "Answers from saved answers only.", fix: "Set GROQ_API_KEY (free tier at console.groq.com)." },
     features.emailAlerts
       ? { name: "Email alerts (Resend)", state: "ok", detail: `New messages are emailed to ${env.email.notifyTo}` }

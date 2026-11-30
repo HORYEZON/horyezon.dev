@@ -32,6 +32,7 @@ The brand site of **Horyezon Indie Solutions Inc.** and the portfolio of **John 
 Everywhere:
 
 - a sticky header with a **⌘K / Ctrl+K command palette** (pages, projects, live sites, actions; also opened by `/`);
+- the **Ask Ryan** button, bottom right (v0.7, below), except in the Museum Room and inside a game;
 - light and dark themes, applied before first paint;
 - a footer showing the build's commit and time;
 - `sitemap.xml`, `robots.txt`, canonical URLs, JSON-LD (Person, Organization, ProfilePage, CreativeWork) and generated Open Graph cards.
@@ -63,6 +64,18 @@ Everywhere:
 - **Without a database** the games still play from a local seed, scored in the browser with the same functions, but nothing is saved.
 - **Admin → Arcade scores:** rename a rude name, or delete a score (it goes to the Trash).
 
+**Ask Ryan** (`lib/assistant/`, `components/assistant/`, v0.7)
+
+An AI assistant that answers visitors' questions about Ryan, the products and working with Horyezon. It's a port of KStudio's Docent.
+
+- **Answers from the site's own content:** projects, the ship log, services, experience, the stack, About, plus the owner's notes. It's built fresh from the same getters the pages use, so an admin edit is in the next answer. It links only this site's pages, never quotes a price, speaks of Ryan in the third person, and answers in English, Filipino or Taglish, the way the visitor writes.
+- **Streams as it's written** (`POST /api/assistant`, plain text). The reply starts only once the first words have arrived, so a provider that fails first is a clean "try again", not a broken answer. Reasoning models' thinking never shows.
+- **Any OpenAI-compatible API, with fetch** (no SDK). Groq is the default; `AI_BASE_URL` points it elsewhere. An optional fallback provider (`AI_FALLBACK_*`) takes over when the first is busy, failing or slow, but only before any text has streamed.
+- **Saved answers** are tappable questions that answer instantly and cost nothing. They're all the assistant says when it's set to "saved answers only", has no key, is past the day's cap, or the provider is down.
+- **Limits:** 10 questions per 10 minutes and 60 a day per visitor (hashed IP), a daily cap for everyone together, 500 characters a question, the last 8 messages as context, and a fresh chat after 40 messages.
+- **Privacy:** emails, phone numbers and card-like numbers are replaced (`[email]`, `[phone]`, `[number]`) before a question reaches the provider or a transcript. Kept conversations are deleted after the retention period (30 days by default), and visitors are told before their first question.
+- **Light on the page:** only the button loads with the page; the chat panel downloads on first open, and the Lighthouse scores didn't move. The conversation survives page changes (sessionStorage). On a phone the panel is full screen, and a link in an answer closes it.
+
 **Admin** (`/admin`, v0.4)
 
 | Page | What it does |
@@ -71,10 +84,11 @@ Everywhere:
 | Projects · Ship log · Experience · Services · Skills · Testimonials | List (search, Published switch, ↑ ↓ reorder) and a form per row (sections, help text, field errors, unsaved-changes guard). Image fields upload to R2 or take a pasted URL; Markdown fields have a preview |
 | Messages | The contact inbox. Opening marks a message read; reply by email, archive, delete |
 | Arcade scores | Every verified score: rename a player, or delete a score (v0.6) |
-| Settings | You (name, title, pitch, bio, photo, résumé PDF), brand, availability, social links, SEO, home sections, and switches for the Museum Room, Arcade, Ask Ryan and Status |
+| Ask Ryan | Is it connected and showing; its mode (AI, saved answers only, off), name, greeting, notes for the AI, model (with **Test this model**), daily cap and how long to keep chats; the saved answers; the last 14 days of use; recent conversations (v0.7) |
+| Settings | You (name, title, pitch, bio, photo, résumé PDF), brand, availability, social links, SEO, home sections, and switches for the Museum Room, Arcade, Ask Ryan and Status. It saves only its own sections (`PATCH`), so it never overwrites Ask Ryan's |
 | System | Live checks (database ping, R2 bucket, AI, email, cron, site URL), which variables are set (names only), and the running build |
 | Trash | Everything deleted, to restore or delete for good |
-| API docs | Swagger UI over the generated OpenAPI document (52 operations) |
+| API docs | Swagger UI over the generated OpenAPI document (65 operations) |
 
 Every content type is described once in [`lib/admin/resources.ts`](lib/admin/resources.ts). The list, the form, the validation (`lib/admin/schema.ts`), the REST routes (`app/api/admin/[resource]/…`) and the OpenAPI docs (`lib/admin/openapi.ts`) are all generated from that one description. To add a field, add the column to `prisma/schema.prisma`, add it to the resource entry, and give it a default in `content/`.
 
@@ -103,7 +117,7 @@ Optional: `API_SECRET_KEY` (24+ characters) lets scripts and CI call `/api/admin
 | Auth | NextAuth v5, Credentials + JWT, one owner account from env (scrypt hash) |
 | Media | Cloudflare R2, presigned PUT straight from the browser, images resized to WebP before upload |
 | 3D | three.js via React Three Fiber + drei, `/museum` only *(Phase 4)* |
-| AI | Groq / any OpenAI-compatible API, streamed *(Phase 6)* |
+| AI | Groq by default, or any OpenAI-compatible API, called with fetch and streamed; optional fallback provider |
 | Tests | Vitest |
 | Hosting | Vercel |
 
@@ -136,6 +150,14 @@ Pages read through the getters in [`lib/content/index.ts`](lib/content/index.ts)
 2. Neon → **Connect**: copy the **pooled** string (its host has `-pooler`) into `DATABASE_URL` and the **direct** one into `DIRECT_URL` in `.env`.
 3. `yarn db:push` creates the tables. From here on this is production: confirm before you run it again.
 4. `yarn db:seed` loads the built-in content. It's safe to repeat: it only adds what's missing and never overwrites edits.
+
+### Connecting Groq (Ask Ryan)
+
+1. At [console.groq.com](https://console.groq.com) → **API Keys**, create a key. The free tier is enough for a portfolio.
+2. Put it in `GROQ_API_KEY` (in `.env`, and in Vercel → Settings → Environment Variables), then redeploy.
+3. Admin → Ask Ryan → **Test this model**. The default model is `openai/gpt-oss-20b`; any model id Groq lists works.
+
+Another provider: set `AI_API_KEY` and `AI_BASE_URL` (Cloudflare Workers AI, OpenRouter, OpenAI, a local Ollama). A second provider for when the first fails: `AI_FALLBACK_API_KEY`, `AI_FALLBACK_BASE_URL` and `AI_FALLBACK_MODEL`. Without any key, Ask Ryan shows its saved answers only.
 
 ### A local database (no Docker needed)
 
@@ -172,7 +194,9 @@ app/
   opengraph-image.tsx sitemap.ts robots.ts manifest.ts not-found.tsx
 components/
   admin/              admin shell, generic ResourceTable / ResourceForm / FieldInput, AdminSelect,
-                      AdminDatePicker + CalendarPanel, AdminConfirmModal (ported from kalamari), inbox, settings, trash
+                      AdminDatePicker + CalendarPanel, AdminConfirmModal (ported from kalamari), inbox, settings,
+                      Ask Ryan's settings, trash
+  assistant/          the Ask Ryan button (AskRyanLauncher) and its chat panel (AskRyanPanel, loaded on first open)
   brand/              the logo
   site/               header, footer, command palette, theme toggle
   ui/                 primitives: Button, Badge/Chip, Section, Markdown, Icon
@@ -181,6 +205,7 @@ content/              built-in content: what the site shows without a database, 
 hooks/                useLockBodyScroll (every overlay uses it)
 lib/
   admin/              the resource registry, schemas, data access, routes, settings, system health, OpenAPI paths
+  assistant/          Ask Ryan: provider client, facts + system prompt, answering, redaction, usage, transcripts, widget props
   auth/               password hashing (scrypt), requireAdmin() for API routes
   storage/            Cloudflare R2: client (ported from kalamari), upload signing, browser upload + WebP resize
   brand.ts            the ring's geometry and colours (logo, icons, OG cards)
@@ -216,6 +241,7 @@ Measured on a production build (`yarn build && yarn start`), Lighthouse 12, mobi
 | `/log` | 98 | 100 | 100 | 100 |
 | `/museum` (v0.5, before entering) | 98 | 100 | 100 | 100 |
 | `/play`, `/play/pipeline-fix` (v0.6) | 98 | 100 | 100 | 100 |
+| `/`, `/about` with the Ask Ryan button (v0.7) | 98 | 100 | 100 | 100 |
 
 What was changed to get there:
 

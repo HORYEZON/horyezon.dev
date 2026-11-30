@@ -56,11 +56,13 @@ export const env = {
     publicUrl: read("R2_PUBLIC_URL")?.replace(/\/+$/, ""),
   },
 
-  /** Ask Ryan: Groq by default; any OpenAI-compatible Chat Completions API works. */
+  /**
+   * Ask Ryan: Groq by default; any OpenAI-compatible Chat Completions API works.
+   * The model is chosen in Admin → Ask Ryan (a product choice, not a secret).
+   */
   ai: {
     apiKey: read("AI_API_KEY") ?? read("GROQ_API_KEY"),
     baseUrl: (read("AI_BASE_URL") ?? "https://api.groq.com/openai/v1").replace(/\/+$/, ""),
-    model: read("AI_MODEL") ?? "openai/gpt-oss-20b",
     /** Optional second provider, tried when the first fails. */
     fallback: {
       apiKey: read("AI_FALLBACK_API_KEY"),
@@ -121,7 +123,7 @@ const KNOWN_VARIABLES: Array<[group: string, names: string[]]> = [
   ["Database", ["DATABASE_URL", "DIRECT_URL"]],
   ["Admin", ["AUTH_SECRET", "ADMIN_EMAIL", "ADMIN_PASSWORD_HASH", "API_SECRET_KEY"]],
   ["Media (R2)", ["R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET", "R2_PUBLIC_URL"]],
-  ["Ask Ryan", ["GROQ_API_KEY", "AI_API_KEY", "AI_BASE_URL", "AI_MODEL", "AI_FALLBACK_API_KEY"]],
+  ["Ask Ryan", ["GROQ_API_KEY", "AI_API_KEY", "AI_BASE_URL", "AI_FALLBACK_API_KEY", "AI_FALLBACK_BASE_URL", "AI_FALLBACK_MODEL"]],
   ["Email alerts", ["RESEND_API_KEY", "CONTACT_FROM_EMAIL", "CONTACT_NOTIFY_EMAIL"]],
   ["Ops", ["CRON_SECRET", "IP_HASH_SALT"]],
 ];

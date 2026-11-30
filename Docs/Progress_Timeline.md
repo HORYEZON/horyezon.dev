@@ -8,13 +8,96 @@
 - v0.4 → Admin (Phase 3)
 - v0.5 → Museum Room (Phase 4)
 - v0.6 → Arcade (Phase 5)
-- v0.7 → Ask Ryan *(planned, Phase 6)*
+- v0.7 → Ask Ryan (Phase 6)
 - v0.8 → Status & DevOps *(planned, Phase 7)*
 - v1.0 → Polish & launch *(planned, Phase 8)*
 
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-11-30 — v0.7 Ask Ryan (Phase 6)
+
+The owner's pick on 11/30/26: "Port KStudio Docent (Recommended)". This is an AI assistant that answers visitors' questions about Ryan, the products and working with Horyezon.
+
+**What landed**
+
+- **The assistant** (`lib/assistant/`), ported from KStudio's Docent and trimmed to one site:
+  - `provider.ts`: one fetch client for any OpenAI-compatible API (Groq by default). It handles streaming, an optional fallback provider (only before any text has streamed), Groq's documented reasoning settings, and a filter for `<think>` blocks split across chunks. `testConnection()` backs the admin's test button.
+  - `knowledge.ts`: the facts, built from the same getters the pages use (person, availability, services, projects, experience, stack, the 10 newest releases, contact, the site's paths), plus the system prompt with its fixed rules:
+    - answer only from the facts;
+    - speak of Ryan in the third person;
+    - reply in the visitor's language;
+    - link only this site's paths;
+    - never quote a price;
+    - never ask for personal details;
+    - stay on topic, and refuse to be talked out of the rules.
+  - `answer.ts`: decides whether the AI may answer, then streams. The response starts only once the first words have arrived, so a provider that fails first becomes a 503 the widget can explain. When the answer finishes, it records the usage and the transcript.
+  - `redact.ts` (verbatim from KStudio), `usage.ts` (per Manila day: answers, cap hits, failures, tokens; in memory without a database), `transcripts.ts` (kept conversations with retention), and `widget.ts` (what the layout hands the button).
+- **`POST /api/assistant`**: same-origin, 10 questions per 10 minutes and 60 a day per hashed IP, the answer as streamed plain text. A 503 `{ mode: "faq", reason }` sends the widget to its saved answers. Reasons: off, faq, unconfigured, capped, unavailable.
+- **The widget** (`components/assistant/`):
+  - a floating **Ask Ryan** button on every page except the Museum Room and the games;
+  - also in the hero and the ⌘K palette (`open-ask-ryan` event);
+  - the panel loads on first open, and keeps the chat across pages (sessionStorage);
+  - saved questions as chips, answers rendered with chat-mode Markdown (site links only), and screen readers wait for the whole answer (`aria-busy`);
+  - on a phone it's full screen and locks the page behind it. A link in an answer closes it. The input is 16px so iOS doesn't zoom.
+- **Admin → Ask Ryan**:
+  - connection, whether it's showing, and today against the cap;
+  - the settings: mode, name, greeting, notes, model with **Test this model**, daily cap, keep conversations, retention;
+  - the saved-answers editor (up to 12, Markdown);
+  - the last 14 days of use, and recent conversations.
+  - New routes: `GET /api/admin/assistant` and `POST /api/admin/assistant/test`.
+- **`PATCH /api/admin/settings`** saves only the sections sent. Admin → Settings and Admin → Ask Ryan each send only their own, so neither overwrites the other's newer save.
+- **Retention holds even with saving off:** old conversations are pruned after every typed answer, kept or not.
+- **Smaller changes:**
+  - the model moved from `AI_MODEL` (env) to the admin settings;
+  - `AssistantUsage` gained cap hits, failures and token counts;
+  - a 400 now says what's wrong with the body as a whole ("End with the visitor's question.") instead of a generic line;
+  - OpenAPI documents the four new operations (65 in all).
+
+**Verified**
+
+- **34 new unit tests** (110 in all):
+  - redaction: emails, Philippine phone shapes, card numbers; prices, dates and versions kept;
+  - the think filter with tags split across chunks;
+  - SSE parsing;
+  - streaming with usage and Groq's extras;
+  - the fallback: on 429 only, never after text has started, not on 400;
+  - the request schema, the prompt and its history trimming;
+  - every 503 reason, the cap, the long-chat limit;
+  - the widget's modes and keep notice;
+  - the assistant settings' defaults, limits and site-only links;
+  - PATCH's section check.
+- **End to end against a stand-in provider** (a local OpenAI-compatible SSE server), on the local Postgres:
+  - curl: the first words arrived at 0.6s and the rest streamed. The thinking was dropped, and the email in the question reached the provider as `[email]`. Another origin got 403, and a bad body 400.
+  - Playwright, desktop:
+    - the panel's code loaded only on open;
+    - chips answered; a typed answer streamed in pieces, and its outside link stayed plain text;
+    - the keep notice went away after the first answer;
+    - a link in an answer navigated with the panel still open;
+    - ⌘K → Ask Ryan reopened it with the chat restored, and Esc closed it;
+    - no button in the Museum Room or in a game.
+  - Playwright, phone (iPhone 13):
+    - full screen, with the page locked;
+    - a link closed it and unlocked the page.
+  - Playwright, admin:
+    - provider and today's count shown;
+    - the conversation kept, with the email redacted;
+    - Test this model answered "ready" in 254 ms, and a failing model showed the provider's error;
+    - a cap of 3 turned the next question away with "I'm resting until tomorrow", and the panel switched to saved answers;
+    - saving Admin → Settings left the cap alone;
+    - values restored afterwards;
+    - no console errors.
+  - Without a key or a database: the panel shows saved answers only, with no typing box, and the API answers 503 `unconfigured`.
+- **Lighthouse** `/` and `/about` (mobile) with the button: 98 / 100 / 100 / 100, the same as before.
+
+**Open**
+
+- **Owner:** create a Groq key and set `GROQ_API_KEY` in Vercel to turn on typed answers. Until then Ask Ryan answers from its saved answers.
+- **Phase 7:** the cron also prunes old conversations, so retention holds while nobody asks.
+- **Phase 8:** the contact form and the ⌘K search are 14px, so iOS zooms in when they're tapped.
 
 ---
 

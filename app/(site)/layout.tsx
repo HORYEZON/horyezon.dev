@@ -1,17 +1,21 @@
 /**
- * app/(site)/layout.tsx — the public site's frame: header, page, footer.
+ * app/(site)/layout.tsx — the public site's frame: header, page, footer, and
+ * the Ask Ryan button (when the assistant is on).
  *
  * "(site)" is a route group: it shares this layout without adding "/site"
  * to the URL. The admin (app/admin) has its own layout instead.
  */
 import { Analytics } from "@vercel/analytics/next";
+import { AskRyanLauncher } from "@/components/assistant/AskRyanLauncher";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
+import { assistantWidget } from "@/lib/assistant/widget";
 import { getProjects, getSiteSettings } from "@/lib/content";
 import { env } from "@/lib/env";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [settings, projects] = await Promise.all([getSiteSettings(), getProjects()]);
+  const askRyan = assistantWidget(settings);
 
   return (
     <>
@@ -21,9 +25,10 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       >
         Skip to content
       </a>
-      <SiteHeader settings={settings} projects={projects} />
+      <SiteHeader settings={settings} projects={projects} assistantName={askRyan?.name ?? null} />
       <main id="main">{children}</main>
       <SiteFooter settings={settings} projects={projects} />
+      {askRyan ? <AskRyanLauncher widget={askRyan} /> : null}
       {/* Page views only (no cookies). Only on Vercel: elsewhere its script
           404s and fills the console (and local Lighthouse runs) with errors. */}
       {env.isVercel ? <Analytics /> : null}

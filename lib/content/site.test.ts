@@ -42,4 +42,37 @@ describe("siteSettingsSchema (strict save)", () => {
     const parsed = siteSettingsSchema.parse({ ...builtInSite, person: { ...builtInSite.person, email: "" } });
     expect(parsed.person.email).toBeNull();
   });
+
+  it("checks the assistant: a model id, a sane cap and retention, at most 12 saved answers", () => {
+    const withAssistant = (assistant: Partial<typeof builtInSite.assistant>) =>
+      siteSettingsSchema.safeParse({ ...builtInSite, assistant: { ...builtInSite.assistant, ...assistant } }).success;
+    expect(withAssistant({})).toBe(true);
+    expect(withAssistant({ model: "llama-3.3-70b-versatile" })).toBe(true);
+    expect(withAssistant({ model: "gpt 4; drop table" })).toBe(false);
+    expect(withAssistant({ dailyCap: -1 })).toBe(false);
+    expect(withAssistant({ retentionDays: 0 })).toBe(false);
+    const thirteen = Array.from({ length: 13 }, (_, i) => ({ question: `Q${i}?`, answer: "A." }));
+    expect(withAssistant({ savedAnswers: thirteen })).toBe(false);
+  });
+});
+
+describe("the assistant's settings", () => {
+  it("are filled in from the defaults for settings saved before it existed", () => {
+    const stored = { ...builtInSite } as Record<string, unknown>;
+    delete stored.assistant;
+    expect(parseSiteSettings(stored).assistant).toEqual(builtInSite.assistant);
+  });
+
+  it("keep what was saved and fill in the rest", () => {
+    const settings = parseSiteSettings({ assistant: { name: "Ask Horyezon", dailyCap: 50 } });
+    expect(settings.assistant.name).toBe("Ask Horyezon");
+    expect(settings.assistant.dailyCap).toBe(50);
+    expect(settings.assistant.savedAnswers).toEqual(builtInSite.assistant.savedAnswers);
+  });
+
+  it("ship with saved answers that link only to this site's pages", () => {
+    for (const { answer } of builtInSite.assistant.savedAnswers) {
+      for (const [, href] of answer.matchAll(/\]\(([^)]+)\)/g)) expect(href.startsWith("/")).toBe(true);
+    }
+  });
 });

@@ -4,7 +4,8 @@
  * Edits the one site-settings document (lib/content/site.ts): who you are,
  * availability, links, SEO, and which sections and features the site shows.
  * Fields reuse FieldInput, so they look and behave like every other form.
- * Saved as a whole with PUT /api/admin/settings.
+ * Saved with PATCH /api/admin/settings: every section except "assistant",
+ * which Admin → Ask Ryan saves on its own.
  */
 "use client";
 
@@ -144,7 +145,10 @@ export function SettingsForm({ initial, readOnly, uploadsEnabled }: { initial: S
     setSaving(true);
     setErrors({});
     try {
-      await adminApi("/api/admin/settings", { method: "PUT", body: normalize(settings) });
+      // Everything but the assistant's section: Admin → Ask Ryan owns that one.
+      const mine: Partial<SiteSettings> = normalize(settings);
+      delete mine.assistant;
+      await adminApi("/api/admin/settings", { method: "PATCH", body: mine });
       toast.success("Settings saved. The site shows them now.");
       setDirty(false);
       router.refresh();

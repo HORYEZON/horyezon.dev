@@ -46,11 +46,12 @@ export function jsonError(status: number, error: string, extra?: Record<string, 
   return Response.json({ error, ...extra }, { status });
 }
 
-/** An error that already knows its HTTP status. apiError() answers with it. */
+/** An error that already knows its HTTP status. apiError() answers with it (plus `extra` fields). */
 export class HttpError extends Error {
   constructor(
     readonly status: number,
-    message: string
+    message: string,
+    readonly extra?: Record<string, unknown>
   ) {
     super(message);
     this.name = "HttpError";
@@ -83,7 +84,10 @@ export async function readJson<S extends ZodTypeAny>(request: Request, schema: S
     return schema.parse(body);
   } catch (error) {
     if (error instanceof ZodError) {
-      throw new BadRequestError("Some fields need another look.", error.flatten().fieldErrors);
+      // A rule about the whole body ("End with the visitor's question.") says
+      // more than the generic line; field problems come back per field.
+      const { formErrors, fieldErrors } = error.flatten();
+      throw new BadRequestError(formErrors[0] ?? "Some fields need another look.", fieldErrors);
     }
     throw error;
   }
@@ -95,7 +99,7 @@ export function apiError(error: unknown): Response {
     return jsonError(400, error.message, error.fieldErrors ? { fieldErrors: error.fieldErrors } : undefined);
   }
   if (error instanceof HttpError) {
-    return jsonError(error.status, error.message);
+    return jsonError(error.status, error.message, error.extra);
   }
   if (error instanceof DatabaseUnavailableError) {
     return jsonError(503, error.message);
