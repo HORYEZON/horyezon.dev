@@ -18,7 +18,11 @@ export default async function LogoPage() {
         description="The ring is two rings: set how each one looks and turns. The site, the favicon, the app icons and the share cards all follow what you save here."
       />
       {source === "built-in" ? <ReadOnlyNotice /> : null}
-      <LogoStudio initial={settings.logo} readOnly={source === "built-in"} />
+      <LogoStudio
+        initial={settings.logo}
+        readOnly={source === "built-in"}
+        site={{ shortName: settings.brand.shortName, knownAs: settings.person.knownAs, company: settings.brand.company, name: settings.person.name, title: settings.person.title }}
+      />
     </>
   );
 }
