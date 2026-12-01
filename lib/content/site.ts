@@ -17,6 +17,7 @@
  *                                    instead of breaking the site.
  */
 import { z } from "zod";
+import { HERO_CURSORS, HERO_EFFECTS } from "@/lib/hero";
 import { builtInSite } from "@/content/site";
 import { ICON_NAMES } from "@/lib/icons";
 
@@ -162,6 +163,27 @@ const entranceSchema = z.object({
   doorLabel: z.string().trim().min(1).max(40),
 });
 
+/**
+ * The home page's first screen: how the name in its headline moves
+ * (Admin → Hero, components/home/AnimatedName.tsx). The name, title and
+ * pitch themselves are in `person`.
+ */
+const heroSchema = z.object({
+  effect: z.enum(HERO_EFFECTS),
+  /** Milliseconds per letter while it types (deleting runs twice as fast). */
+  letterMs: z.number().int().min(30).max(400),
+  /** Seconds the whole name stays before it goes again. */
+  holdSeconds: z.number().min(1).max(30),
+  /** Seconds it stays gone before it comes back. */
+  gapSeconds: z.number().min(0.2).max(10),
+  /** Over and over, or once (then it stays). */
+  loop: z.boolean(),
+  /** The typing cursor (Typewriter and Retype). */
+  cursor: z.enum(HERO_CURSORS),
+  /** The same animation on the name at the top of /about. */
+  onAbout: z.boolean(),
+});
+
 const sections = {
   brand: brandSchema,
   person: personSchema,
@@ -173,6 +195,7 @@ const sections = {
   assistant: assistantSchema,
   logo: logoSchema,
   entrance: entranceSchema,
+  hero: heroSchema,
 } as const;
 
 /**
@@ -187,6 +210,7 @@ export type SiteSocial = z.infer<typeof socialSchema>;
 export type Availability = z.infer<typeof availabilitySchema>;
 export type AssistantSettings = z.infer<typeof assistantSchema>;
 export type EntranceSettings = z.infer<typeof entranceSchema>;
+export type HeroSettings = z.infer<typeof heroSchema>;
 
 type SectionName = keyof typeof sections;
 

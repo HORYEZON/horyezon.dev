@@ -6,6 +6,7 @@ import { ArrowRight, FileText, Mail } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ExperienceTimeline } from "@/components/experience/ExperienceTimeline";
+import { AnimatedName } from "@/components/home/AnimatedName";
 import { SkillGroups } from "@/components/home/HomeBlocks";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { AvailabilityBadge } from "@/components/site/AvailabilityBadge";
@@ -57,7 +58,14 @@ export default async function AboutPage() {
           },
         }}
       />
-      <PageHeader kicker="About" title={person.name} lede={`${person.title}${person.location ? ` · ${person.location}` : ""}`} />
+      <PageHeader
+        kicker="About"
+        title={settings.hero.onAbout ? <AnimatedName text={person.name} hero={settings.hero} /> : person.name}
+        lede={`${person.title}${person.location ? ` · ${person.location}` : ""}`}
+      >
+        {/* The pitch from Admin → Hero, as on the home page. */}
+        <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted">{person.pitch}</p>
+      </PageHeader>
 
       <div className="container-page grid gap-12 py-12 sm:py-16 lg:grid-cols-[1fr_20rem]">
         <Markdown source={person.bio} siteHost={siteHost} headingBase={2} className="max-w-2xl text-lg" />

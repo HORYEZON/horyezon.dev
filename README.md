@@ -252,7 +252,8 @@ components/
   ui/                 primitives: Button, Badge/Chip, Section, Markdown, Icon, DatePicker + CalendarPanel
                       (ported from kalamari's AdminDatePicker), DateRangeFilter, Pagination (5 · 10 · 20)
   lists/              ListDateFilter: a public list's From–To, kept in the address
-  home/ projects/ shiplog/ experience/ contact/ museum/ gear/ seo/   page parts by area
+  home/ projects/ shiplog/ experience/ contact/ museum/ gear/ seo/   page parts by area (home/AnimatedName: the
+                      hero's moving name, Admin → Hero)
 content/              built-in content: what the site shows without a database, and the seed
 hooks/                useLockBodyScroll (every overlay uses it)
 lib/
@@ -260,6 +261,7 @@ lib/
   assistant/          Ask Ryan: provider client, facts + system prompt, answering, redaction, usage, transcripts, widget props
   auth/               password hashing (scrypt), requireAdmin() for API routes
   storage/            Cloudflare R2: client (ported from kalamari), upload signing, browser upload + WebP resize
+  hero.ts             the hero name's animation styles and cursors (Admin → Hero)
   brand.ts            the logo's settings type and defaults, its CSS variables and rules, its SVG
   ring.ts             the ring's geometry only (what <Logo> ships to the browser)
   brand-image.tsx     the ring as a picture (next/og): icons, the favicon .ico, share cards

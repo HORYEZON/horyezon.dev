@@ -51,6 +51,8 @@ Added by the owner on 2026-12-01, after v0.7:
 | D18 | Release notes hub | Each product's **What's New** panel gets the Horyezon logo in its header's right corner, linking to that product's page on horyezon.dev that lists **every release from v1.0 to now** (§6.11). Owner's picks: **auto-sync** (horyezon.dev pulls every published note from each app; edits, hiding and deleting in horyezon's admin stick); the **history before each panel existed is imported from the repos' `Docs/Progress_Timeline.md`**, rewritten for visitors; **KStudio gets a What's New panel** of its own (it has none); the app changes **go live after each repo's full ship workflow** |
 | D19 | Logo movement by place | Each place (home hero, site header, footer, admin sidebar, Museum Room) is still, always or on hover, at its own speed, and each ring has a thickness (v0.9.1) |
 | D20 | Marquee and other modules | A **Marquee** (kalamari.arts' module, reused). Other modules from the owner's projects that fit horyezon.dev's content are proposed to the owner before they're built (§6.12) |
+| D22 | Hero name animation | The name on the home page moves (owner, 12/01: "parang typewriter na biglang mawawala yung name ko tapos babalik"), in styles chosen in a new **Admin → Hero**, which also holds the name, title and pitch; the title and pitch show on About too (§6.14) |
+| D23 | Modules picked | For Phase 14 the owner picked **PWA** (an installable app) and a **Visitor Count**, both in the public footer, beside the Marquee (§6.12) |
 | D21 | Merch | A **Merch** module: the Logo Studio's design applied to mockups (T-shirt, mug, a laptop with a sticker, a tumbler…), each with its colour, the logo's size and position, and its type, saved as an image (on a background or a transparent PNG), with a page on the site (§6.13) |
 
 ---
@@ -286,12 +288,26 @@ All four use the Arcade's shell and its server-checked scores (sessions, seeds, 
 
 - **Marquee:** kalamari.arts' marquee, reused: a thin scrolling strip of announcements under the header, managed in the admin (text, link, on/off, order, speed), switchable off as a feature.
 - **Other modules:** the owner's other apps have more (announcements, FAQs, visitor count and milestones, social links, site search, sound effects, events…). The ones that fit a portfolio and brand site are proposed to the owner when this phase starts, and built only once picked.
+- **Picked (D23):** the **PWA** (the site installs as an app, as kalamari.arts and scriptovernovel.music do) and a **Visitor Count**, both in the public footer.
 
 ### 6.13 Merch (D21)
 
 - **Admin → Merch:** pick a product (T-shirt, hoodie, mug, tumbler, a laptop with a sticker, a sticker sheet, a cap, a tote), its colour and type (crew or V-neck, glossy or matte…), and place the logo from the Logo Studio on it: size, position, the mark or the icon tile, any of the logo's colours. Each mockup is drawn as SVG in code (no stock photos), so every colour can change.
 - **Saved designs** keep their settings, and each can be downloaded as PNG (on a background colour or transparent) or SVG.
 - **`/merch`** shows the saved designs on the site (a gallery, each with its product and colour), switchable off as a feature.
+
+### 6.14 Hero (D22)
+
+- **Admin → Hero:**
+  - the name, the title and the pitch (moved out of Settings → You);
+  - how the name moves: **Typewriter** (deletes and retypes), **Retype** (gone at once, then typed), **Scramble**, **Fade**, **Wave**, **Glitch** or **Still**;
+  - the speed per letter, how long the name stays, how long it's gone, over and over or once, the cursor (bar, block, underscore, none), and whether About's name moves too;
+  - a live preview of what's on the form.
+- **On the page:**
+  - the name is whole on the first paint (it's the page's largest text) and for screen readers and search engines;
+  - hidden letters keep their space, so nothing shifts;
+  - less motion asked for = still.
+- **About** shows the title and the pitch under the name, as the home page does.
 
 ### 6.5 Ship log
 
@@ -349,9 +365,10 @@ Each phase ends with tsc + lint + test + build passing, an entry in `Docs/Progre
 | **10 — Arcade 2** | v0.11 | Guess the Logo, Where Does It Belong?, Pick the Stack (AI-graded reasons), Put It in Order (§6.9) | Tests prove every round has one right answer and the server rejects wrong or too-fast ones |
 | **11 — Gear & workspace** | v0.12 | `/gear`, the About section, Admin → Gear (§6.10) | Items added in the admin show with their shop buttons |
 | **12 — Release Notes hub** | v0.13 | `/work/<slug>/releases`, the sync job, the timeline import, admin control; in kalamari.arts, scriptovernovel.music and KStudio: the public notes endpoint and the logo link, plus KStudio's new What's New panel (§6.11) | A note published in an app appears on horyezon.dev after the next sync, and an owner's edit there survives the next sync |
-| **13 — Marquee & modules** | v0.14 | The Marquee (from kalamari.arts), plus the modules the owner picks from the other apps (§6.12) | Each picked module works on the site and in the admin |
-| **14 — Merch** | v0.15 | Admin → Merch with the SVG mockups and their options, saved designs, downloads, `/merch` (§6.13) | A logo change in the Logo Studio shows on every saved mockup |
-| **15 — Polish & launch** | v1.0 | Lighthouse pass (mobile), accessibility sweep, README, `User_Training.md`, a final review, the launch steps, and the push to GitHub. Found in v0.7: the contact form and the ⌘K search use 14px text, so iOS Safari zooms in when they're tapped; they need 16px on phones, as Ask Ryan's box has | Lighthouse targets met, or each exception written down |
+| **13 — Hero** | v0.14 | Admin → Hero (the name, title and pitch; the name's animation styles, with a preview), the animated name on the home page and About, the title and pitch on About (§6.14) | Each style plays in the preview and on the home page, with no layout shift and still for reduced motion |
+| **14 — Marquee & modules** | v0.15 | The Marquee (from kalamari.arts), the PWA and the Visitor Count in the footer (D23), plus any other module the owner picks (§6.12) | Each picked module works on the site and in the admin |
+| **15 — Merch** | v0.16 | Admin → Merch with the SVG mockups and their options, saved designs, downloads, `/merch` (§6.13) | A logo change in the Logo Studio shows on every saved mockup |
+| **16 — Polish & launch** | v1.0 | Lighthouse pass (mobile), accessibility sweep, README, `User_Training.md`, a final review, the launch steps, and the push to GitHub. Found in v0.7: the contact form and the ⌘K search use 14px text, so iOS Safari zooms in when they're tapped; they need 16px on phones, as Ask Ryan's box has | Lighthouse targets met, or each exception written down |
 
 ---
 

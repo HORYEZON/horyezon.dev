@@ -120,4 +120,14 @@ export const builtInSite: SiteSettings = {
     autoSeconds: 0,
     doorLabel: "horyezon.dev",
   },
+
+  hero: {
+    effect: "typewriter",
+    letterMs: 90,
+    holdSeconds: 4,
+    gapSeconds: 0.8,
+    loop: true,
+    cursor: "bar",
+    onAbout: true,
+  },
 };

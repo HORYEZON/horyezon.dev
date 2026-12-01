@@ -312,3 +312,117 @@ html.entrance-open {
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * The name in the home page's headline (components/home/AnimatedName.tsx,
+ * Admin → Hero). Letters are inline blocks so they can move; a hidden letter
+ * keeps its space, and the cursor and scrambled characters are drawn over
+ * the letters' own boxes, so the line never shifts.
+ */
+.hero-letter {
+  display: inline-block;
+}
+.hero-letter-hidden {
+  opacity: 0;
+}
+.hero-name-fade .hero-letter {
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
+}
+.hero-name-fade .hero-letter-hidden {
+  transform: translateY(0.18em);
+}
+.hero-glyph {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  color: rgb(var(--accent-text));
+}
+.hero-caret {
+  position: absolute;
+  left: 100%;
+  bottom: 0.12em;
+  margin-left: 0.04em;
+  height: 0.8em;
+  width: 0.06em;
+  background: rgb(var(--accent));
+  pointer-events: none;
+}
+.hero-caret-start {
+  left: 0;
+  margin-left: -0.08em;
+}
+.hero-caret-block {
+  width: 0.5em;
+  opacity: 0.55;
+}
+.hero-caret-underscore {
+  bottom: 0;
+  height: 0.07em;
+  width: 0.5em;
+}
+.hero-caret-blink {
+  animation: hero-caret-blink 1.05s steps(1) infinite;
+}
+@keyframes hero-caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.hero-name-wave .hero-letter {
+  animation: hero-wave 1.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 70ms);
+}
+.hero-name-wave.hero-name-once .hero-letter {
+  animation-iteration-count: 1;
+}
+@keyframes hero-wave {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-0.14em);
+  }
+}
+.hero-letter-glitch {
+  animation: hero-glitch 0.52s steps(2) both;
+  animation-delay: calc(var(--i) * 9ms);
+}
+@keyframes hero-glitch {
+  0% {
+    transform: none;
+    text-shadow: none;
+  }
+  20% {
+    transform: translate(-0.04em, 0.02em) skewX(-6deg);
+    text-shadow:
+      0.05em 0 rgb(var(--accent)),
+      -0.05em 0 #ff3d81;
+  }
+  45% {
+    transform: translate(0.05em, -0.02em);
+    text-shadow:
+      -0.05em 0 rgb(var(--accent)),
+      0.05em 0 #ff3d81;
+  }
+  70% {
+    transform: translate(-0.02em, 0) skewX(4deg);
+    text-shadow:
+      0.03em 0 rgb(var(--accent)),
+      -0.03em 0 #ff3d81;
+  }
+  85%,
+  100% {
+    transform: none;
+    text-shadow: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-letter,
+  .hero-caret-blink {
+    animation: none !important;
+    transition: none !important;
+  }
+}
