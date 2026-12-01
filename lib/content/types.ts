@@ -118,5 +118,21 @@ export type Testimonial = {
   sortOrder: number;
 };
 
+export type GearItem = {
+  id: string;
+  name: string;
+  brand: string;
+  category: string;
+  photo: string | null;
+  /** Markdown. */
+  details: string;
+  specs: string[];
+  shopName: string;
+  shopUrl: string | null;
+  affiliate: boolean;
+  published: boolean;
+  sortOrder: number;
+};
+
 /** Where content came from: the database, or the built-in fallback. */
 export type ContentSource = "database" | "built-in";

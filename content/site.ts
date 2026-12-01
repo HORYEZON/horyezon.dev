@@ -71,6 +71,7 @@ export const builtInSite: SiteSettings = {
     arcade: true,
     assistant: true,
     status: true,
+    gear: true,
   },
 
   assistant: {

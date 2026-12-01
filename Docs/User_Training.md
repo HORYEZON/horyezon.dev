@@ -2,7 +2,7 @@
 
 A click-by-click guide to the site and its admin, written for people with no coding knowledge. It grows with each build phase.
 
-> **Status:** v0.11. The public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Ryan, the live status page, the Logo Studio and the Entrance all work. Coming next: the Gear page (v0.12), the Release Notes hub (v0.13), the Marquee and more modules (v0.14) and Merch (v0.15).
+> **Status:** v0.12. The public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Ryan, the live status page, the Logo Studio, the Entrance and the Gear page all work. Coming next: the Release Notes hub (v0.13), the Marquee and more modules (v0.14) and Merch (v0.15).
 
 ---
 
@@ -101,7 +101,11 @@ When it shows **saved answers** instead of a typing box, it's resting (switched 
 
 The home page's terminal card and the footer show the same results in short.
 
-### 1.9 The Entrance
+### 1.9 Gear & workspace
+
+**Gear** (in the footer, or ⌘K → Gear) shows the setup Ryan builds with, under headings like Computer, Desk & chair and Input. Each item has its quick facts, why it's the one, and, when there's one, a **Where I bought it** button that opens the shop in a new tab. "Affiliate link" beside the button means Ryan may earn from a purchase through it. About shows a few of them, with a link to the whole list.
+
+### 1.10 The Entrance
 
 When the owner turns it on, the first visit to the home page starts with one of these:
 
@@ -157,6 +161,7 @@ Projects, Ship log, Experience, Services, Skills and Testimonials all work the s
   - **Museum Room door:** switch the door on or off, and choose where it leads. Empty means the live site; with no live site, it's a "Coming soon" door to the case study.
 - **Ship log:** add one when you ship. Pick the product, the version (`v7.9`) and a one-line "what shipped".
 - **Experience:** the four placeholders are drafts. Fill each in with the real role, school or certificate, then switch **Published** on. Delete the ones you don't need.
+- **Gear** (your setup on /gear): the MacBook is published; the chair and the mouse are drafts waiting for their real names. For each item: the name and brand, **Listed under** (the heading), a photo (a plain background works best), **Why this one** (Markdown), **Quick facts** (short chips: type one, press Enter), and **Where I bought it**: the shop's name and link (an empty link hides the button). Switch **Affiliate link** on when the link earns you a commission: the site says so beside the button. **Published** on shows it on /gear and About. The whole page can be switched off in Settings → Features → Gear & workspace.
 
 ### 2.4 Messages
 

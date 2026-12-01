@@ -97,6 +97,7 @@ const SECTIONS: Array<{ heading: string; description?: string; fields: PathField
       f("features.arcade", "Arcade", "boolean"),
       f("features.assistant", "Ask Ryan", "boolean"),
       f("features.status", "Status page", "boolean"),
+      f("features.gear", "Gear & workspace", "boolean"),
     ],
   },
 ];

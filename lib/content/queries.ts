@@ -16,6 +16,7 @@ import { builtInServices } from "@/content/services";
 import { builtInShipLog } from "@/content/ship-log";
 import { builtInSite } from "@/content/site";
 import { builtInSkills } from "@/content/skills";
+import { builtInGear } from "@/content/gear";
 import { builtInTestimonials } from "@/content/testimonials";
 import { withFallback } from "@/lib/db";
 import {
@@ -24,10 +25,11 @@ import {
   toService,
   toShipLogEntry,
   toSkill,
+  toGearItem,
   toTestimonial,
 } from "./mappers";
 import { parseSiteSettings, type SiteSettings } from "./site";
-import type { Experience, Project, Service, ShipLogEntry, Skill, Testimonial } from "./types";
+import type { Experience, GearItem, Project, Service, ShipLogEntry, Skill, Testimonial } from "./types";
 
 /** What the public may see: published and not in the Trash. */
 const VISIBLE = { published: true, deletedAt: null } as const;
@@ -114,6 +116,17 @@ export function loadSkills(): Promise<Skill[]> {
       return rows.map(toSkill);
     },
     () => visibleSorted(builtInSkills)
+  );
+}
+
+export function loadGear(): Promise<GearItem[]> {
+  return withFallback(
+    "gear",
+    async (db) => {
+      const rows = await db.gearItem.findMany({ where: VISIBLE, orderBy: [{ sortOrder: "asc" }] });
+      return rows.map(toGearItem);
+    },
+    () => visibleSorted(builtInGear)
   );
 }
 

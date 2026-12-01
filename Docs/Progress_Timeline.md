@@ -13,7 +13,7 @@
 - v0.9 → Logo Studio (Phase 8); v0.9.1 movement by place and thickness; v0.9.2 actual preview
 - v0.10 → Entrance (Phase 9)
 - v0.11 → Arcade 2 (Phase 10)
-- v0.12 → Gear & workspace *(planned, Phase 11)*
+- v0.12 → Gear & workspace (Phase 11)
 - v0.13 → Release Notes hub *(planned, Phase 12)*
 - v0.14 → Marquee & modules from the other apps *(planned, Phase 13)*
 - v0.15 → Merch *(planned, Phase 14)*
@@ -22,6 +22,38 @@
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-12-01 — v0.12 Gear & workspace (Phase 11)
+
+The owner, 12/01/26: "add ka ng New Page or Section sa About na makikita ng Visitors anong Gears or Workplace gamit ko example MAcbook M5, Ergonomuic Chair, Mouse etc tapos may details ito at may button na saan ko binili".
+
+**What landed**
+
+- **A `GearItem` table** (name, brand, heading, photo, why-this-one Markdown, quick facts, shop name and link, affiliate, published, order, trash). It's one entry in the admin registry (`lib/admin/resources.ts`), so **Admin → Gear** has the list, form, reorder, publish switch, Trash, REST API and OpenAPI docs like every other type.
+- **Built-in content** (`content/gear.ts`):
+  - the MacBook Pro (M5) the owner named, published;
+  - the ergonomic chair and the mouse as drafts, waiting for their real names and shops;
+  - the seed loads them.
+- **`/gear`:**
+  - items under `GEAR_CATEGORIES` headings, in a set order (`groupGear`, unknown headings last);
+  - each card shows the photo (or its heading's icon until there is one), brand, quick-fact chips, the reasons, and the **Where I bought it: <shop>** button in a new tab;
+  - an affiliate link is labelled and `rel="sponsored"`.
+- **About** shows four items and links to the whole page. Gear is in the footer and the ⌘K palette, and in the sitemap, all following the new **Settings → Features → Gear & workspace** switch (off: the page 404s and its links go).
+
+**Verified**
+
+- **3 new unit tests** (157 in all): the built-in items pass the admin form's own validation; only real links and known headings are accepted; the headings' order.
+- **Playwright** against Docker Postgres (schema pushed to the local container only):
+  - the chair draft was filled in (brand, reasons, two quick facts, shop) and published;
+  - a keyboard was added with an affiliate link;
+  - `/gear` listed the three under Computer, Desk & chair and Input, and the mouse draft stayed hidden;
+  - the buttons opened new tabs with the right `rel` (`sponsored` on the affiliate one, with its label);
+  - About's section and the footer link showed;
+  - switched off, `/gear` answered 404;
+  - no console errors.
+- **Lighthouse** `/gear` and `/about` (mobile): 98 / 100 / 100 / 100.
 
 ---
 

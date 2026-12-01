@@ -14,12 +14,13 @@
  * lists too.
  */
 import { builtInExperience } from "@/content/experience";
+import { builtInGear } from "@/content/gear";
 import { builtInProjects } from "@/content/projects";
 import { builtInServices } from "@/content/services";
 import { builtInShipLog } from "@/content/ship-log";
 import { builtInSkills } from "@/content/skills";
 import { builtInTestimonials } from "@/content/testimonials";
-import { EXPERIENCE_KIND_LABEL, PROJECT_STATUS_META } from "@/lib/content/labels";
+import { EXPERIENCE_KIND_LABEL, GEAR_CATEGORIES, PROJECT_STATUS_META } from "@/lib/content/labels";
 import { GAMES } from "@/lib/games/catalog";
 import { EXPERIENCE_KINDS, PROJECT_STATUSES } from "@/lib/content/types";
 import { ICON_NAMES } from "@/lib/icons";
@@ -76,6 +77,7 @@ export type ModelName =
   | "service"
   | "skill"
   | "testimonial"
+  | "gearItem"
   | "message"
   | "gameScore";
 
@@ -287,6 +289,45 @@ export const RESOURCES: ResourceDef[] = [
     search: ["author", "company", "quote"],
     builtIn: () => builtInTestimonials,
     publicHref: () => "/#testimonials",
+  },
+  {
+    key: "gear",
+    model: "gearItem",
+    label: "Gear",
+    singular: "Gear item",
+    description: "Your setup on /gear: each thing with why it's the one, and where you bought it.",
+    sections: [
+      ["The item", ["name", "brand", "category", "photo", "details", "specs"]],
+      ["Where I bought it", ["shopName", "shopUrl", "affiliate"]],
+      ["On the site", ["published"]],
+    ],
+    fields: [
+      { name: "name", label: "Name", type: "text", required: true, max: 120, half: true, placeholder: "MacBook Pro (M5)" },
+      { name: "brand", label: "Brand", type: "text", max: 60, half: true, placeholder: "Apple" },
+      {
+        name: "category",
+        label: "Listed under",
+        type: "select",
+        required: true,
+        half: true,
+        options: GEAR_CATEGORIES.map((category) => ({ value: category, label: category })),
+      },
+      { name: "photo", label: "Photo", type: "image", nullable: true, help: "On a plain background works best." },
+      { name: "details", label: "Why this one", type: "markdown", max: 2000, help: "What it's for and why you chose it. Markdown." },
+      { name: "specs", label: "Quick facts", type: "tags", help: "Short chips, e.g. M5 Pro, 32 GB, 1 TB. Press Enter after each." },
+      { name: "shopName", label: "Shop", type: "text", max: 60, half: true, placeholder: "Power Mac Center", help: "The button says “Where I bought it: <shop>”." },
+      { name: "shopUrl", label: "Shop link", type: "url", nullable: true, half: true, help: "Empty hides the button." },
+      { name: "affiliate", label: "Affiliate link", type: "boolean", help: "Shows “affiliate link” beside the button, and tells search engines (rel=\"sponsored\")." },
+      published,
+    ],
+    columns: ["name", "category"],
+    orderBy: [{ sortOrder: "asc" }],
+    sortable: true,
+    publishable: true,
+    creatable: true,
+    search: ["name", "brand", "category"],
+    builtIn: () => builtInGear,
+    publicHref: () => "/gear",
   },
   {
     key: "messages",

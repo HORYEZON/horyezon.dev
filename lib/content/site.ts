@@ -85,6 +85,7 @@ const featuresSchema = z.object({
   arcade: z.boolean(),
   assistant: z.boolean(),
   status: z.boolean(),
+  gear: z.boolean(),
 });
 
 /**
