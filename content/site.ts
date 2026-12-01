@@ -72,6 +72,9 @@ export const builtInSite: SiteSettings = {
     assistant: true,
     status: true,
     gear: true,
+    marquee: true,
+    visitorCount: true,
+    installApp: true,
   },
 
   assistant: {

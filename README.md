@@ -246,12 +246,14 @@ components/
                       AdminConfirmModal (ported from kalamari), inbox, settings, Ask Ryan's settings, trash
   assistant/          the Ask Ryan button (AskRyanLauncher) and its chat panel (AskRyanPanel, loaded on first open)
   brand/              the logo
-  site/               header, footer, command palette, theme toggle
+  site/               header, footer, command palette, theme toggle, MarqueeBar (ported from kalamari), VisitorCount
   status/             the status page's parts: a target's state, the overall line, uptime bars
   entrance/           the Entrance: the overlay, the foyer (the museum scene, one door), the transitions
   ui/                 primitives: Button, Badge/Chip, Section, Markdown, Icon, DatePicker + CalendarPanel
                       (ported from kalamari's AdminDatePicker), DateRangeFilter, Pagination (5 · 10 · 20)
   lists/              ListDateFilter: a public list's From–To, kept in the address
+  pwa/                the installable app: PwaRegister (the service worker) and InstallAppButton (the footer's
+                      button, with the iPhone steps), ported from kalamari
   home/ projects/ shiplog/ experience/ contact/ museum/ gear/ seo/   page parts by area (home/AnimatedName: the
                       hero's moving name, Admin → Hero)
 content/              built-in content: what the site shows without a database, and the seed
@@ -262,6 +264,9 @@ lib/
   auth/               password hashing (scrypt), requireAdmin() for API routes
   storage/            Cloudflare R2: client (ported from kalamari), upload signing, browser upload + WebP resize
   hero.ts             the hero name's animation styles and cursors (Admin → Hero)
+  marquee.ts          the marquee's sizes, separators, speed limits and its days
+  visitors.ts         the footer's visitor count: each browser once, never crawlers or test tools
+  pwa-install.ts      whether the browser can install the site right now (ported from kalamari)
   brand.ts            the logo's settings type and defaults, its CSS variables and rules, its SVG
   ring.ts             the ring's geometry only (what <Logo> ships to the browser)
   brand-image.tsx     the ring as a picture (next/og): icons, the favicon .ico, share cards

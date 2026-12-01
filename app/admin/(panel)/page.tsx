@@ -4,12 +4,15 @@
 import { ArrowRight, Plus } from "lucide-react";
 import Link from "next/link";
 import { AdminPageHeader, StatePill } from "@/components/admin/AdminBits";
+import { VisitorCountForm } from "@/components/admin/VisitorCountForm";
 import { ButtonLink } from "@/components/ui/Button";
 import { countRows, listRows } from "@/lib/admin/data";
 import { getResource } from "@/lib/admin/resources";
+import { readSettings } from "@/lib/admin/settings";
 import { healthChecks } from "@/lib/admin/system";
 import { features } from "@/lib/env";
 import { formatDay } from "@/lib/utils";
+import { readVisitors } from "@/lib/visitors";
 
 export default async function DashboardPage() {
   const projects = getResource("projects")!;
@@ -17,7 +20,7 @@ export default async function DashboardPage() {
   const experience = getResource("experience")!;
   const messages = getResource("messages")!;
 
-  const [checks, liveProjects, allProjects, releases, draftExperience, newMessages, inbox] = await Promise.all([
+  const [checks, liveProjects, allProjects, releases, draftExperience, newMessages, inbox, visitors, { settings }] = await Promise.all([
     healthChecks(),
     countRows(projects, { published: true }),
     countRows(projects),
@@ -25,6 +28,8 @@ export default async function DashboardPage() {
     countRows(experience, { published: false }),
     features.database ? countRows(messages, { status: "NEW" }) : Promise.resolve(0),
     features.database ? listRows(messages).then(({ rows }) => rows.slice(0, 5)) : Promise.resolve([]),
+    readVisitors(),
+    readSettings(),
   ]);
   const needsSetup = checks.filter((check) => check.state !== "ok").length;
 
@@ -61,6 +66,13 @@ export default async function DashboardPage() {
           </Link>
         ))}
       </div>
+
+      <section aria-labelledby="visitors" className="mt-10">
+        <h2 id="visitors" className="mb-4 text-lg font-semibold">
+          Visitor count
+        </h2>
+        <VisitorCountForm initial={visitors} shown={settings.features.visitorCount} readOnly={!features.database} />
+      </section>
 
       <section aria-labelledby="setup" className="mt-10">
         <div className="mb-4 flex items-end justify-between gap-4">

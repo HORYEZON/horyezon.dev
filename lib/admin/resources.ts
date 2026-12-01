@@ -15,6 +15,7 @@
  */
 import { builtInExperience } from "@/content/experience";
 import { builtInGear } from "@/content/gear";
+import { builtInMarquee } from "@/content/marquee";
 import { builtInProjects } from "@/content/projects";
 import { builtInServices } from "@/content/services";
 import { builtInShipLog } from "@/content/ship-log";
@@ -24,6 +25,7 @@ import { EXPERIENCE_KIND_LABEL, GEAR_CATEGORIES, PROJECT_STATUS_META } from "@/l
 import { GAMES } from "@/lib/games/catalog";
 import { EXPERIENCE_KINDS, PROJECT_STATUSES } from "@/lib/content/types";
 import { ICON_NAMES } from "@/lib/icons";
+import { MARQUEE_MAX_SPEED, MARQUEE_MIN_SPEED, MARQUEE_SEPARATORS, MARQUEE_SIZES } from "@/lib/marquee";
 
 export type FieldType =
   | "text"
@@ -66,8 +68,10 @@ export type Field = {
   half?: boolean;
   /** Shown but never written (e.g. a visitor's message). */
   readOnly?: boolean;
-  /** Longest allowed text. */
+  /** Longest allowed text, or the largest number. */
   max?: number;
+  /** The smallest number (type "number"). */
+  min?: number;
 };
 
 export type ModelName =
@@ -78,6 +82,7 @@ export type ModelName =
   | "skill"
   | "testimonial"
   | "gearItem"
+  | "marqueeItem"
   | "message"
   | "gameScore";
 
@@ -364,6 +369,39 @@ export const RESOURCES: ResourceDef[] = [
     search: ["name", "brand", "category"],
     builtIn: () => builtInGear,
     publicHref: () => "/gear",
+  },
+  {
+    key: "marquee",
+    model: "marqueeItem",
+    label: "Marquee",
+    singular: "Line",
+    description: "Lines that scroll in a thin strip under the site's header, each its own strip, in this order. Switch the whole strip off in Settings → Features.",
+    sections: [
+      ["The line", ["text", "url", "published"]],
+      ["Look", ["textColor", "backgroundColor", "size", "separator", "speed", "pauseOnHover"]],
+      ["When", ["startsAt", "endsAt"]],
+    ],
+    fields: [
+      { name: "text", label: "Text", type: "text", required: true, max: 200, placeholder: "New on horyezon.dev: …" },
+      { name: "url", label: "Link", type: "url", nullable: true, help: "Optional: the whole strip becomes a link. A page here (/log) or a full address." },
+      published,
+      { name: "textColor", label: "Text colour", type: "color", required: true, half: true },
+      { name: "backgroundColor", label: "Background", type: "color", required: true, half: true },
+      { name: "size", label: "Text size", type: "select", required: true, half: true, options: MARQUEE_SIZES.map(({ value, label }) => ({ value, label })) },
+      { name: "separator", label: "Between repeats", type: "select", required: true, half: true, options: MARQUEE_SEPARATORS.map((value) => ({ value, label: value })) },
+      { name: "speed", label: "Seconds per loop", type: "number", required: true, half: true, min: MARQUEE_MIN_SPEED, max: MARQUEE_MAX_SPEED, help: "Lower is faster (5–120)." },
+      { name: "pauseOnHover", label: "Pause under the pointer", type: "boolean", help: "Stops while the mouse is over it, so a link is easy to click." },
+      { name: "startsAt", label: "Show from", type: "date", nullable: true, half: true, help: "Empty: from now." },
+      { name: "endsAt", label: "Show until", type: "date", nullable: true, half: true, help: "Empty: until you unpublish it. The day itself counts." },
+    ],
+    columns: ["text", "speed", "startsAt", "endsAt"],
+    orderBy: [{ sortOrder: "asc" }],
+    sortable: true,
+    publishable: true,
+    creatable: true,
+    search: ["text"],
+    builtIn: () => builtInMarquee,
+    publicHref: () => "/",
   },
   {
     key: "messages",

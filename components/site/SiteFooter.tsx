@@ -1,5 +1,6 @@
 /**
- * components/site/SiteFooter.tsx — the footer, with the build it's running.
+ * components/site/SiteFooter.tsx — the footer, with the visitor count, "Install
+ * the app", and the build it's running.
  *
  * The bottom line shows the overall status (linking to /status) and the
  * commit and time of the build (from Vercel's git variables, or `git
@@ -8,14 +9,16 @@
  */
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
+import { InstallAppButton } from "@/components/pwa/InstallAppButton";
 import { OverallLine } from "@/components/status/StatusParts";
 import { Icon } from "@/components/ui/Icon";
 import type { SiteSettings } from "@/lib/content/site";
 import type { Project } from "@/lib/content/types";
-import { env } from "@/lib/env";
+import { env, features } from "@/lib/env";
 import type { StatusReport } from "@/lib/status/types";
 import { ALL_PAGES, visibleNav } from "@/lib/site-nav";
 import { AvailabilityBadge } from "./AvailabilityBadge";
+import { VisitorCount } from "./VisitorCount";
 
 function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -42,10 +45,16 @@ export function SiteFooter({ settings, projects, status }: { settings: SiteSetti
             <span className="font-semibold tracking-tight">{settings.brand.company}</span>
           </Link>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">
-            Products by {settings.brand.shortName}, and the portfolio of {settings.person.name},{" "}
-            {settings.person.title.toLowerCase()}.
+            Products by {settings.brand.shortName}, and the portfolio of {settings.person.name}: {settings.person.title}.
           </p>
           <AvailabilityBadge availability={settings.availability} className="mt-5" />
+          {/* Settings → Features: the visitor count (it needs the database) and "Install the app". */}
+          {(settings.features.visitorCount && features.database) || settings.features.installApp ? (
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              {settings.features.visitorCount && features.database ? <VisitorCount /> : null}
+              {settings.features.installApp ? <InstallAppButton appName={settings.brand.shortName} /> : null}
+            </div>
+          ) : null}
         </div>
 
         <FooterColumn title="Explore">

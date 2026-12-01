@@ -203,6 +203,16 @@ const otherPaths: OpenAPIV3.PathsObject = {
       },
     },
   },
+  "/admin/visitors": {
+    put: {
+      security: adminSecurity,
+      tags: ["Admin · Dashboard"],
+      summary: "Set the footer's visitor count",
+      description: "E.g. to carry over a count from before. The footer shows it from the next page view.",
+      requestBody: { required: true, content: json({ type: "object", required: ["count"], properties: { count: { type: "integer", minimum: 0, example: 1200 } } }) },
+      responses: { "200": { description: "{ count }" }, "400": errorResponse("Not a whole number of zero or more"), "401": errorResponse("Not signed in"), "503": errorResponse("The database isn't connected yet") },
+    },
+  },
   "/admin/uploads": {
     post: {
       security: adminSecurity,

@@ -143,3 +143,22 @@ export type GearItem = {
 
 /** Where content came from: the database, or the built-in fallback. */
 export type ContentSource = "database" | "built-in";
+
+/** One line of the marquee under the header (Admin → Marquee). */
+export type MarqueeItem = {
+  id: string;
+  text: string;
+  url: string | null;
+  textColor: string;
+  backgroundColor: string;
+  /** xs | sm | md | lg (lib/marquee.ts). */
+  size: string;
+  /** Seconds per loop. */
+  speed: number;
+  separator: string;
+  pauseOnHover: boolean;
+  startsAt: IsoDate | null;
+  endsAt: IsoDate | null;
+  published: boolean;
+  sortOrder: number;
+};

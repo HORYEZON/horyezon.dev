@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#040205" />
+    <title>Offline · Horyezon</title>
+    <!--
+      public/offline.html — what the installed app shows offline for a page
+      it hasn't kept a copy of (public/sw.js). Plain HTML with inline styles:
+      it has to work with nothing else from the site available.
+    -->
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 2rem;
+        background: #040205;
+        color: #f4f4f6;
+        font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        text-align: center;
+      }
+      main { max-width: 26rem; }
+      svg { width: 72px; height: 72px; }
+      h1 { margin: 1.5rem 0 0.5rem; font-size: 1.6rem; letter-spacing: -0.02em; }
+      p { margin: 0; color: rgb(244 244 246 / 0.72); }
+      button {
+        margin-top: 1.75rem;
+        padding: 0.65rem 1.25rem;
+        border: 0;
+        border-radius: 0.6rem;
+        background: #f4f4f6;
+        color: #040205;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:focus-visible { outline: 2px solid #7ad6fa; outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <g fill="none" transform="rotate(138.5 50 50)">
+          <circle cx="50" cy="50" r="30.8" stroke="#7AD6FA" stroke-width="4.9" stroke-dasharray="179.008 2.419 3.225 3.225 3.225 2.419" />
+          <circle cx="50" cy="50" r="35.5" stroke="#FFFFFF" stroke-width="5" stroke-dasharray="206.324 2.788 3.718 3.718 3.718 2.788" />
+        </g>
+      </svg>
+      <h1>You're offline</h1>
+      <p>This page hasn't been opened on this device before, so there's no copy of it here. Pages you've already visited still open.</p>
+      <button type="button" onclick="location.reload()">Try again</button>
+    </main>
+  </body>
+</html>
