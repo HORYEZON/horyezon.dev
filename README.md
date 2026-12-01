@@ -243,14 +243,15 @@ app/
   icon.tsx apple-icon.tsx favicon.ico/ icons/[file]/   icons drawn from Admin → Logo
 components/
   admin/              admin shell, generic ResourceTable / ResourceForm / FieldInput, AdminSelect,
-                      AdminDatePicker + CalendarPanel, AdminConfirmModal (ported from kalamari), inbox, settings,
-                      Ask Ryan's settings, trash
+                      AdminConfirmModal (ported from kalamari), inbox, settings, Ask Ryan's settings, trash
   assistant/          the Ask Ryan button (AskRyanLauncher) and its chat panel (AskRyanPanel, loaded on first open)
   brand/              the logo
   site/               header, footer, command palette, theme toggle
   status/             the status page's parts: a target's state, the overall line, uptime bars
   entrance/           the Entrance: the overlay, the foyer (the museum scene, one door), the transitions
-  ui/                 primitives: Button, Badge/Chip, Section, Markdown, Icon
+  ui/                 primitives: Button, Badge/Chip, Section, Markdown, Icon, DatePicker + CalendarPanel
+                      (ported from kalamari's AdminDatePicker), DateRangeFilter, Pagination (5 · 10 · 20)
+  lists/              ListDateFilter: a public list's From–To, kept in the address
   home/ projects/ shiplog/ experience/ contact/ museum/ gear/ seo/   page parts by area
 content/              built-in content: what the site shows without a database, and the seed
 hooks/                useLockBodyScroll (every overlay uses it)

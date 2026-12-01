@@ -15,7 +15,7 @@ import { Markdown } from "@/components/ui/Markdown";
 import type { Field } from "@/lib/admin/resources";
 import { uploadFile, uploadImage } from "@/lib/storage/browser";
 import { cn } from "@/lib/utils";
-import { AdminDatePicker } from "./AdminDatePicker";
+import { DatePicker } from "@/components/ui/DatePicker";
 import { AdminSelect } from "./AdminSelect";
 import { toast } from "./toast";
 
@@ -334,7 +334,7 @@ export function FieldInput({ field, value, onChange, disabled, uploadsEnabled, f
         </AdminSelect>
       );
     case "date":
-      return <AdminDatePicker id={id} value={str(value)} onChange={onChange} disabled={common.disabled} clearable={!field.required} />;
+      return <DatePicker id={id} value={str(value)} onChange={onChange} disabled={common.disabled} clearable={!field.required} />;
     case "tags":
       return <TagsInput id={id} value={arr(value).map(str)} onChange={onChange} disabled={common.disabled} />;
     case "list":

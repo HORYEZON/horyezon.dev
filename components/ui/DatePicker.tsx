@@ -1,9 +1,10 @@
 /**
- * components/admin/AdminDatePicker.tsx — the admin's date field.
+ * components/ui/DatePicker.tsx — the site's date field, in the admin's forms
+ * and in the public lists' date filters (/log, release notes).
  *
- * Ported from kalamari.arts (house rule), re-coloured for this site. A text
- * box you can type a date into ("Sep 23, 2026", "2026-09-23"), with
- * CalendarPanel one click away on the icon.
+ * Ported from kalamari.arts (house rule: never the browser's native picker),
+ * re-coloured for this site. A text box you can type a date into
+ * ("Sep 23, 2026", "2026-09-23"), with CalendarPanel one click away on the icon.
  *
  * The value format is the native input's: "YYYY-MM-DD", or
  * "YYYY-MM-DDTHH:mm" with `withTime`. Empty string = no date.
@@ -34,12 +35,23 @@ function toDatePart(d: Date) {
 function parseValue(value: string): Date | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/.exec(value.trim());
   if (!m) return null;
-  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), m[4] ? Number(m[4]) : 0, m[5] ? Number(m[5]) : 0);
+  const d = new Date(
+    Number(m[1]),
+    Number(m[2]) - 1,
+    Number(m[3]),
+    m[4] ? Number(m[4]) : 0,
+    m[5] ? Number(m[5]) : 0
+  );
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
 function formatShown(d: Date, withTime: boolean) {
-  return d.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", ...(withTime ? { hour: "numeric", minute: "2-digit" } : {}) });
+  return d.toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    ...(withTime ? { hour: "numeric", minute: "2-digit" } : {}),
+  });
 }
 
 /** What someone typed → a Date. ISO first (see the note at the top), then the browser's parser. */
@@ -53,7 +65,7 @@ function parseTyped(text: string): { date: Date; hasTime: boolean } | null {
   return { date: d, hasTime: /\d{1,2}:\d{2}/.test(s) };
 }
 
-export function AdminDatePicker({
+export function DatePicker({
   id,
   value,
   onChange,
@@ -62,6 +74,7 @@ export function AdminDatePicker({
   placeholder,
   disabled = false,
   ariaLabel,
+  className,
 }: {
   id?: string;
   value: string;
@@ -71,6 +84,8 @@ export function AdminDatePicker({
   placeholder?: string;
   disabled?: boolean;
   ariaLabel?: string;
+  /** Extra classes for the field, e.g. 16px text on phones for public pages (iOS zooms into smaller text). */
+  className?: string;
 }) {
   const reactId = useId();
   const fieldId = id ?? reactId;
@@ -83,7 +98,8 @@ export function AdminDatePicker({
   const [invalid, setInvalid] = useState(false);
 
   const selected = parseValue(value);
-  const timePart = withTime && selected ? `${pad(selected.getHours())}:${pad(selected.getMinutes())}` : "";
+  const timePart =
+    withTime && selected ? `${pad(selected.getHours())}:${pad(selected.getMinutes())}` : "";
 
   // Portalled to <body>, positioned from the field: inside a scrolling form an
   // absolutely-positioned panel would be clipped.
@@ -93,8 +109,13 @@ export function AdminDatePicker({
     const panelH = panelRef.current?.offsetHeight ?? 340;
     const below = rect.bottom + PANEL_MARGIN;
     const top =
-      below + panelH > window.innerHeight - PANEL_MARGIN && rect.top - panelH - PANEL_MARGIN > 0 ? rect.top - panelH - PANEL_MARGIN : below;
-    const left = Math.min(Math.max(PANEL_MARGIN, rect.left), window.innerWidth - PANEL_W - PANEL_MARGIN);
+      below + panelH > window.innerHeight - PANEL_MARGIN && rect.top - panelH - PANEL_MARGIN > 0
+        ? rect.top - panelH - PANEL_MARGIN
+        : below;
+    const left = Math.min(
+      Math.max(PANEL_MARGIN, rect.left),
+      window.innerWidth - PANEL_W - PANEL_MARGIN
+    );
     setPos({ top, left });
   };
 
@@ -161,7 +182,9 @@ export function AdminDatePicker({
       return;
     }
     const now = new Date();
-    onChange(`${toDatePart(date)}T${pad(selected ? selected.getHours() : now.getHours())}:${pad(selected ? selected.getMinutes() : now.getMinutes())}`);
+    onChange(
+      `${toDatePart(date)}T${pad(selected ? selected.getHours() : now.getHours())}:${pad(selected ? selected.getMinutes() : now.getMinutes())}`
+    );
   }
 
   return (
@@ -171,6 +194,7 @@ export function AdminDatePicker({
           ref={triggerRef}
           className={cn(
             "admin-input flex items-center gap-2",
+            className,
             invalid && "border-down/60",
             open && "border-accent/70",
             clearable && selected ? "pr-9" : "pr-3",
@@ -231,7 +255,8 @@ export function AdminDatePicker({
         ) : null}
         {invalid ? (
           <p role="alert" className="mt-1 text-xs text-down">
-            Not a date we could read. Try {withTime ? "Sep 23, 2026, 7:30 PM" : "Sep 23, 2026"} or 2026-09-23.
+            Not a date we could read. Try {withTime ? "Sep 23, 2026, 7:30 PM" : "Sep 23, 2026"} or
+            2026-09-23.
           </p>
         ) : null}
       </div>
@@ -242,7 +267,13 @@ export function AdminDatePicker({
               ref={panelRef}
               role="dialog"
               aria-label="Choose a date"
-              style={{ position: "fixed", top: pos?.top ?? -9999, left: pos?.left ?? -9999, width: PANEL_W, visibility: pos ? undefined : "hidden" }}
+              style={{
+                position: "fixed",
+                top: pos?.top ?? -9999,
+                left: pos?.left ?? -9999,
+                width: PANEL_W,
+                visibility: pos ? undefined : "hidden",
+              }}
               className="z-[100] rounded-2xl border border-line-strong bg-panel p-4 shadow-xl"
             >
               <CalendarPanel
@@ -258,17 +289,28 @@ export function AdminDatePicker({
                           value={timePart}
                           onChange={(e) => {
                             const [hh, mm] = e.target.value.split(":");
-                            if (hh !== undefined && mm !== undefined) onChange(`${toDatePart(selected ?? new Date())}T${hh}:${mm}`);
+                            if (hh !== undefined && mm !== undefined)
+                              onChange(`${toDatePart(selected ?? new Date())}T${hh}:${mm}`);
                           }}
                           className="admin-input w-auto px-2 py-1 font-mono text-xs"
                         />
                       </label>
                     ) : (
                       <p className="text-xs text-muted">
-                        {selected ? selected.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) : "No date chosen"}
+                        {selected
+                          ? selected.toLocaleDateString("en-US", {
+                              weekday: "long",
+                              month: "long",
+                              day: "numeric",
+                            })
+                          : "No date chosen"}
                       </p>
                     )}
-                    <button type="button" onClick={() => commitDate(new Date())} className="shrink-0 text-xs font-semibold text-accent-text hover:underline">
+                    <button
+                      type="button"
+                      onClick={() => commitDate(new Date())}
+                      className="shrink-0 text-xs font-semibold text-accent-text hover:underline"
+                    >
                       Today
                     </button>
                   </div>

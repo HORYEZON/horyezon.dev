@@ -38,7 +38,7 @@ function cached<T>(key: string, load: () => Promise<T>): () => Promise<T> {
 
 export const getSiteSettings = cached("site-settings", loadSiteSettings);
 export const getProjects = cached("projects", loadProjects);
-/** The newest releases across every product (SHIP_LOG_LIMIT of them). */
+/** Every release across the products, newest first (up to SHIP_LOG_LIMIT). */
 export const getShipLog = cached("ship-log", () => loadShipLog());
 export const getExperience = cached("experience", loadExperience);
 export const getServices = cached("services", loadServices);

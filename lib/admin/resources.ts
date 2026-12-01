@@ -106,6 +106,8 @@ export type ResourceDef = {
   builtIn: () => Array<Record<string, unknown> & { id: string }>;
   /** Where the public site shows a row, if anywhere. */
   publicHref?: (row: Record<string, unknown>) => string | null;
+  /** A long list: pages of 5, 10 or 20, and a From–To filter on this date field. */
+  paging?: { dateField: string; noun: [singular: string, plural: string] };
 };
 
 const statusOptions = PROJECT_STATUSES.map((value) => ({ value, label: PROJECT_STATUS_META[value].label }));
@@ -220,6 +222,7 @@ export const RESOURCES: ResourceDef[] = [
     // swapped in on the server (lib/admin/data.ts), not shipped to the browser.
     builtIn: () => builtInShipLog,
     publicHref: (row) => (row.projectSlug ? `/work/${String(row.projectSlug)}/releases` : "/log"),
+    paging: { dateField: "shippedAt", noun: ["release", "releases"] },
   },
   {
     key: "experience",
