@@ -2,7 +2,7 @@
 
 A click-by-click guide to the site and its admin, written for people with no coding knowledge. It grows with each build phase.
 
-> **Status:** v0.16. The public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Ryan, the live status page, the Logo Studio, the Entrance, the Gear page, the Release Notes hub (with pages and dates), the Hero, the Marquee, the visitor count, the installable app and Merch all work. Coming next: the launch (v1.0).
+> **Status:** v1.0. Everything in this guide works: the public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Ryan, the live status page, the Logo Studio, the Entrance, the Gear page, the Release Notes hub (with pages and dates), the Hero, the Marquee, the visitor count, the installable app and Merch. What's left to set up is listed in the README ("Going live").
 
 ---
 

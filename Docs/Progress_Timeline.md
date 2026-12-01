@@ -18,11 +18,32 @@
 - v0.14 → Hero: the name's animation, the title and pitch (Phase 13)
 - v0.15 → Marquee, PWA and Visitor Count (Phase 14)
 - v0.16 → Merch (Phase 15)
-- v1.0 → Polish & launch *(planned, Phase 16)*
+- v1.0 → Polish & launch (Phase 16)
 
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-12-01 — v1.0 Polish & launch (Phase 16)
+
+The last phase of the plan: a Lighthouse and accessibility sweep of every public page, the iPhone zoom found in v0.7, and the docs, before the first push to GitHub.
+
+**What landed**
+
+- **No more zooming in on iPhones:** the contact form, the ⌘K search and the Arcade's leaderboard name are 16px on phones (iOS Safari zooms into smaller text when a field is tapped), 14px from tablets up. Ask Ryan's box and the public date fields already were.
+- **Contrast:** the pager's "Newer" on the first page was drawn faint and failed contrast (4.5:1). It's now kept for the layout but not drawn.
+- **Metadata in the `<head>` for everyone** (`htmlLimitedBots: /.*/`). The address-driven pages (`/log`, the release notes) otherwise had their description and canonical streamed in after the first bytes for anything but a known crawler.
+- **Docs:** the README's Lighthouse notes, User Training's status, the plan's phases.
+
+**Verified**
+
+- **Lighthouse 12.8.2, mobile**, every public page, the visitor count's request blocked:
+  - `/` 98, `/work` 97, a case study 96, its release notes 97, `/log` 97–98, `/about` 98, `/contact` 96, `/play` and a game 97, `/gear`, `/merch`, `/status` and `/museum` 98;
+  - all 100 / 100 / 100 for accessibility, best practices and SEO, CLS 0 everywhere;
+  - `/log` and a release notes page held 100 / 100 / 100 over three more runs each.
+- The full check: tsc, ESLint, 217 unit tests and the production build.
 
 ---
 

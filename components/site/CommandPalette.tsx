@@ -198,7 +198,8 @@ export function CommandPalette({ items, email, open, onOpenChange }: CommandPale
             aria-activedescendant={ordered[active] ? `${listId}-${active}` : undefined}
             aria-label="Search pages, projects and actions"
             placeholder="Search pages, projects and actions…"
-            className="h-12 flex-1 bg-transparent text-sm text-fg outline-none placeholder:text-subtle"
+            // 16px on phones, so iOS Safari doesn't zoom in when the palette opens.
+            className="h-12 flex-1 bg-transparent text-base text-fg outline-none placeholder:text-subtle sm:text-sm"
           />
           <Kbd>Esc</Kbd>
         </div>

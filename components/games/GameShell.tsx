@@ -290,7 +290,8 @@ export function GameShell({ game, preview }: { game: GameInfo; preview?: React.R
           onChange={(e) => setName(e.target.value)}
           placeholder="Your name for the board"
           maxLength={16}
-          className="admin-input flex-1"
+          // 16px on phones, so iOS Safari doesn't zoom in on the name field.
+          className="admin-input flex-1 text-base sm:text-sm"
           aria-describedby={nameError ? "player-name-error" : undefined}
         />
         <Button type="submit" disabled={phase === "starting"}>

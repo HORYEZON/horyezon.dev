@@ -379,7 +379,7 @@ Each phase ends with tsc + lint + test + build passing, an entry in `Docs/Progre
 | **13 — Hero** | v0.14 | Admin → Hero (the name, title and pitch; the name's animation styles, with a preview), the animated name on the home page and About, the title and pitch on About (§6.14) | Each style plays in the preview and on the home page, with no layout shift and still for reduced motion |
 | **14 — Marquee & modules** | v0.15 | The Marquee (from kalamari.arts), the PWA and the Visitor Count in the footer (D23), plus any other module the owner picks (§6.12) | Each picked module works on the site and in the admin |
 | **15 — Merch** | v0.16 | Admin → Merch with the SVG mockups and their options, saved designs, downloads, `/merch` (§6.13) | A logo change in the Logo Studio shows on every saved mockup |
-| **16 — Polish & launch** | v1.0 | Lighthouse pass (mobile), accessibility sweep, README, `User_Training.md`, a final review, the launch steps, and the push to GitHub. Found in v0.7: the contact form and the ⌘K search use 14px text, so iOS Safari zooms in when they're tapped; they need 16px on phones, as Ask Ryan's box has | Lighthouse targets met, or each exception written down |
+| **16 — Polish & launch** ✓ | v1.0 | Lighthouse pass (mobile), accessibility sweep, README, `User_Training.md`, a final review, the launch steps, and the push to GitHub. Found in v0.7: the contact form and the ⌘K search use 14px text, so iOS Safari zooms in when they're tapped; they need 16px on phones, as Ask Ryan's box has | Lighthouse targets met, or each exception written down |
 
 ---
 

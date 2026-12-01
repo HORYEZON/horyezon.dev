@@ -19,8 +19,9 @@ import { cn } from "@/lib/utils";
 type FieldErrors = Partial<Record<"name" | "email" | "company" | "topic" | "budget" | "message", string>>;
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "error"; message: string };
 
+// 16px on phones: iOS Safari zooms into any field with smaller text when it's tapped.
 const inputClass =
-  "w-full rounded-lg border bg-panel px-3.5 py-2.5 text-sm text-fg outline-none transition-colors placeholder:text-subtle focus:border-accent/70 focus:ring-2 focus:ring-accent/20";
+  "w-full rounded-lg border bg-panel px-3.5 py-2.5 text-base text-fg outline-none transition-colors placeholder:text-subtle focus:border-accent/70 focus:ring-2 focus:ring-accent/20 sm:text-sm";
 
 function Field({
   id,
