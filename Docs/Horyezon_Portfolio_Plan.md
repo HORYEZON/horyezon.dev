@@ -289,6 +289,11 @@ All four use the Arcade's shell and its server-checked scores (sessions, seeds, 
 - **Marquee:** kalamari.arts' marquee, reused: a thin scrolling strip of announcements under the header, managed in the admin (text, link, on/off, order, speed), switchable off as a feature.
 - **Other modules:** the owner's other apps have more (announcements, FAQs, visitor count and milestones, social links, site search, sound effects, events…). The ones that fit a portfolio and brand site are proposed to the owner when this phase starts, and built only once picked.
 - **Picked (D23):** the **PWA** (the site installs as an app, as kalamari.arts and scriptovernovel.music do) and a **Visitor Count**, both in the public footer.
+- **As built (v0.15):**
+  - **Admin → Marquee:** kalamari's options, trimmed to this site: text, link, colours, size, separator, 5–120 s a loop, pause under the pointer, days. The strip has a Pause button, and with reduced motion it holds still;
+  - **the visitor count:** each browser once, by a cookie, and never crawlers or test tools; set by hand in Admin → Dashboard;
+  - **"Install the app":** in the footer, with the iPhone steps; a network-first service worker, so pages seen before open offline;
+  - each has its switch in Settings → Features.
 
 ### 6.13 Merch (D21)
 

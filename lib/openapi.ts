@@ -164,6 +164,31 @@ const opsPaths: OpenAPIV3.PathsObject = {
       },
     },
   },
+  "/visitors": {
+    get: {
+      tags: ["Site"],
+      summary: "The footer's visitor count",
+      description: "Read-only; cached for a minute at the CDN. 404 while the count is switched off (Settings → Features), 503 without a database.",
+      responses: {
+        "200": { description: "{ count }", content: { "application/json": { schema: { type: "object", properties: { count: { type: "integer" } } } } } },
+        "404": errorResponse("The visitor count is switched off"),
+        "503": errorResponse("No database"),
+      },
+    },
+    post: {
+      tags: ["Site"],
+      summary: "Count this browser (once) and answer the total",
+      description:
+        "Called by the footer on each page view. A browser without the `hz_seen` cookie is counted and gets the cookie (2 years, HttpOnly); automated visitors (crawlers, link previews, Lighthouse, headless browsers) are never counted. Same site only; 30 a minute per address.",
+      responses: {
+        "200": { description: "{ count, counted }", content: { "application/json": { schema: { type: "object", properties: { count: { type: "integer" }, counted: { type: "boolean" } } } } } },
+        "403": errorResponse("Not from this site"),
+        "404": errorResponse("The visitor count is switched off"),
+        "429": errorResponse("Too many requests"),
+        "503": errorResponse("No database"),
+      },
+    },
+  },
   "/cron/status": {
     get: {
       tags: ["Ops"],

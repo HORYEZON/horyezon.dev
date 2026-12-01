@@ -87,6 +87,12 @@ const featuresSchema = z.object({
   assistant: z.boolean(),
   status: z.boolean(),
   gear: z.boolean(),
+  /** The strip of Admin → Marquee's lines under the header. */
+  marquee: z.boolean(),
+  /** "1,234 visitors" in the footer. */
+  visitorCount: z.boolean(),
+  /** "Install the app" in the footer, and the offline-ready service worker. */
+  installApp: z.boolean(),
 });
 
 /**

@@ -26,6 +26,7 @@ import { builtInReleases } from "../content/releases";
 import { builtInSite } from "../content/site";
 import { builtInSkills } from "../content/skills";
 import { builtInGear } from "../content/gear";
+import { builtInMarquee } from "../content/marquee";
 import { builtInTestimonials } from "../content/testimonials";
 
 const url = process.env.DATABASE_URL;
@@ -109,6 +110,13 @@ async function main() {
     await db.testimonial.createMany({ data: builtInTestimonials });
     report.push(`testimonials: ${builtInTestimonials.length} added`);
   }
+
+  if ((await db.marqueeItem.count()) === 0) {
+    await db.marqueeItem.createMany({
+      data: builtInMarquee.map((item) => ({ ...item, startsAt: date(item.startsAt), endsAt: date(item.endsAt) })),
+    });
+    report.push(`marquee: ${builtInMarquee.length} added (a draft example)`);
+  } else report.push("marquee: not empty (left as is)");
 
   if ((await db.gearItem.count()) === 0) {
     await db.gearItem.createMany({ data: builtInGear });

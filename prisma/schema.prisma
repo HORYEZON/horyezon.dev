@@ -308,3 +308,38 @@ model AssistantConversation {
 
   @@index([createdAt])
 }
+
+/// Admin → Marquee: lines that scroll in a thin strip under the site's header
+/// (kalamari.arts' marquee, reused). Each line is its own strip, in order.
+model MarqueeItem {
+  id              String    @id @default(cuid())
+  text            String
+  /// Where the strip leads when clicked. Empty = not a link.
+  url             String?
+  textColor       String    @default("#F4F4F6")
+  backgroundColor String    @default("#0B0B0E")
+  /// xs | sm | md | lg (lib/marquee.ts).
+  size            String    @default("sm")
+  /// Seconds for one full loop: lower is faster.
+  speed           Int       @default(30)
+  separator       String    @default("✦")
+  pauseOnHover    Boolean   @default(true)
+  /// Shown from / until (days). Empty = no limit.
+  startsAt        DateTime?
+  endsAt          DateTime?
+  published       Boolean   @default(true)
+  sortOrder       Int       @default(0)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  deletedAt       DateTime?
+
+  @@index([published, deletedAt, sortOrder])
+}
+
+/// Running totals, one row each: "visitors" is the footer's visitor count
+/// (every browser counted once, lib/visitors.ts).
+model Counter {
+  id        String   @id
+  value     Int      @default(0)
+  updatedAt DateTime @updatedAt
+}

@@ -16,13 +16,57 @@
 - v0.12 → Gear & workspace (Phase 11)
 - v0.13 → Release Notes hub (Phase 12); v0.13.1 pages and dates
 - v0.14 → Hero: the name's animation, the title and pitch (Phase 13)
-- v0.15 → Marquee, PWA and Visitor Count *(planned, Phase 14)*
+- v0.15 → Marquee, PWA and Visitor Count (Phase 14)
 - v0.16 → Merch *(planned, Phase 15)*
 - v1.0 → Polish & launch *(planned, Phase 16)*
 
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-12-01 — v0.15 Marquee, Install the app, and the visitor count (Phase 14)
+
+The owner asked for kalamari.arts' **Marquee** ("reuse mo lang din codebase nito sa kalamari.arts"), and then on 12/01/26: "apply PWA and Visitor Count to at Public Footer".
+
+**What landed**
+
+- **Admin → Marquee** (under Site), a resource in the admin registry (list, form, order, publish, Trash, REST, OpenAPI):
+  - each line has text, a link, its text and background colours, a size, the mark between repeats, seconds per loop (5–120, checked by the form and the API) and "pause under the pointer";
+  - **Show from / until** set its days, both ends counting, in Manila time;
+  - an example line ships as a draft;
+  - the new number fields can carry limits (`min`/`max` on a registry field).
+- **The strip** (`components/site/MarqueeBar.tsx`, from kalamari's MarqueeBanner):
+  - one per line, under the header, in the first paint;
+  - the text is read once by screen readers and the moving copies are hidden from them;
+  - a **Pause** button stops it (moving text must be stoppable), as do the pointer and keyboard focus;
+  - with reduced motion it holds still and scrolls by hand.
+- **The visitor count** (`lib/visitors.ts`, kalamari's way):
+  - each browser is counted once, by an `hz_seen` cookie; crawlers, link previews, uptime checkers and test tools (Lighthouse, headless browsers) never are;
+  - `/api/visitors` (GET cached a minute; POST same-site, 30 a minute per address);
+  - the footer's pill keeps its size from the start, so it never shifts anything;
+  - **Admin → Dashboard → Visitor count** shows it and sets it (`PUT /api/admin/visitors`);
+  - stored in a new `Counter` table.
+- **Install the app** (ported from kalamari):
+  - `public/sw.js`: network first for pages, keeping a copy of each page opened (never the admin); cache first for `/_next/static`; anything else (the API, R2 media) untouched;
+  - `public/offline.html` for a page never opened;
+  - the browser's install offer caught before React (in the head script) and kept for the footer's **Install the app**; on an iPhone or iPad the button shows the three taps in a sheet (focus kept inside, Escape closes, focus returns);
+  - the manifest gained an `id` and a `scope`.
+- **Settings → Features:** **Marquee**, **Visitor count** and **Install the app**, each on by default.
+- **Fix:** the footer wrote the title in lower case ("ai engineer"); it now shows the title as written in Admin → Hero.
+
+**Verified**
+
+- **6 new unit tests** (209 in all): the marquee's days (both ends, open ends), sizes and speeds; the example line passes Admin → Marquee's own validation and is a draft; a speed outside 5–120 is refused; the visitor count leaves out crawlers, previews, Lighthouse, headless Chrome, curl and the nameless, and counts people's browsers.
+- **Playwright** against the local Docker database (new tables pushed locally):
+  - the example line was published, a speed of 200 was refused and 20 was saved;
+  - the strip showed under the header, linked to /log, read once by screen readers, moving at 20 s, and Pause stopped it;
+  - the footer counted a new browser ("1 visitor") and not its reload; another browser made 2; a headless one didn't count; the dashboard set 1,200 and the footer showed it; CLS 0;
+  - the service worker took over; offline, a page opened before still opened and a new one showed the offline page;
+  - on an iPhone, Install the app opened the three taps with the focus on Close, Tab kept inside, the page behind locked, and Escape closed it back to the button;
+  - each switch in Settings → Features removed its part, and `/api/visitors` answered 404.
+- **Lighthouse** home with a published line, the service worker and the count (mobile): 98 / 100 / 100 / 100 twice, CLS 0.
 
 ---
 

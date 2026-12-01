@@ -60,7 +60,11 @@ export function fieldSchema(field: Field): ZodTypeAny {
     case "image":
       return optional(field, urlLike);
     case "number":
-      return z.coerce.number().int().min(-1_000_000).max(1_000_000);
+      return z.coerce
+        .number()
+        .int()
+        .min(field.min ?? -1_000_000, field.min !== undefined ? `At least ${field.min}` : undefined)
+        .max(field.max ?? 1_000_000, field.max !== undefined ? `At most ${field.max}` : undefined);
     case "boolean":
       return z.boolean();
     case "select": {

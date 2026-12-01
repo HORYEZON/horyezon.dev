@@ -2,7 +2,7 @@
 
 A click-by-click guide to the site and its admin, written for people with no coding knowledge. It grows with each build phase.
 
-> **Status:** v0.14. The public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Ryan, the live status page, the Logo Studio, the Entrance, the Gear page, the Release Notes hub (with pages and dates) and the Hero all work. Coming next: the Marquee, the installable app and the visitor count (v0.15), then Merch (v0.16).
+> **Status:** v0.15. The public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Ryan, the live status page, the Logo Studio, the Entrance, the Gear page, the Release Notes hub (with pages and dates), the Hero, the Marquee, the visitor count and the installable app all work. Coming next: Merch (v0.16), then the launch (v1.0).
 
 ---
 
@@ -121,6 +121,16 @@ When the owner turns it on, the first visit to the home page starts with one of 
 
 **Skip** (top right) always goes straight in; on the Splash, so does **Esc**.
 
+### 1.11 The marquee, the visitor count and the app
+
+- **The marquee:** a thin strip under the header with the owner's news, moving sideways. Click it to follow its link. The **⏸** button at its right stops it (**▶** starts it again). It also stops while the pointer is over it. If your device asks for less motion, it holds still and you can scroll it by hand.
+- **The visitor count:** at the bottom left, "1,234 visitors": every browser that has opened the site, each counted once.
+- **Install the app:** in the footer, beside the count, when your browser can install the site as an app.
+  - On Chrome, Edge or Samsung Internet it opens the browser's own install dialog.
+  - On an iPhone or iPad it shows the three taps: **Share**, then **Add to Home Screen**, then **Add**.
+  - The app opens full screen from its icon.
+  - Pages you've opened before also open offline. Any other page says you're offline, with a **Try again** button.
+
 ## 2. The owner (Admin)
 
 ### 2.1 Signing in
@@ -139,11 +149,12 @@ The **sun / moon** button beside the ADMIN badge at the top of the menu switches
 
 - **The four numbers:** projects on the site, releases, experience drafts waiting for you, and new messages. Click one to go there.
 - **Setup** lists each service: **OK** (working), **Off** (not set up; the line under it says how) or **Error** (set up but failing).
+- **Visitor count:** how many browsers have opened the site (each counted once; search engines, link previews and test tools aren't). **Set the count** changes it, for example to carry over a number from before. The footer shows it from the next page view.
 - **Latest messages:** the five newest.
 
 ### 2.3 Editing content
 
-Projects, Ship log, Experience, Services, Skills and Testimonials all work the same way.
+Projects, Ship log, Experience, Services, Skills, Testimonials, Gear and Marquee all work the same way.
 
 **The list:**
 
@@ -176,6 +187,12 @@ Projects, Ship log, Experience, Services, Skills and Testimonials all work the s
   - After a new import (`yarn releases:import`, then `yarn db:seed`), only the versions not already in the log are added.
   - **The list** shows 10 releases a page; **Per page** switches to 5 or 20, and your choice is remembered on this browser. **From** and **To** (above the list, beside the search) show only the releases shipped between those dates; they work together with the search.
 - **Experience:** the four placeholders are drafts. Fill each in with the real role, school or certificate, then switch **Published** on. Delete the ones you don't need.
+- **Marquee** (under Site): the lines that scroll in a strip under the header, each its own strip, in the list's order (↑ ↓).
+  - For each line: the **Text** and an optional **Link**, then its look: **Text colour**, **Background**, **Text size**, the mark **Between repeats**, **Seconds per loop** (5–120; lower is faster) and **Pause under the pointer**.
+  - **Show from** and **Show until** limit it to some days; the last day counts.
+  - **Published** on puts it on the site.
+  - The example line is a draft: publish it, change it or delete it.
+  - The whole strip can be switched off in Settings → Features → Marquee.
 - **Gear** (your setup on /gear): the MacBook is published; the chair and the mouse are drafts waiting for their real names. For each item: the name and brand, **Listed under** (the heading), a photo (a plain background works best), **Why this one** (Markdown), **Quick facts** (short chips: type one, press Enter), and **Where I bought it**: the shop's name and link (an empty link hides the button). Switch **Affiliate link** on when the link earns you a commission: the site says so beside the button. **Published** on shows it on /gear and About. The whole page can be switched off in Settings → Features → Gear & workspace.
 
 ### 2.4 Messages
@@ -190,7 +207,7 @@ When Resend is set up (see Admin → System), you also get an email for each new
 
 ### 2.5 Settings
 
-Settings holds who you are (short name, location, bio, photo, résumé PDF, public email; your full name, title and pitch are in **Hero**, 2.8), your availability (green, amber or grey, plus its words) and your social links, which you can reorder. It also holds the search-engine title and description, which home sections show, and four feature switches: Museum Room, Arcade, Ask Ryan and Status. Switching a feature off hides its page and every link to it.
+Settings holds who you are (short name, location, bio, photo, résumé PDF, public email; your full name, title and pitch are in **Hero**, 2.8), your availability (green, amber or grey, plus its words) and your social links, which you can reorder. It also holds the search-engine title and description, which home sections show, and the feature switches: Museum Room, Arcade, Ask Ryan, Status and Gear (off hides the page and every link to it), plus **Marquee** (the strip under the header), **Visitor count** (the footer's number) and **Install the app** (the footer's button, and pages that open offline).
 
 Press **Save settings** at the bottom.
 

@@ -17,6 +17,7 @@ import { builtInReleases } from "@/content/releases";
 import { builtInSite } from "@/content/site";
 import { builtInSkills } from "@/content/skills";
 import { builtInGear } from "@/content/gear";
+import { builtInMarquee } from "@/content/marquee";
 import { builtInTestimonials } from "@/content/testimonials";
 import { withFallback } from "@/lib/db";
 import {
@@ -26,11 +27,12 @@ import {
   toShipLogEntry,
   toSkill,
   toGearItem,
+  toMarqueeItem,
   toTestimonial,
 } from "./mappers";
 import { compareReleases } from "./release-notes";
 import { parseSiteSettings, type SiteSettings } from "./site";
-import type { Experience, GearItem, Project, Service, ShipLogEntry, Skill, Testimonial } from "./types";
+import type { Experience, GearItem, MarqueeItem, Project, Service, ShipLogEntry, Skill, Testimonial } from "./types";
 
 /** A ceiling for the whole ship log (all products; /log pages through it). */
 export const SHIP_LOG_LIMIT = 5000;
@@ -180,5 +182,17 @@ export function loadTestimonials(): Promise<Testimonial[]> {
       return rows.map(toTestimonial);
     },
     () => visibleSorted(builtInTestimonials)
+  );
+}
+
+/** The marquee's published lines, in order. Whether each is showing today is decided where it's drawn. */
+export function loadMarquee(): Promise<MarqueeItem[]> {
+  return withFallback(
+    "marquee",
+    async (db) => {
+      const rows = await db.marqueeItem.findMany({ where: VISIBLE, orderBy: [{ sortOrder: "asc" }] });
+      return rows.map(toMarqueeItem);
+    },
+    () => visibleSorted(builtInMarquee)
   );
 }

@@ -60,7 +60,10 @@ export const viewport: Viewport = {
   ],
 };
 
-const themeBootstrap = `try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")}catch(e){}`;
+// Before first paint: the saved theme, and the browser's one-time install
+// offer kept for the footer's "Install the app" (lib/pwa-install.ts), since it
+// can fire before React is listening.
+const themeBootstrap = `try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")}catch(e){}window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__installPrompt=e});`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { logo, entrance } = await getSiteSettings();

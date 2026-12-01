@@ -298,7 +298,7 @@ export function FieldInput({ field, value, onChange, disabled, uploadsEnabled, f
     case "markdown":
       return <MarkdownInput id={id} value={str(value)} onChange={onChange} disabled={common.disabled} describedBy={describedBy} />;
     case "number":
-      return <input {...common} type="number" value={str(value)} onChange={(e) => onChange(e.target.value)} className="admin-input" />;
+      return <input {...common} type="number" min={field.min} max={field.max} value={str(value)} onChange={(e) => onChange(e.target.value)} className="admin-input" />;
     case "boolean":
       return <Switch id={id} checked={Boolean(value)} onChange={onChange} disabled={common.disabled} label={field.label} />;
     case "select":
