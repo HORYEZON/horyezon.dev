@@ -43,7 +43,7 @@ export function Section({ id, index, kicker, title, lede, action, className, chi
 }
 
 /** The header of an inner page (Work, About, …): kicker, the page's h1 and a lede. */
-export function PageHeader({ kicker, title, lede, children }: { kicker: string; title: string; lede?: string; children?: ReactNode }) {
+export function PageHeader({ kicker, title, lede, children }: { kicker: string; title: ReactNode; lede?: string; children?: ReactNode }) {
   return (
     <header className="border-b">
       <div className="container-page py-16 sm:py-20">

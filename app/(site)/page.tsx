@@ -15,6 +15,7 @@ import { ContactBand, ServiceGrid, SkillGroups, TestimonialGrid } from "@/compon
 import { StatusTerminal } from "@/components/home/StatusTerminal";
 import { ProjectCard } from "@/components/projects/ProjectCard";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { AnimatedName } from "@/components/home/AnimatedName";
 import { ShipLogList } from "@/components/shiplog/ShipLogList";
 import { AvailabilityBadge } from "@/components/site/AvailabilityBadge";
 import { ButtonLink, buttonClass } from "@/components/ui/Button";
@@ -107,7 +108,7 @@ export default async function HomePage() {
               <p className="kicker">{brand.company}</p>
             </div>
             <h1 id="hero-heading" className="mt-7 text-5xl font-semibold tracking-display sm:text-6xl lg:text-7xl">
-              {person.name}
+              <AnimatedName text={person.name} hero={settings.hero} />
             </h1>
             <p className="mt-4 text-xl font-medium text-fg/90 sm:text-2xl">{person.title}</p>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">{person.pitch}</p>

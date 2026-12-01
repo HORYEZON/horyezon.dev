@@ -2,7 +2,7 @@
 
 A click-by-click guide to the site and its admin, written for people with no coding knowledge. It grows with each build phase.
 
-> **Status:** v0.12. The public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Ryan, the live status page, the Logo Studio, the Entrance and the Gear page all work. Coming next: the Release Notes hub (v0.13), the Marquee and more modules (v0.14) and Merch (v0.15).
+> **Status:** v0.14. The public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Ryan, the live status page, the Logo Studio, the Entrance, the Gear page, the Release Notes hub (with pages and dates) and the Hero all work. Coming next: the Marquee, the installable app and the visitor count (v0.15), then Merch (v0.16).
 
 ---
 
@@ -190,7 +190,7 @@ When Resend is set up (see Admin → System), you also get an email for each new
 
 ### 2.5 Settings
 
-Settings holds who you are (name, title, pitch, bio, photo, résumé PDF, public email), your availability (green, amber or grey, plus its words) and your social links, which you can reorder. It also holds the search-engine title and description, which home sections show, and four feature switches: Museum Room, Arcade, Ask Ryan and Status. Switching a feature off hides its page and every link to it.
+Settings holds who you are (short name, location, bio, photo, résumé PDF, public email; your full name, title and pitch are in **Hero**, 2.8), your availability (green, amber or grey, plus its words) and your social links, which you can reorder. It also holds the search-engine title and description, which home sections show, and four feature switches: Museum Room, Arcade, Ask Ryan and Status. Switching a feature off hides its page and every link to it.
 
 Press **Save settings** at the bottom.
 
@@ -230,7 +230,25 @@ Admin → **Logo** (under Site). The ring is two rings, and each can turn on its
 - **Download:** pick a size (512 to 2048 px) and a background (transparent or the icon background), then **PNG**, **SVG**, or **Turning SVG** (it keeps turning when opened in a browser). Downloads use what's on screen, saved or not.
 - Press **Save**. The site, the browser-tab icon, the app icons and the share pictures change right away. Browsers keep an old tab icon for a while (a hard refresh shows the new one), and a phone keeps the icon it installed until the app is added again. **Original** puts back the original logo (then Save).
 
-### 2.8 Entrance
+### 2.8 Hero
+
+Admin → **Hero** (under Site): the first thing on the home page.
+
+1. **Words:** your **Full name** (the headline, and your name everywhere else: About, search results, share cards), your **Title** (the line under it) and your **Pitch** (a sentence or two under that). About shows all three too.
+2. **How the name moves:** pick a style. The preview at the top plays it with what's on the form; **Replay** starts it again.
+   - **Typewriter:** deletes your name letter by letter, then types it again.
+   - **Retype:** your name is suddenly gone, then typed again letter by letter.
+   - **Scramble:** the letters shuffle into random characters and settle back.
+   - **Fade:** letters fade out one after another, then back in.
+   - **Wave:** the letters ripple up and down (the name never leaves).
+   - **Glitch:** every so often the name jolts and splits into colours.
+   - **Still:** no animation.
+3. **Speed** (lower is faster), **Name stays for**, **Gone for**, the **Cursor** (Typewriter and Retype), **Over and over** (off plays it once, then the name stays) and **On the About page too**.
+4. Press **Save**. **View the home page** opens it in a new tab.
+
+The name always shows whole when the page first opens, and visitors whose device asks for less motion always see it still.
+
+### 2.9 Entrance
 
 Admin → **Entrance** (under Site): an optional first moment before the home page.
 
@@ -243,7 +261,7 @@ Admin → **Entrance** (under Site): an optional first moment before the home pa
 
 It only ever shows on the home page, never to search engines, and visitors whose device asks for less motion go straight in. Turning it on makes the home page's first visit a little slower to finish drawing (the turning logo); Off is the default.
 
-### 2.9 Status checks
+### 2.10 Status checks
 
 The status page works on its own: products are checked when someone opens it (at most every 5 minutes). To keep the **history** behind the 30-day bars:
 
@@ -256,7 +274,7 @@ Admin → System shows whether `CRON_SECRET` is set. Old checks (over 90 days) d
 
 The same scheduled run also copies the products' new release notes into the Ship log (see 2.3 → Ship log). Without `CRON_SECRET`, use **Sync release notes** in Admin → Ship log.
 
-### 2.10 Trash, System and API docs
+### 2.11 Trash, System and API docs
 
 - **Trash:** everything deleted. **Restore** puts it back exactly as it was. **Delete for good** can't be undone.
 - **System:** each service's live state, the build that's running, and which settings variables are present. It shows whether each is set, never its value.

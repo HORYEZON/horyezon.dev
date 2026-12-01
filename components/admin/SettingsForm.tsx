@@ -4,8 +4,11 @@
  * Edits the one site-settings document (lib/content/site.ts): who you are,
  * availability, links, SEO, and which sections and features the site shows.
  * Fields reuse FieldInput, so they look and behave like every other form.
- * Saved with PATCH /api/admin/settings: every section except "assistant",
- * which Admin → Ask Ryan saves on its own.
+ * Saved with PATCH /api/admin/settings, sending only what this page edits
+ * (OWN_SECTIONS, and of `person` everything but the name, title and pitch,
+ * which Admin → Hero edits). The server merges each section field by field,
+ * so a save here never puts back older values from Ask Ryan, Logo, Entrance
+ * or Hero.
  */
 "use client";
 
@@ -36,11 +39,9 @@ const f = (path: string, label: string, type: Field["type"], extra: Partial<Fiel
 const SECTIONS: Array<{ heading: string; description?: string; fields: PathField[] }> = [
   {
     heading: "You",
+    description: "Your full name, title and pitch (the home page's first screen, and the top of About) are in Admin → Hero, with the name's animation.",
     fields: [
-      f("person.name", "Full name", "text", { required: true, half: true }),
       f("person.knownAs", "Short name", "text", { required: true, half: true, help: "Used in running text: “Ryan Briz”." }),
-      f("person.title", "Title", "text", { required: true }),
-      f("person.pitch", "Pitch", "textarea", { required: true, help: "One or two sentences under your name on the home page." }),
       f("person.location", "Location", "text", { half: true }),
       f("person.email", "Public email", "email", { half: true, help: "Empty hides it; the contact form still works." }),
       f("person.bio", "Bio", "markdown", { help: "The About page. Markdown." }),
@@ -113,6 +114,12 @@ function setPath<T>(object: T, path: string, value: unknown): T {
 }
 
 /** Form values for optional strings are "", the schema wants null back. */
+/** The person's fields Admin → Hero edits (left out of this page's save). */
+const HERO_PERSON_FIELDS = ["name", "title", "pitch"];
+
+/** The sections this page edits; the others have their own admin pages. */
+const OWN_SECTIONS = ["brand", "person", "availability", "socials", "seo", "home", "features"] as const;
+
 function normalize(settings: SiteSettings): SiteSettings {
   const blank = (v: string | null) => (v && v.trim() ? v : null);
   return { ...settings, person: { ...settings.person, email: blank(settings.person.email), photo: blank(settings.person.photo), resumeUrl: blank(settings.person.resumeUrl) } };
@@ -146,9 +153,10 @@ export function SettingsForm({ initial, readOnly, uploadsEnabled }: { initial: S
     setSaving(true);
     setErrors({});
     try {
-      // Everything but the assistant's section: Admin → Ask Ryan owns that one.
-      const mine: Partial<SiteSettings> = normalize(settings);
-      delete mine.assistant;
+      // Only this page's sections, and not the person's name, title or pitch (Admin → Hero).
+      const all = normalize(settings);
+      const mine: Record<string, unknown> = Object.fromEntries(OWN_SECTIONS.map((name) => [name, all[name]]));
+      mine.person = Object.fromEntries(Object.entries(all.person).filter(([key]) => !HERO_PERSON_FIELDS.includes(key)));
       await adminApi("/api/admin/settings", { method: "PATCH", body: mine });
       toast.success("Settings saved. The site shows them now.");
       setDirty(false);

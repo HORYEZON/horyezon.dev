@@ -15,13 +15,53 @@
 - v0.11 → Arcade 2 (Phase 10)
 - v0.12 → Gear & workspace (Phase 11)
 - v0.13 → Release Notes hub (Phase 12); v0.13.1 pages and dates
-- v0.14 → Marquee & modules from the other apps *(planned, Phase 13)*
-- v0.15 → Merch *(planned, Phase 14)*
-- v1.0 → Polish & launch *(planned, Phase 15)*
+- v0.14 → Hero: the name's animation, the title and pitch (Phase 13)
+- v0.15 → Marquee, PWA and Visitor Count *(planned, Phase 14)*
+- v0.16 → Merch *(planned, Phase 15)*
+- v1.0 → Polish & launch *(planned, Phase 16)*
 
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-12-01 — v0.14 Hero: the name moves, and the title and pitch are yours to change (Phase 13)
+
+The owner, 12/01/26, on the home page's "John Ryan Briz": "parang typewriter na biglang mawawala yung name ko tapos babalik … may admin configuration ito para ma setup ko different styles of animations at pwede ko i-rename pati yung mga text field" (the title and the pitch), "pati din sa /About".
+
+**What landed**
+
+- **Admin → Hero** (under Site):
+  - **Words:** the full name, the title and the pitch, moved here from Settings → You, which now points here;
+  - **How the name moves:** seven styles (Typewriter, Retype, Scramble, Fade, Wave, Glitch, Still) with:
+    - the speed per letter (30–400 ms), how long the name stays (1–30 s) and how long it's gone (0.2–10 s);
+    - over and over, or once;
+    - the cursor (bar, block, underscore, none);
+    - **On the About page too**;
+  - a **live preview** of what's on the form, with Replay.
+- **The animated name** (`components/home/AnimatedName.tsx`) on the home page and, by default, About:
+  - the first paint shows the name whole, so it still counts as the page's largest paint, and the animation starts after the hold;
+  - screen readers and search engines read the name once, from a hidden copy, and the letters are hidden from them;
+  - an invisible letter keeps its space, and the cursor and scrambled characters are drawn over the letters' own boxes, so nothing moves (CLS 0);
+  - devices set to reduce motion see it still.
+- **About** shows the title and the pitch under the name, as the home page does.
+- **Saves don't undo each other.** PATCH `/api/admin/settings` now merges an object section field by field (`{ person: { title } }` keeps the rest of `person`); a list is still replaced whole.
+  - Admin → Settings sends only its own sections, and not the name, title or pitch.
+  - Before, saving a Settings page opened earlier could put back older Logo or Entrance settings.
+- **Settings:** a `hero` section (effect, letterMs, holdSeconds, gapSeconds, loop, cursor, onAbout), defaulting to Typewriter; `lib/hero.ts` holds the choices. The OpenAPI docs list every section and the merge.
+
+**Verified**
+
+- **5 new unit tests** (203 in all): the merge (only the fields sent, a list whole, still valid), and the hero defaults (stored settings without a hero get them, a bad value falls back, a partial hero keeps the rest).
+- **Playwright** against the local Docker database, all passing, no console errors:
+  - the home page's name whole on the first paint, read once by screen readers;
+  - after the hold it deleted letter by letter to nothing and typed itself back, the headline's box never moving, CLS 0;
+  - with reduced motion it stayed still;
+  - in Admin → Hero every style showed in the preview, and Retype emptied the name at once;
+  - new words showed in the preview and, once saved, on the home page and on About, with About's name animated;
+  - Settings no longer has the three fields, and saving a Settings page opened before a Hero save kept Hero's title.
+- **Lighthouse** home (mobile): 98 and 96 / 100 / 100 / 100 over two runs, CLS 0, TBT 0 ms.
 
 ---
 
