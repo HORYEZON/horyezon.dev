@@ -19,26 +19,59 @@ import { db, requireDb } from "@/lib/db";
 import { HttpError } from "@/lib/http";
 import { MAX_HUMAN_WPM, scoreSprint, snippetFor } from "./codesprint";
 import type { GameId, LeaderboardEntry } from "./catalog";
+import { gradeReasons } from "./grading";
+import { IN_ORDER_ROUNDS, generateInOrder, isPermutation, scoreInOrder } from "./inorder";
+import { DOMAINS, GUESS_ROUNDS, generateGuessLogo, generateStackSort, scoreGuessLogo, scoreStackSort, type Domain, type PublicGuessRound, type SortItem } from "./logoquiz";
+import { TECH_LOGOS } from "./logos";
 import { LOG_HUNT_ROUNDS, generateLogHunt, scoreLogHunt, type PublicLogRound } from "./loghunt";
 import { cleanPlayerName, NAME_RULE } from "./names";
+import { PICK_STACK_ROUNDS, REASON_MAX, generatePickStack, scorePickStack } from "./pickstack";
 import { applyTurns, generatePipelineGame, isSolved, scorePipeline } from "./pipeline";
 import { checkPlacement, generatePodGame, scorePodPacker } from "./podpacker";
 import { newSeed } from "./random";
+import type { ReviewLine } from "./review";
 
 /** A session can be submitted for this long after it starts. */
 const SESSION_TTL_MS = 30 * 60_000;
 
-export type StartResponse = { sessionId: string; seed?: number; rounds?: PublicLogRound[] };
+export type StartResponse = {
+  /** null: no database, so this round is played and scored in the browser only. */
+  sessionId: string | null;
+  seed?: number;
+  rounds?: PublicLogRound[] | PublicGuessRound[];
+  items?: SortItem[];
+  /** Offline rounds only: the answer key, since the browser scores them itself. */
+  answers?: number[] | Record<string, Domain>;
+};
 
-type LogHuntSecret = { answers: number[]; picks: number[] };
+/** Games judged pick by pick (Log Hunt, Guess the Logo): the key and the picks so far. */
+type PickSecret = { answers: number[]; picks: number[] };
+type SortSecret = { answers: Record<string, Domain> };
+
+/** How many picks a pick-by-pick game has. */
+const PICK_ROUNDS: Partial<Record<GameId, number>> = { "log-hunt": LOG_HUNT_ROUNDS, "guess-logo": GUESS_ROUNDS };
 
 export async function startSession(game: GameId, ipHash: string): Promise<StartResponse> {
-  const client = requireDb();
   const seed = newSeed();
+
+  // The logo games need drawings only the server has, so they start even
+  // without a database: offline, with the key, scored by the browser.
+  if (game === "guess-logo" || game === "stack-sort") {
+    const guess = game === "guess-logo" ? generateGuessLogo(seed, TECH_LOGOS) : null;
+    const sort = game === "stack-sort" ? generateStackSort(seed, TECH_LOGOS) : null;
+    const visible = guess ? { rounds: guess.rounds } : { items: sort!.items };
+    const answers = guess ? guess.answers : sort!.answers;
+    if (!db) return { sessionId: null, ...visible, answers };
+    const secret: PickSecret | SortSecret = guess ? { answers: guess.answers, picks: [] } : { answers: sort!.answers };
+    const session = await db.gameSession.create({ data: { game, seed, ipHash, secret } });
+    return { sessionId: session.id, ...visible };
+  }
+
+  const client = requireDb();
   if (game === "log-hunt") {
     // The lines go out; the answers stay here.
     const { rounds, answers } = generateLogHunt(seed);
-    const secret: LogHuntSecret = { answers, picks: [] };
+    const secret: PickSecret = { answers, picks: [] };
     const session = await client.gameSession.create({ data: { game, seed, ipHash, secret } });
     // Only the file name and lines: the family would say what kind of anomaly to look for.
     return { sessionId: session.id, rounds: rounds.map(({ file, lines }) => ({ file, lines })) };
@@ -56,14 +89,16 @@ async function openSession(game: GameId, sessionId: string) {
   return session;
 }
 
-/** Log Hunt: judge one pick, in order. -1 = the round's time ran out. */
-export async function judgeLogHuntPick(sessionId: string, round: number, line: number) {
-  const session = await openSession("log-hunt", sessionId);
-  const secret = session.secret as LogHuntSecret;
-  if (round !== secret.picks.length || round >= LOG_HUNT_ROUNDS) throw new HttpError(409, "That round was already answered.");
-  secret.picks.push(line);
+/** Log Hunt and Guess the Logo: judge one pick, in order. -1 = the round's time ran out. */
+export async function judgePick(game: GameId, sessionId: string, round: number, pick: number) {
+  const rounds = PICK_ROUNDS[game];
+  if (!rounds) throw new HttpError(404, "Only Log Hunt and Guess the Logo are judged pick by pick.");
+  const session = await openSession(game, sessionId);
+  const secret = session.secret as PickSecret;
+  if (round !== secret.picks.length || round >= rounds) throw new HttpError(409, "That round was already answered.");
+  secret.picks.push(pick);
   await requireDb().gameSession.update({ where: { id: session.id }, data: { secret } });
-  return { correct: line === secret.answers[round], answer: secret.answers[round] };
+  return { correct: pick === secret.answers[round], answer: secret.answers[round] };
 }
 
 // What each game submits.
@@ -72,10 +107,28 @@ const answerSchemas = {
   "pod-packer": z.object({ placements: z.array(z.record(z.string(), z.string())).length(3) }),
   "code-sprint": z.object({ typed: z.string().max(2000) }),
   "log-hunt": z.object({}),
+  "guess-logo": z.object({}),
+  "stack-sort": z.object({ placements: z.record(z.string(), z.enum(DOMAINS as [Domain, ...Domain[]])) }),
+  "pick-stack": z.object({
+    picks: z.array(z.number().int().min(0).max(3)).length(PICK_STACK_ROUNDS),
+    reasons: z.array(z.string().max(REASON_MAX)).max(PICK_STACK_ROUNDS).optional(),
+  }),
+  "in-order": z.object({ orders: z.array(z.array(z.string().max(80)).max(10)).length(IN_ORDER_ROUNDS) }),
 } as const;
 
 /** The fastest a person could plausibly finish, in seconds (anything faster is refused). */
-const MIN_SECONDS: Record<GameId, number> = { "pipeline-fix": 4, "pod-packer": 6, "code-sprint": 3, "log-hunt": 5 };
+const MIN_SECONDS: Record<GameId, number> = {
+  "pipeline-fix": 4,
+  "pod-packer": 6,
+  "code-sprint": 3,
+  "log-hunt": 5,
+  "guess-logo": 8,
+  "stack-sort": 6,
+  "pick-stack": 15,
+  "in-order": 8,
+};
+
+
 
 export async function submitSession(game: GameId, sessionId: string, rawName: string, rawAnswer: unknown) {
   const name = cleanPlayerName(rawName);
@@ -88,8 +141,10 @@ export async function submitSession(game: GameId, sessionId: string, rawName: st
   if (!parsed.success) throw new HttpError(400, "That answer isn't in the right shape.");
 
   let score: number;
-  // Plain numbers and strings: stored as JSON beside the score.
+  // Plain numbers and strings: shown under the score, and stored as JSON beside it.
   let details: Record<string, string | number>;
+  // Line by line, for the games that explain themselves after (stored too).
+  let review: ReviewLine[] | undefined;
   switch (game) {
     case "pipeline-fix": {
       const { turns } = parsed.data as z.infer<(typeof answerSchemas)["pipeline-fix"]>;
@@ -122,11 +177,65 @@ export async function submitSession(game: GameId, sessionId: string, rawName: st
       break;
     }
     case "log-hunt": {
-      const secret = session.secret as LogHuntSecret;
+      const secret = session.secret as PickSecret;
       if (secret.picks.length < LOG_HUNT_ROUNDS) throw new HttpError(422, "Not every round was played.");
       const correct = secret.picks.filter((pick, i) => pick === secret.answers[i]).length;
       score = scoreLogHunt(correct, seconds);
       details = { correct, rounds: LOG_HUNT_ROUNDS, seconds: Math.round(seconds) };
+      break;
+    }
+    case "guess-logo": {
+      const secret = session.secret as PickSecret;
+      if (secret.picks.length < GUESS_ROUNDS) throw new HttpError(422, "Not every round was played.");
+      const correct = secret.picks.filter((pick, i) => pick === secret.answers[i]).length;
+      score = scoreGuessLogo(correct, seconds);
+      details = { correct, rounds: GUESS_ROUNDS, seconds: Math.round(seconds) };
+      break;
+    }
+    case "stack-sort": {
+      const { placements } = parsed.data as z.infer<(typeof answerSchemas)["stack-sort"]>;
+      const { answers } = session.secret as SortSecret;
+      const slugs = Object.keys(answers);
+      if (!slugs.every((slug) => placements[slug])) throw new HttpError(422, "Not every logo was placed.");
+      const result = scoreStackSort(placements, answers, seconds);
+      score = result.score;
+      details = { correct: result.correct, of: slugs.length, seconds: Math.round(seconds) };
+      const titles = Object.fromEntries(TECH_LOGOS.map((logo) => [logo.slug, logo.title]));
+      review = slugs.map((slug) => ({ label: titles[slug] ?? slug, value: answers[slug], note: placements[slug] === answers[slug] ? undefined : `placed in ${placements[slug]}`, good: placements[slug] === answers[slug] }));
+      break;
+    }
+    case "pick-stack": {
+      const { picks, reasons = [] } = parsed.data as z.infer<(typeof answerSchemas)["pick-stack"]>;
+      const rounds = generatePickStack(session.seed);
+      const graded = await gradeReasons(rounds, picks, reasons);
+      const result = scorePickStack(
+        rounds,
+        picks,
+        graded.map((g) => g.bonus)
+      );
+      score = result.score;
+      details = { stack: `${result.stackPoints}/${rounds.length * 3}`, reasons: `+${result.reasonPoints}` };
+      review = rounds.map((round, i) => {
+        const option = round.options[picks[i]];
+        const g = graded[i];
+        return {
+          label: round.title,
+          value: `${option.stack} (${option.points}/3)`,
+          note: g.by === "none" ? undefined : `reason +${g.bonus}${g.feedback ? `: ${g.feedback}` : g.by === "rule" ? " (a real sentence)" : ""} — "${g.reason}"`,
+          good: option.points === 3,
+        };
+      });
+      break;
+    }
+    case "in-order": {
+      const { orders } = parsed.data as z.infer<(typeof answerSchemas)["in-order"]>;
+      const rounds = generateInOrder(session.seed);
+      rounds.forEach((round, i) => {
+        if (!isPermutation(round, orders[i])) throw new HttpError(422, `Round ${i + 1} isn't the round's steps.`);
+      });
+      const result = scoreInOrder(rounds, orders, seconds);
+      score = result.score;
+      details = { steps: `${result.placed}/${result.total}`, perfect: `${result.perfect}/${rounds.length}`, seconds: Math.round(seconds) };
       break;
     }
   }
@@ -136,10 +245,10 @@ export async function submitSession(game: GameId, sessionId: string, rawName: st
   const closed = await client.gameSession.updateMany({ where: { id: session.id, finishedAt: null }, data: { finishedAt: new Date() } });
   if (closed.count !== 1) throw new HttpError(409, "That game was already submitted.");
 
-  await client.gameScore.create({ data: { game, name, score, details, sessionId: session.id, ipHash: session.ipHash } });
+  await client.gameScore.create({ data: { game, name, score, details: review ? { ...details, review } : details, sessionId: session.id, ipHash: session.ipHash } });
   const better = await client.gameScore.count({ where: { game, deletedAt: null, score: { gt: score } } });
   revalidateTag(CACHE_TAGS.leaderboard);
-  return { score, rank: better + 1, details };
+  return { score, rank: better + 1, details, review };
 }
 
 /** The top ten for a game (cached; every new score refreshes it). Empty without a database. */

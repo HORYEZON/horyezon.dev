@@ -42,7 +42,9 @@ export type FieldType =
   | "metrics"
   | "slug"
   | "icon"
-  | "project";
+  | "project"
+  /** Read-only: a JSON object of facts (an arcade round's details and review). */
+  | "details";
 
 export type Field = {
   /** The database column. */
@@ -326,11 +328,21 @@ export const RESOURCES: ResourceDef[] = [
     label: "Arcade scores",
     singular: "Score",
     description: "Every verified score. Rename a player's name if it's rude, or delete a score (it goes to the Trash).",
-    sections: [["Score", ["game", "name", "score"]]],
+    sections: [
+      ["Score", ["game", "name", "score"]],
+      ["The round", ["details"]],
+    ],
     fields: [
       { name: "game", label: "Game", type: "select", readOnly: true, options: GAMES.map((game) => ({ value: game.id, label: game.name })) },
       { name: "name", label: "Player name", type: "text", required: true, max: 16 },
       { name: "score", label: "Score", type: "number", readOnly: true },
+      {
+        name: "details",
+        label: "What the server checked",
+        type: "details",
+        readOnly: true,
+        help: "Pick the Stack keeps each brief, the stack picked and the player's reason with its grade (emails and phone numbers removed).",
+      },
     ],
     columns: ["name", "game", "score", "createdAt"],
     orderBy: [{ createdAt: "desc" }],

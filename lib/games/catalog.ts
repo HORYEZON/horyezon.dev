@@ -2,10 +2,11 @@
  * lib/games/catalog.ts — the Arcade's games: names, pitches and rules.
  *
  * Shown on /play and on each game's page. The games themselves live beside
- * this file: pipeline.ts, loghunt.ts, podpacker.ts, codesprint.ts (puzzles,
- * scoring, verification) and server.ts (sessions and the leaderboard).
+ * this file: pipeline.ts, loghunt.ts, podpacker.ts, codesprint.ts (v0.6),
+ * logoquiz.ts, pickstack.ts, inorder.ts (v0.11): puzzles, scoring and
+ * verification; and server.ts (sessions and the leaderboard).
  */
-export type GameId = "pipeline-fix" | "log-hunt" | "pod-packer" | "code-sprint";
+export type GameId = "pipeline-fix" | "log-hunt" | "pod-packer" | "code-sprint" | "guess-logo" | "stack-sort" | "pick-stack" | "in-order";
 
 /** One line of a leaderboard. */
 export type LeaderboardEntry = { name: string; score: number; createdAt: string };
@@ -69,6 +70,54 @@ export const GAMES: GameInfo[] = [
     ],
     theme: "Developer craft",
     bestOn: "desktop",
+  },
+  {
+    id: "guess-logo",
+    name: "Guess the Logo",
+    tagline: "Ten logos from across the stack. Name each one before the clock runs out.",
+    rules: [
+      "Each round shows a tool's logo and four names. Pick the right one.",
+      "Frontend, backend, database and DevOps, mixed.",
+      "The logos lose their colour, then show only a part. Faster scores more.",
+    ],
+    theme: "The full stack",
+    bestOn: "any",
+  },
+  {
+    id: "stack-sort",
+    name: "Where Does It Belong?",
+    tagline: "Twelve tools, four places: frontend, backend, database or DevOps.",
+    rules: [
+      "Drag each logo to where it lives, or tap it and then tap the place.",
+      "Three of the twelve belong in each place.",
+      "Check when all are placed. Right answers and speed both count.",
+    ],
+    theme: "Architecture",
+    bestOn: "any",
+  },
+  {
+    id: "pick-stack",
+    name: "Pick the Stack",
+    tagline: "Five briefs, from a bank's ledger to a launch page. Choose the stack that fits.",
+    rules: [
+      "Read the brief and pick one of four stacks.",
+      "Optional: say why, for plus points. The AI grades the reasoning.",
+      "After each pick you'll see why each stack fits or doesn't.",
+    ],
+    theme: "System design",
+    bestOn: "any",
+  },
+  {
+    id: "in-order",
+    name: "Put It in Order",
+    tagline: "The SDLC, the DevOps loop, an incident, a deploy… shuffled. Put the steps back.",
+    rules: [
+      "Each round is a process with its steps shuffled.",
+      "Drag a step into place, or tap two steps to swap them.",
+      "Lock it in to see what was right. Four rounds; speed counts too.",
+    ],
+    theme: "Process",
+    bestOn: "any",
   },
 ];
 

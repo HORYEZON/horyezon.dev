@@ -2,7 +2,7 @@
 
 A click-by-click guide to the site and its admin, written for people with no coding knowledge. It grows with each build phase.
 
-> **Status:** v0.10. The public site, the admin, the 3D Museum Room, the Arcade, Ask Ryan, the live status page, the Logo Studio and the Entrance all work. Coming next: four more games (v0.11), the Gear page (v0.12), the Release Notes hub (v0.13), the Marquee and more modules (v0.14) and Merch (v0.15).
+> **Status:** v0.11. The public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Ryan, the live status page, the Logo Studio and the Entrance all work. Coming next: the Gear page (v0.12), the Release Notes hub (v0.13), the Marquee and more modules (v0.14) and Merch (v0.15).
 
 ---
 
@@ -61,16 +61,20 @@ The square button at the top right makes the room full screen, and **Leave** ret
 
 ### 1.6 Arcade
 
-Open **Arcade**, pick a game, type a name for the leaderboard and press **Start**.
+Open **Arcade**, pick a game, type a name for the leaderboard and press **Start**. Each game has a **Preview**: point at its card (or open it) to watch a few seconds of it being played.
 
 - **Pipeline Fix:** tap a tile to turn it. Connect **commit** to **prod**, passing through **build** and **test**. The lit pipes show how far the flow gets. Three boards; fewer turns and less time score more.
 - **Log Hunt:** each round shows ten log lines and one of them is wrong. Tap it before the bar runs out. The right line lights up green after every pick.
 - **Pod Packer:** tap a pod, then the node to run it on. The bars show the CPU and memory left. Tap a placed pod to take it back. Later levels add rules, shown above the board.
 - **Code Sprint:** type the snippet exactly. Mistakes turn red. Tab types indentation; paste is off. Best with a keyboard.
+- **Guess the Logo:** name the tool from its logo, out of four. Later rounds show it without colour, then only part of it. Faster scores more.
+- **Where Does It Belong?:** put each logo in Frontend, Backend, Database or DevOps: drag it, or tap it and then tap the place. Tap a placed logo to take it back. **Check** when all twelve are placed; the results say which were wrong.
+- **Pick the Stack:** read the brief, pick a stack, and (optional) write why for plus points. **Lock it in** to see how every option fits. At the end the AI grades each reason from 0 to 3, with a line of feedback.
+- **Put It in Order:** put the process's steps in order, top to bottom: drag a step, tap two steps to swap them, or use ↑ ↓. **Lock it in** to see which were right.
 
 Your score, your place on the board and your best score show at the end. Scores are checked before they're saved. A round finished impossibly fast doesn't count.
 
-**For the owner:** Admin → **Arcade scores** lists every score. Open one to change a rude name, or delete it (it goes to the Trash).
+**For the owner:** Admin → **Arcade scores** lists every score. Open one to change a rude name, or delete it (it goes to the Trash). Opening a score also shows what the server checked; for **Pick the Stack** that's each brief, the stack picked, and the player's reason with its grade and feedback (emails and phone numbers already removed).
 
 ### 1.7 Ask Ryan
 

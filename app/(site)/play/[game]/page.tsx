@@ -4,11 +4,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { GamePreviewReel } from "@/components/games/GamePreviewReel";
 import { GameShell } from "@/components/games/GameShell";
 import { Leaderboard } from "@/components/games/Leaderboard";
 import { Chip } from "@/components/ui/Badge";
 import { getSiteSettings } from "@/lib/content";
 import { GAMES, getGame } from "@/lib/games/catalog";
+import { reelLogos } from "@/lib/games/logos";
 import { getLeaderboard } from "@/lib/games/server";
 
 export const revalidate = 300;
@@ -47,7 +49,7 @@ export default async function GamePage({ params }: Params) {
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_18rem]">
         <section aria-label={game.name} className="min-w-0 rounded-2xl border bg-panel/30 p-4 sm:p-6">
-          <GameShell game={game} />
+          <GameShell game={game} preview={<GamePreviewReel game={game.id} logos={reelLogos(game.id)} className="mx-auto max-w-md" />} />
         </section>
         <aside aria-labelledby="leaderboard-heading">
           <h2 id="leaderboard-heading" className="kicker mb-3">

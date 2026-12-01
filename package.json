@@ -1,6 +1,6 @@
 {
   "name": "horyezon.dev",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "license": "Apache-2.0",
   "description": "Horyezon Indie Solutions Inc. — the brand site for Horyezon's products and the portfolio of John Ryan Briz.",
@@ -38,6 +38,7 @@
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "server-only": "0.0.1",
+    "simple-icons": "16.39.0",
     "swagger-ui-react": "5.32.14",
     "three": "0.169.0",
     "zod": "3.25.76"
