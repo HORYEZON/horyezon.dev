@@ -1,0 +1,2704 @@
+[
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v7.9",
+  "shippedAt": "2026-11-29T00:00:00.000Z",
+  "title": "Digital Museum: the Graffiti Room — your two graffiti walls, sprayed right in the museum",
+  "externalId": "timeline:v7.9"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v7.8",
+  "shippedAt": "2026-11-29T00:00:00.000Z",
+  "title": "Digital Museum: the About room's Calling Card flips without going through the wall",
+  "externalId": "timeline:v7.8"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v7.7",
+  "shippedAt": "2026-11-29T00:00:00.000Z",
+  "title": "Draw with Kalamari: Graffiti — walls to spray, with spray cans, drips, stencils, a paint marker, a roller, stickers and tag lettering",
+  "externalId": "timeline:v7.7"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v7.6.1",
+  "shippedAt": "2026-11-29T00:00:00.000Z",
+  "title": "Multiplayer: stays inside the free plans — a lost connection gives up, the Overview pauses, the Worker's logs are off",
+  "externalId": "timeline:v7.6.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v7.6",
+  "shippedAt": "2026-11-23T00:00:00.000Z",
+  "title": "Digital Museum: Multiplayer — visitors see each other, name tags, chat, third person, and Admin → Multiplayer with Filter words",
+  "externalId": "timeline:v7.6"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v7.5",
+  "shippedAt": "2026-11-23T00:00:00.000Z",
+  "title": "Digital Museum: the Co-Drawing Room — your own drawings on easels, drawn on right in the museum",
+  "externalId": "timeline:v7.5"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v7.4",
+  "shippedAt": "2026-11-22T00:00:00.000Z",
+  "title": "Digital Museum: Save in the Scene Editor's toolbar, and a history of what was done",
+  "externalId": "timeline:v7.4"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v7.3",
+  "shippedAt": "2026-11-22T00:00:00.000Z",
+  "title": "Museum Scene Editor: Add Image — for this room only, or as an artwork",
+  "externalId": "timeline:v7.3"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v7.2",
+  "shippedAt": "2026-11-22T00:00:00.000Z",
+  "title": "Digital Museum: up to 10 photos under a piece, as a slideshow or a scroll, and a link button",
+  "externalId": "timeline:v7.2"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v7.1",
+  "shippedAt": "2026-11-22T00:00:00.000Z",
+  "title": "Digital Museum: real arcade cabinets in four kinds, and an Active switch per game",
+  "externalId": "timeline:v7.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v7.0",
+  "shippedAt": "2026-11-21T00:00:00.000Z",
+  "title": "Freedom Wall: notes with a font, a drawing or photo, and a sound",
+  "externalId": "timeline:v7.0"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.99",
+  "shippedAt": "2026-11-21T00:00:00.000Z",
+  "title": "Digital Museum: Additional Photo & Text under a piece",
+  "externalId": "timeline:v6.99"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.98",
+  "shippedAt": "2026-11-21T00:00:00.000Z",
+  "title": "Polaroid Mode: each piece its own look, and Preview Mode",
+  "externalId": "timeline:v6.98"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.97",
+  "shippedAt": "2026-11-17T00:00:00.000Z",
+  "title": "Digital Museum: the tab shows the navbar logo",
+  "externalId": "timeline:v6.97"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.96",
+  "shippedAt": "2026-11-17T00:00:00.000Z",
+  "title": "Maintenance Mode: single pages, with All offline / All online",
+  "externalId": "timeline:v6.96"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.95",
+  "shippedAt": "2026-11-17T00:00:00.000Z",
+  "title": "Polaroid Mode: in the right hand, and Center aim",
+  "externalId": "timeline:v6.95"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.94",
+  "shippedAt": "2026-11-16T00:00:00.000Z",
+  "title": "Digital Museum: the top bar on one line on a phone; Museum Editor: no sideways scrollbar",
+  "externalId": "timeline:v6.94"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.93",
+  "shippedAt": "2026-11-16T00:00:00.000Z",
+  "title": "Admin: one ✕ in Global Search",
+  "externalId": "timeline:v6.93"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.92",
+  "shippedAt": "2026-11-16T00:00:00.000Z",
+  "title": "Polaroid Mode: the camera holds still in the hand",
+  "externalId": "timeline:v6.92"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.91.1",
+  "shippedAt": "2026-11-16T00:00:00.000Z",
+  "title": "Docs: scriptovernovel.music's new version numbers",
+  "externalId": "timeline:v6.91.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.91",
+  "shippedAt": "2026-11-15T00:00:00.000Z",
+  "title": "Lighthouse: content counts at first paint, accessibility 96–100",
+  "externalId": "timeline:v6.91"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.90",
+  "shippedAt": "2026-11-15T00:00:00.000Z",
+  "title": "Polaroid Mode in the Digital Museum",
+  "externalId": "timeline:v6.90"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.89",
+  "shippedAt": "2026-11-15T00:00:00.000Z",
+  "title": "Draw with Kalamari: clipping layers",
+  "externalId": "timeline:v6.89"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.88",
+  "shippedAt": "2026-11-15T00:00:00.000Z",
+  "title": "Draw with Kalamari: selection and transform",
+  "externalId": "timeline:v6.88"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.87.1",
+  "shippedAt": "2026-11-15T00:00:00.000Z",
+  "title": "Deploy fix: Tabler icons pinned",
+  "externalId": "timeline:v6.87.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.87",
+  "shippedAt": "2026-11-15T00:00:00.000Z",
+  "title": "Draw with Kalamari: up to 100 layers",
+  "externalId": "timeline:v6.87"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.86",
+  "shippedAt": "2026-11-14T00:00:00.000Z",
+  "title": "Digital Museum: no walking behind an open panel",
+  "externalId": "timeline:v6.86"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.85",
+  "shippedAt": "2026-11-08T00:00:00.000Z",
+  "title": "Draw with Kalamari: a watermark of its own",
+  "externalId": "timeline:v6.85"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.84",
+  "shippedAt": "2026-11-08T00:00:00.000Z",
+  "title": "Draw with Kalamari: the toolbar's sliders on a phone",
+  "externalId": "timeline:v6.84"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.83",
+  "shippedAt": "2026-11-08T00:00:00.000Z",
+  "title": "Draw with Kalamari: smudge, blur, locked transparency and filters",
+  "externalId": "timeline:v6.83"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.82",
+  "shippedAt": "2026-11-08T00:00:00.000Z",
+  "title": "Draw with Kalamari: shapes, text and the symmetry ruler",
+  "externalId": "timeline:v6.82"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.81",
+  "shippedAt": "2026-11-08T00:00:00.000Z",
+  "title": "Museum fonts from scriptovernovel.music, and Guess the Artwork as a run of artworks",
+  "externalId": "timeline:v6.81"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.80",
+  "shippedAt": "2026-11-08T00:00:00.000Z",
+  "title": "Draw with Kalamari: a timelapse of every drawing",
+  "externalId": "timeline:v6.80"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.79",
+  "shippedAt": "2026-11-08T00:00:00.000Z",
+  "title": "Draw with Kalamari: blank paper, and Save for ibisPaint",
+  "externalId": "timeline:v6.79"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.78",
+  "shippedAt": "2026-11-07T00:00:00.000Z",
+  "title": "Screenshot: the preview follows the scroll, and the settings fold by section",
+  "externalId": "timeline:v6.78"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.77",
+  "shippedAt": "2026-11-07T00:00:00.000Z",
+  "title": "Draw with Kalamari: nine new brushes, an opacity slider and a stabilizer",
+  "externalId": "timeline:v6.77"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.76",
+  "shippedAt": "2026-11-07T00:00:00.000Z",
+  "title": "Draw with Kalamari: layers, and a working file for ibisPaint and Photoshop",
+  "externalId": "timeline:v6.76"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.75",
+  "shippedAt": "2026-11-07T00:00:00.000Z",
+  "title": "Caption fonts on the Screenshot footer; a logo of its own and a bell for Email Templates",
+  "externalId": "timeline:v6.75"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.74",
+  "shippedAt": "2026-11-02T00:00:00.000Z",
+  "title": "Draw with Kalamari: a brush and a marker that differ, the Bucket, a tools panel",
+  "externalId": "timeline:v6.74"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.73",
+  "shippedAt": "2026-11-02T00:00:00.000Z",
+  "title": "Email Templates: design the receipt and the order and reward emails",
+  "externalId": "timeline:v6.73"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.72",
+  "shippedAt": "2026-11-02T00:00:00.000Z",
+  "title": "Draw with Kalamari pieces go to Trash",
+  "externalId": "timeline:v6.72"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.71",
+  "shippedAt": "2026-11-01T00:00:00.000Z",
+  "title": "a 3D preview of a model before it's uploaded",
+  "externalId": "timeline:v6.71"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.70",
+  "shippedAt": "2026-11-01T00:00:00.000Z",
+  "title": "more pictures per artwork in the mini games; the previews move again",
+  "externalId": "timeline:v6.70"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.69",
+  "shippedAt": "2026-11-01T00:00:00.000Z",
+  "title": "free zoom in the studio; slanted and puzzle blank parts",
+  "externalId": "timeline:v6.69"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.68",
+  "shippedAt": "2026-10-31T00:00:00.000Z",
+  "title": "\"New\" stickers on every Explore tile",
+  "externalId": "timeline:v6.68"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.67",
+  "shippedAt": "2026-10-31T00:00:00.000Z",
+  "title": "Screenshot settings: the watermark, your way",
+  "externalId": "timeline:v6.67"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.66",
+  "shippedAt": "2026-10-31T00:00:00.000Z",
+  "title": "Draw with Kalamari, Explore tiles, the QR watermark",
+  "externalId": "timeline:v6.66"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.65",
+  "shippedAt": "2026-10-26T00:00:00.000Z",
+  "title": "Art Timeline, Palette Match",
+  "externalId": "timeline:v6.65"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.64",
+  "shippedAt": "2026-10-26T00:00:00.000Z",
+  "title": "Name the Character, Comic Page Order",
+  "externalId": "timeline:v6.64"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.63",
+  "shippedAt": "2026-10-26T00:00:00.000Z",
+  "title": "Guess the Artwork, Which Section?, Detail Hunt",
+  "externalId": "timeline:v6.63"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.62",
+  "shippedAt": "2026-10-26T00:00:00.000Z",
+  "title": "preview reels in the Mini Games menu",
+  "externalId": "timeline:v6.62"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.61",
+  "shippedAt": "2026-10-26T00:00:00.000Z",
+  "title": "the share-card row centred, its how-to fits a phone, a quieter Trash landing",
+  "externalId": "timeline:v6.61"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.60",
+  "shippedAt": "2026-10-26T00:00:00.000Z",
+  "title": "Wordmark Font and Size on the splash, Apply this as Open Graph, Trash opens on an overview",
+  "externalId": "timeline:v6.60"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.59",
+  "shippedAt": "2026-10-25T00:00:00.000Z",
+  "title": "a colour picker on the Freedom Wall's note form; Pause on the splash preview",
+  "externalId": "timeline:v6.59"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.58",
+  "shippedAt": "2026-10-20T00:00:00.000Z",
+  "title": "the tab icon is the navbar logo; a round back button on the Freedom Wall",
+  "externalId": "timeline:v6.58"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.57",
+  "shippedAt": "2026-10-19T00:00:00.000Z",
+  "title": "the site installs as an app",
+  "externalId": "timeline:v6.57"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.56",
+  "shippedAt": "2026-09-24T00:00:00.000Z",
+  "title": "favicon icon picker in Header, a museum favicon, switch toasts",
+  "externalId": "timeline:v6.56"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.55",
+  "shippedAt": "2026-09-24T00:00:00.000Z",
+  "title": "choose which page links the header shows",
+  "externalId": "timeline:v6.55"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.54.2",
+  "shippedAt": "2026-09-24T00:00:00.000Z",
+  "title": "header wordmark, preview dark mode, art-studio theme switch",
+  "externalId": "timeline:v6.54.2"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.54.1",
+  "shippedAt": "2026-09-24T00:00:00.000Z",
+  "title": "Header moves into Preferences",
+  "externalId": "timeline:v6.54.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.54",
+  "shippedAt": "2026-09-24T00:00:00.000Z",
+  "title": "Site Design, and a search in the header",
+  "externalId": "timeline:v6.54"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.53.1",
+  "shippedAt": "2026-09-23T00:00:00.000Z",
+  "title": "a show's details always close",
+  "externalId": "timeline:v6.53.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.53",
+  "shippedAt": "2026-09-23T00:00:00.000Z",
+  "title": "date fields you can type into",
+  "externalId": "timeline:v6.53"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.52.1",
+  "shippedAt": "2026-09-20T00:00:00.000Z",
+  "title": "System Health says Cloudflare R2",
+  "externalId": "timeline:v6.52.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.52",
+  "shippedAt": "2026-09-20T00:00:00.000Z",
+  "title": "any gamepad walks the museum — VR included",
+  "externalId": "timeline:v6.52"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.51.1",
+  "shippedAt": "2026-09-19T00:00:00.000Z",
+  "title": "VR fixes: Flip view removed, no more floating after Exit VR",
+  "externalId": "timeline:v6.51.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.51",
+  "shippedAt": "2026-09-19T00:00:00.000Z",
+  "title": "a deleted piece can no longer be bought",
+  "externalId": "timeline:v6.51"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.50.1",
+  "shippedAt": "2026-09-17T00:00:00.000Z",
+  "title": "360° rendering: filter bake + mobile indicator",
+  "externalId": "timeline:v6.50.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.50",
+  "shippedAt": "2026-09-17T00:00:00.000Z",
+  "title": "Trash Empty actually deletes; order-line snapshots",
+  "externalId": "timeline:v6.50"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.49.2",
+  "shippedAt": "2026-09-16T00:00:00.000Z",
+  "title": "no price plaques outside the Services Room",
+  "externalId": "timeline:v6.49.2"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.49.1",
+  "shippedAt": "2026-09-16T00:00:00.000Z",
+  "title": "Price Gap; art on dividers stays where it was put",
+  "externalId": "timeline:v6.49.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.49",
+  "shippedAt": "2026-09-16T00:00:00.000Z",
+  "title": "Artwork Shimmer; the walk-to-Tales respawn; price plaques in the editor",
+  "externalId": "timeline:v6.49"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.48",
+  "shippedAt": "2026-09-16T00:00:00.000Z",
+  "title": "one room's worth of light; per-heading glass in the About room",
+  "externalId": "timeline:v6.48"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.47.1",
+  "shippedAt": "2026-09-16T00:00:00.000Z",
+  "title": "About room headings wear the room's glass",
+  "externalId": "timeline:v6.47.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.47",
+  "shippedAt": "2026-09-16T00:00:00.000Z",
+  "title": "sliders save once; notes land centred; Stories → Tales",
+  "externalId": "timeline:v6.47"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.46",
+  "shippedAt": "2026-09-16T00:00:00.000Z",
+  "title": "Scene Editor cards fold; minimap label spacing",
+  "externalId": "timeline:v6.46"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.45.1",
+  "shippedAt": "2026-09-16T00:00:00.000Z",
+  "title": "Stairs room lamps sit flush on the slanted ceiling",
+  "externalId": "timeline:v6.45.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.45",
+  "shippedAt": "2026-09-16T00:00:00.000Z",
+  "title": "Dim mode, Room Lights, surfaces in the Scene Editor",
+  "externalId": "timeline:v6.45"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.44.1",
+  "shippedAt": "2026-09-16T00:00:00.000Z",
+  "title": "Scene Editor: walls match the museum; props stand on their pivot",
+  "externalId": "timeline:v6.44.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.44",
+  "shippedAt": "2026-09-16T00:00:00.000Z",
+  "title": "VR on a phone in goggles: Flip view",
+  "externalId": "timeline:v6.44"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.43.1",
+  "shippedAt": "2026-09-16T00:00:00.000Z",
+  "title": ".glb compression actually runs; Add Object waits for a name",
+  "externalId": "timeline:v6.43.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.43",
+  "shippedAt": "2026-09-16T00:00:00.000Z",
+  "title": "the minimap says which floor you're on",
+  "externalId": "timeline:v6.43"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.42.1",
+  "shippedAt": "2026-09-16T00:00:00.000Z",
+  "title": "a prop that skips compression now says so",
+  "externalId": "timeline:v6.42.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.42",
+  "shippedAt": "2026-09-16T00:00:00.000Z",
+  "title": "every image compressed; masters kept",
+  "externalId": "timeline:v6.42"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.41.3",
+  "shippedAt": "2026-09-16T00:00:00.000Z",
+  "title": "art on collinear dividers stays put",
+  "externalId": "timeline:v6.41.3"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.41.2",
+  "shippedAt": "2026-09-16T00:00:00.000Z",
+  "title": "Scene Editor undo syncs Add/Remove",
+  "externalId": "timeline:v6.41.2"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.41.1",
+  "shippedAt": "2026-09-15T00:00:00.000Z",
+  "title": "museum textures vs. the R2 CORS cache",
+  "externalId": "timeline:v6.41.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.41",
+  "shippedAt": "2026-09-15T00:00:00.000Z",
+  "title": "media moves to Cloudflare R2",
+  "externalId": "timeline:v6.41"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.40.6",
+  "shippedAt": "2026-09-15T00:00:00.000Z",
+  "title": "Facebook's in-app browser, named",
+  "externalId": "timeline:v6.40.6"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.40.5",
+  "shippedAt": "2026-09-15T00:00:00.000Z",
+  "title": "phones stop crashing on Share 360°",
+  "externalId": "timeline:v6.40.5"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.40.4",
+  "shippedAt": "2026-09-14T00:00:00.000Z",
+  "title": "three small UI fixes",
+  "externalId": "timeline:v6.40.4"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.40.3",
+  "shippedAt": "2026-09-14T00:00:00.000Z",
+  "title": "the black square, for real",
+  "externalId": "timeline:v6.40.3"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.40.2",
+  "shippedAt": "2026-09-14T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.40.2"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.40.1",
+  "shippedAt": "2026-09-14T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.40.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.40",
+  "shippedAt": "2026-09-14T00:00:00.000Z",
+  "title": "Share a Room in 360°",
+  "externalId": "timeline:v6.40"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.39",
+  "shippedAt": "2026-09-14T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.39"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.38",
+  "shippedAt": "2026-09-13T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.38"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.37",
+  "shippedAt": "2026-09-13T00:00:00.000Z",
+  "title": "the HUD, in VR",
+  "externalId": "timeline:v6.37"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.36",
+  "shippedAt": "2026-09-13T00:00:00.000Z",
+  "title": "VR panels mirror the museum's modals",
+  "externalId": "timeline:v6.36"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.35",
+  "shippedAt": "2026-09-13T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.35"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.34.1",
+  "shippedAt": "2026-09-13T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.34.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.34",
+  "shippedAt": "2026-09-13T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.34"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.33",
+  "shippedAt": "2026-09-13T00:00:00.000Z",
+  "title": "museum VR mode",
+  "externalId": "timeline:v6.33"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.32.3",
+  "shippedAt": "2026-09-12T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.32.3"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.32.2",
+  "shippedAt": "2026-09-12T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.32.2"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.32.1",
+  "shippedAt": "2026-09-12T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.32.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.32",
+  "shippedAt": "2026-09-12T00:00:00.000Z",
+  "title": "hover shimmer, confirm dialogs, dead images",
+  "externalId": "timeline:v6.32"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.31",
+  "shippedAt": "2026-09-12T00:00:00.000Z",
+  "title": "lighter images",
+  "externalId": "timeline:v6.31"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.30.1",
+  "shippedAt": "2026-09-08T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.30.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.30",
+  "shippedAt": "2026-09-08T00:00:00.000Z",
+  "title": "banners wear the same finishes",
+  "externalId": "timeline:v6.30"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.29.1",
+  "shippedAt": "2026-09-08T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.29.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.29",
+  "shippedAt": "2026-09-08T00:00:00.000Z",
+  "title": "one certificate at a time",
+  "externalId": "timeline:v6.29"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.28.3",
+  "shippedAt": "2026-09-08T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.28.3"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.28.2",
+  "shippedAt": "2026-09-08T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.28.2"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.28.1",
+  "shippedAt": "2026-09-08T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.28.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.28",
+  "shippedAt": "2026-09-08T00:00:00.000Z",
+  "title": "museum first load",
+  "externalId": "timeline:v6.28"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.27",
+  "shippedAt": "2026-09-08T00:00:00.000Z",
+  "title": "trash reach & bulk actions",
+  "externalId": "timeline:v6.27"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.26",
+  "shippedAt": "2026-09-07T00:00:00.000Z",
+  "title": "room banners",
+  "externalId": "timeline:v6.26"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.25.1",
+  "shippedAt": "2026-09-07T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.25.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.25",
+  "shippedAt": "2026-09-07T00:00:00.000Z",
+  "title": "branding",
+  "externalId": "timeline:v6.25"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.24",
+  "shippedAt": "2026-09-06T00:00:00.000Z",
+  "title": "floodlight standees",
+  "externalId": "timeline:v6.24"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.23",
+  "shippedAt": "2026-09-06T00:00:00.000Z",
+  "title": "one calendar, one dropdown",
+  "externalId": "timeline:v6.23"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.22",
+  "shippedAt": "2026-09-06T00:00:00.000Z",
+  "title": "performance",
+  "externalId": "timeline:v6.22"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.21",
+  "shippedAt": "2026-09-06T00:00:00.000Z",
+  "title": "release notes",
+  "externalId": "timeline:v6.21"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.20",
+  "shippedAt": "2026-09-06T00:00:00.000Z",
+  "title": "Cosplay Room lights + mobile HUD",
+  "externalId": "timeline:v6.20"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.19",
+  "shippedAt": "2026-09-06T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.19"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.18.2",
+  "shippedAt": "2026-09-06T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.18.2"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.18.1",
+  "shippedAt": "2026-09-06T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.18.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.18",
+  "shippedAt": "2026-09-06T00:00:00.000Z",
+  "title": "performance",
+  "externalId": "timeline:v6.18"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.17.1",
+  "shippedAt": "2026-09-06T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.17.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.17",
+  "shippedAt": "2026-09-06T00:00:00.000Z",
+  "title": "performance",
+  "externalId": "timeline:v6.17"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.16",
+  "shippedAt": "2026-09-06T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.16"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.15",
+  "shippedAt": "2026-09-06T00:00:00.000Z",
+  "title": "museum",
+  "externalId": "timeline:v6.15"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.14",
+  "shippedAt": "2026-09-05T00:00:00.000Z",
+  "title": "museum",
+  "externalId": "timeline:v6.14"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.13",
+  "shippedAt": "2026-09-05T00:00:00.000Z",
+  "title": "security",
+  "externalId": "timeline:v6.13"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.12",
+  "shippedAt": "2026-09-05T00:00:00.000Z",
+  "title": "observability",
+  "externalId": "timeline:v6.12"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.11",
+  "shippedAt": "2026-09-05T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.11"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.10",
+  "shippedAt": "2026-09-05T00:00:00.000Z",
+  "title": "security",
+  "externalId": "timeline:v6.10"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.9.7",
+  "shippedAt": "2026-09-05T00:00:00.000Z",
+  "title": "The admin login card is shorter and reads as one screen again",
+  "externalId": "timeline:v6.9.7"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.9.6",
+  "shippedAt": "2026-09-05T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.9.6"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.9.5",
+  "shippedAt": "2026-09-05T00:00:00.000Z",
+  "title": "The entrance splash's logo can wear its colours outright",
+  "externalId": "timeline:v6.9.5"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.9.4",
+  "shippedAt": "2026-09-05T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.9.4"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.9.3",
+  "shippedAt": "2026-09-05T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.9.3"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.9.2",
+  "shippedAt": "2026-09-05T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.9.2"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.9.1",
+  "shippedAt": "2026-09-05T00:00:00.000Z",
+  "title": "\"Go to\" now sits in the Museum Scene Editor's own header",
+  "externalId": "timeline:v6.9.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.9",
+  "shippedAt": "2026-09-05T00:00:00.000Z",
+  "title": "The Minimap HUD is configurable",
+  "externalId": "timeline:v6.9"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.8.5",
+  "shippedAt": "2026-09-05T00:00:00.000Z",
+  "title": "A solid prop's collision circle can be moved, not just resized",
+  "externalId": "timeline:v6.8.5"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.8.4",
+  "shippedAt": "2026-09-05T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.8.4"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.8.3",
+  "shippedAt": "2026-09-05T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.8.3"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.8.2",
+  "shippedAt": "2026-09-05T00:00:00.000Z",
+  "title": "A backup or restore now survives leaving the page",
+  "externalId": "timeline:v6.8.2"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.8.1",
+  "shippedAt": "2026-09-05T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.8.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.8",
+  "shippedAt": "2026-09-05T00:00:00.000Z",
+  "title": "Divider walls in the Museum Scene Editor",
+  "externalId": "timeline:v6.8"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.7.4",
+  "shippedAt": "2026-09-05T00:00:00.000Z",
+  "title": "docs",
+  "externalId": "timeline:v6.7.4"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.7.3",
+  "shippedAt": "2026-09-05T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.7.3"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.7.2",
+  "shippedAt": "2026-09-05T00:00:00.000Z",
+  "title": "docs",
+  "externalId": "timeline:v6.7.2"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.7.1",
+  "shippedAt": "2026-09-05T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.7.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.7",
+  "shippedAt": "2026-09-05T00:00:00.000Z",
+  "title": "Cosplays module",
+  "externalId": "timeline:v6.7"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.6.1",
+  "shippedAt": "2026-09-05T00:00:00.000Z",
+  "title": "docs",
+  "externalId": "timeline:v6.6.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.6",
+  "shippedAt": "2026-09-05T00:00:00.000Z",
+  "title": "performance",
+  "externalId": "timeline:v6.6"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.5.6",
+  "shippedAt": "2026-09-04T00:00:00.000Z",
+  "title": "A transparent PNG now makes a real cut-out standee",
+  "externalId": "timeline:v6.5.6"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.5.5",
+  "shippedAt": "2026-09-04T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.5.5"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.5.4",
+  "shippedAt": "2026-09-04T00:00:00.000Z",
+  "title": "docs",
+  "externalId": "timeline:v6.5.4"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.5.3",
+  "shippedAt": "2026-09-04T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.5.3"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.5.2",
+  "shippedAt": "2026-09-04T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.5.2"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.5.1",
+  "shippedAt": "2026-09-04T00:00:00.000Z",
+  "title": "Standee Model",
+  "externalId": "timeline:v6.5.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.5",
+  "shippedAt": "2026-09-03T00:00:00.000Z",
+  "title": "Room fixtures can now be hidden from the museum",
+  "externalId": "timeline:v6.5"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.4.1",
+  "shippedAt": "2026-09-03T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.4.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.4",
+  "shippedAt": "2026-09-03T00:00:00.000Z",
+  "title": "Sales Dashboard",
+  "externalId": "timeline:v6.4"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.3.2",
+  "shippedAt": "2026-09-03T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.3.2"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.3.1",
+  "shippedAt": "2026-09-03T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.3.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.3",
+  "shippedAt": "2026-09-03T00:00:00.000Z",
+  "title": "A working clock hangs in the About Kalamari room",
+  "externalId": "timeline:v6.3"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.2.1",
+  "shippedAt": "2026-09-02T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.2.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.2",
+  "shippedAt": "2026-09-02T00:00:00.000Z",
+  "title": "Created Rooms",
+  "externalId": "timeline:v6.2"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.1",
+  "shippedAt": "2026-09-01T00:00:00.000Z",
+  "title": "Sidebar — new module order, and white module labels",
+  "externalId": "timeline:v6.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.0.1",
+  "shippedAt": "2026-08-31T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v6.0.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v6.0",
+  "shippedAt": "2026-08-30T00:00:00.000Z",
+  "title": "Products — new-product prices carry thousands separators, and artworks can be",
+  "externalId": "timeline:v6.0"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v5.9.1",
+  "shippedAt": "2026-08-29T00:00:00.000Z",
+  "title": "fixes",
+  "externalId": "timeline:v5.9.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v5.9",
+  "shippedAt": "2026-08-27T00:00:00.000Z",
+  "title": "About Kalamari plaque",
+  "externalId": "timeline:v5.9"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v5.8",
+  "shippedAt": "2026-08-25T00:00:00.000Z",
+  "title": "Swagger API documentation, reachable from the Settings module",
+  "externalId": "timeline:v5.8"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v5.7",
+  "shippedAt": "2026-08-24T00:00:00.000Z",
+  "title": "Rooms tab — About Kalamari can be switched on and off, with a toast confirming",
+  "externalId": "timeline:v5.7"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v5.6",
+  "shippedAt": "2026-08-23T00:00:00.000Z",
+  "title": "Museum Scene Editor — alignment guides appear beside neighbouring artworks",
+  "externalId": "timeline:v5.6"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v5.5",
+  "shippedAt": "2026-08-22T00:00:00.000Z",
+  "title": "Themed Exhibitions and the Exhibition Standee are both demolished",
+  "externalId": "timeline:v5.5"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v5.4",
+  "shippedAt": "2026-08-20T00:00:00.000Z",
+  "title": "Museum Scene Editor — Phase 1",
+  "externalId": "timeline:v5.4"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v5.3",
+  "shippedAt": "2026-08-19T00:00:00.000Z",
+  "title": "Wall, floor and ceiling can take an uploaded image, not just a colour",
+  "externalId": "timeline:v5.3"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v5.2",
+  "shippedAt": "2026-08-18T00:00:00.000Z",
+  "title": "Digital Museum tab added",
+  "externalId": "timeline:v5.2"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v5.1",
+  "shippedAt": "2026-08-17T00:00:00.000Z",
+  "title": "Admin-configurable favicon",
+  "externalId": "timeline:v5.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v5.0",
+  "shippedAt": "2026-08-16T00:00:00.000Z",
+  "title": "Global Search",
+  "externalId": "timeline:v5.0"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v4.1",
+  "shippedAt": "2026-08-15T00:00:00.000Z",
+  "title": "Website Analytics tab on the dashboard",
+  "externalId": "timeline:v4.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v4.0",
+  "shippedAt": "2026-08-14T00:00:00.000Z",
+  "title": "Settings → Mini Games",
+  "externalId": "timeline:v4.0"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v3.3",
+  "shippedAt": "2026-08-13T00:00:00.000Z",
+  "title": "Maintenance mode",
+  "externalId": "timeline:v3.3"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v3.2",
+  "shippedAt": "2026-08-12T00:00:00.000Z",
+  "title": "Marquee announcement ticker",
+  "externalId": "timeline:v3.2"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v3.1",
+  "shippedAt": "2026-08-11T00:00:00.000Z",
+  "title": "Announcements QA pass",
+  "externalId": "timeline:v3.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v3.0",
+  "shippedAt": "2026-08-10T00:00:00.000Z",
+  "title": "New Settings module",
+  "externalId": "timeline:v3.0"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v2.4",
+  "shippedAt": "2026-08-09T00:00:00.000Z",
+  "title": "The About module becomes fully editable",
+  "externalId": "timeline:v2.4"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v2.3",
+  "shippedAt": "2026-08-08T00:00:00.000Z",
+  "title": "Search and sort on every module",
+  "externalId": "timeline:v2.3"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v2.2",
+  "shippedAt": "2026-08-07T00:00:00.000Z",
+  "title": "Sections and Certificates become real modules",
+  "externalId": "timeline:v2.2"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v2.1",
+  "shippedAt": "2026-08-06T00:00:00.000Z",
+  "title": "The admin sidebar is usable on a phone",
+  "externalId": "timeline:v2.1"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v2.0",
+  "shippedAt": "2026-08-05T00:00:00.000Z",
+  "title": "The admin role is now checked on the server, not just in the browser",
+  "externalId": "timeline:v2.0"
+ },
+ {
+  "projectSlug": "kalamari-arts",
+  "version": "v1.0",
+  "shippedAt": "2026-08-04T00:00:00.000Z",
+  "title": "The admin dashboard exists, and it can run the gallery on its own",
+  "externalId": "timeline:v1.0"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.28",
+  "shippedAt": "2026-11-29T00:00:00.000Z",
+  "title": "Digital Museum: the About room's Calling Card flips without going through the wall",
+  "externalId": "timeline:v6.28"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.27.1",
+  "shippedAt": "2026-11-29T00:00:00.000Z",
+  "title": "Multiplayer: stays inside the free plans — a lost connection gives up, the Overview pauses",
+  "externalId": "timeline:v6.27.1"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.27",
+  "shippedAt": "2026-11-29T00:00:00.000Z",
+  "title": "Digital Museum: Multiplayer — visitors see each other, name tags, chat, third person, and Admin → Multiplayer with Filter words",
+  "externalId": "timeline:v6.27"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.26",
+  "shippedAt": "2026-11-23T00:00:00.000Z",
+  "title": "Digital Museum: share lyrics as a card from the Vinyl Room's deck",
+  "externalId": "timeline:v6.26"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.25",
+  "shippedAt": "2026-11-23T00:00:00.000Z",
+  "title": "Digital Museum: the Lyrics Wall gets a size for each lyric style, Focus closes up, and Blur fade loses its dark ghost",
+  "externalId": "timeline:v6.25"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.24",
+  "shippedAt": "2026-11-22T00:00:00.000Z",
+  "title": "Digital Museum: the Recording Room's stations are on the minimap",
+  "externalId": "timeline:v6.24"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.23.1",
+  "shippedAt": "2026-11-22T00:00:00.000Z",
+  "title": "Digital Museum: the history's search box loses Chrome's blue ✕",
+  "externalId": "timeline:v6.23.1"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.23",
+  "shippedAt": "2026-11-22T00:00:00.000Z",
+  "title": "Digital Museum: the Scene Editor keeps a history",
+  "externalId": "timeline:v6.23"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.22",
+  "shippedAt": "2026-11-22T00:00:00.000Z",
+  "title": "Studio: the Synth Pad is a device of nine layers, and a station in the Recording Room",
+  "externalId": "timeline:v6.22"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.21",
+  "shippedAt": "2026-11-21T00:00:00.000Z",
+  "title": "Digital Museum: the deck panel's lyric line keeps still, the Scene Editor's Save is in the toolbar, and the Glider loses its clink",
+  "externalId": "timeline:v6.21"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.20",
+  "shippedAt": "2026-11-21T00:00:00.000Z",
+  "title": "Freedom Wall: notes with a font, a drawing or photo, and a sound",
+  "externalId": "timeline:v6.20"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.19",
+  "shippedAt": "2026-11-21T00:00:00.000Z",
+  "title": "Digital Museum: Polaroid Mode, each piece its own look, and Preview Mode",
+  "externalId": "timeline:v6.19"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.18",
+  "shippedAt": "2026-11-21T00:00:00.000Z",
+  "title": "Digital Museum: the Mixing Desk is a real studio desk, and shows your own song",
+  "externalId": "timeline:v6.18"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.17",
+  "shippedAt": "2026-11-17T00:00:00.000Z",
+  "title": "Digital Museum: the tab's fallback is the vinyl",
+  "externalId": "timeline:v6.17"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.16",
+  "shippedAt": "2026-11-17T00:00:00.000Z",
+  "title": "Digital Museum: Recording Room instruments go up and down, and their labels can hide",
+  "externalId": "timeline:v6.16"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.15",
+  "shippedAt": "2026-11-17T00:00:00.000Z",
+  "title": "Studio: the Glider, a dobro's steel bar",
+  "externalId": "timeline:v6.15"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.14",
+  "shippedAt": "2026-11-17T00:00:00.000Z",
+  "title": "Guitar Tools: a loop jack on every pedal, Start without a guitar, and the Heart Monitor",
+  "externalId": "timeline:v6.14"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.13",
+  "shippedAt": "2026-11-17T00:00:00.000Z",
+  "title": "Maintenance Mode: single pages, with All offline / All online",
+  "externalId": "timeline:v6.13"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.12",
+  "shippedAt": "2026-11-17T00:00:00.000Z",
+  "title": "Digital Museum: Polaroid Mode in the right hand, and Center aim",
+  "externalId": "timeline:v6.12"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.11",
+  "shippedAt": "2026-11-17T00:00:00.000Z",
+  "title": "Studio: notes that hold, a Slide and an EBow on the guitars; Hold on the Synth Pad",
+  "externalId": "timeline:v6.11"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.10",
+  "shippedAt": "2026-11-17T00:00:00.000Z",
+  "title": "Digital Museum: the Vinyl Player's record winds down and scratches like the homepage's; lyrics in the wall's style",
+  "externalId": "timeline:v6.10"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.9.1",
+  "shippedAt": "2026-11-16T00:00:00.000Z",
+  "title": "Deploys build again: the Tabler icons pinned",
+  "externalId": "timeline:v6.9.1"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.9",
+  "shippedAt": "2026-11-16T00:00:00.000Z",
+  "title": "Music: the Bandcamp player's corners are round, its edge whole",
+  "externalId": "timeline:v6.9"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.8",
+  "shippedAt": "2026-11-16T00:00:00.000Z",
+  "title": "Admin: one ✕ in Global Search, one toast on Tools & Studio",
+  "externalId": "timeline:v6.8"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.7",
+  "shippedAt": "2026-11-16T00:00:00.000Z",
+  "title": "Digital Museum: Polaroid Mode's camera holds still in the hand",
+  "externalId": "timeline:v6.7"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.6.1",
+  "shippedAt": "2026-11-16T00:00:00.000Z",
+  "title": "Version numbers follow the milestones, as on kalamari.arts",
+  "externalId": "timeline:v6.6.1"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.6",
+  "shippedAt": "2026-11-15T00:00:00.000Z",
+  "title": "Digital Museum: Polaroid Mode",
+  "externalId": "timeline:v6.6"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.5",
+  "shippedAt": "2026-11-08T00:00:00.000Z",
+  "title": "Digital Museum: no walking behind an open panel",
+  "externalId": "timeline:v6.5"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.4",
+  "shippedAt": "2026-11-08T00:00:00.000Z",
+  "title": "Lighthouse: titles count at first paint, fonts on demand, accessibility 100",
+  "externalId": "timeline:v6.4"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.3.1",
+  "shippedAt": "2026-11-08T00:00:00.000Z",
+  "title": "Version numbers start over",
+  "externalId": "timeline:v6.3.1"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.3",
+  "shippedAt": "2026-11-08T00:00:00.000Z",
+  "title": "The Recording Room",
+  "externalId": "timeline:v6.3"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.2",
+  "shippedAt": "2026-11-08T00:00:00.000Z",
+  "title": "The Studio: make a song in the browser, offline",
+  "externalId": "timeline:v6.2"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.1",
+  "shippedAt": "2026-11-07T00:00:00.000Z",
+  "title": "Screenshot: the preview follows the scroll, and the settings fold by section",
+  "externalId": "timeline:v6.1"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v6.0",
+  "shippedAt": "2026-11-07T00:00:00.000Z",
+  "title": "Studio: a page of virtual instruments, and tab switches",
+  "externalId": "timeline:v6.0"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v5.21",
+  "shippedAt": "2026-11-07T00:00:00.000Z",
+  "title": "Share 360°: a real preview, and the YouTube wall in photos",
+  "externalId": "timeline:v5.21"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v5.20",
+  "shippedAt": "2026-11-07T00:00:00.000Z",
+  "title": "Mini Games: rounds of several questions",
+  "externalId": "timeline:v5.20"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v5.19",
+  "shippedAt": "2026-11-07T00:00:00.000Z",
+  "title": "One font selection, 15 new fonts",
+  "externalId": "timeline:v5.19"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v5.18",
+  "shippedAt": "2026-11-07T00:00:00.000Z",
+  "title": "Turntable size slider in the Scene Editor",
+  "externalId": "timeline:v5.18"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v5.17",
+  "shippedAt": "2026-11-07T00:00:00.000Z",
+  "title": "Caption fonts on the Screenshot footer; a logo of its own and a bell for Email Templates",
+  "externalId": "timeline:v5.17"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v5.16",
+  "shippedAt": "2026-11-07T00:00:00.000Z",
+  "title": "Fill the Lyric's Check, a compact Vinyl Player, Bandcamp fills its frame",
+  "externalId": "timeline:v5.16"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v5.15",
+  "shippedAt": "2026-11-07T00:00:00.000Z",
+  "title": "Email Templates: design the receipt and the order and reward emails",
+  "externalId": "timeline:v5.15"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v5.14",
+  "shippedAt": "2026-11-02T00:00:00.000Z",
+  "title": "Lighthouse: lighter pages, accessibility 100",
+  "externalId": "timeline:v5.14"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v5.13",
+  "shippedAt": "2026-11-02T00:00:00.000Z",
+  "title": "My pedalboard is the signal chain; Drag or Dial; clock, setlist, stickers and guitar picks",
+  "externalId": "timeline:v5.13"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v5.12",
+  "shippedAt": "2026-11-01T00:00:00.000Z",
+  "title": "Chord Finder: name the chord under your fingers",
+  "externalId": "timeline:v5.12"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v5.11",
+  "shippedAt": "2026-11-01T00:00:00.000Z",
+  "title": "My pedalboard on Guitar Tools: drag, duplicate, save a picture",
+  "externalId": "timeline:v5.11"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v5.10",
+  "shippedAt": "2026-11-01T00:00:00.000Z",
+  "title": "the Vinyl Room's deck panel: a record you can scratch",
+  "externalId": "timeline:v5.10"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v5.9",
+  "shippedAt": "2026-11-01T00:00:00.000Z",
+  "title": "the QR code and logo on museum photos, set by the admin",
+  "externalId": "timeline:v5.9"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v5.8",
+  "shippedAt": "2026-11-01T00:00:00.000Z",
+  "title": "a 3D preview of a model before it's uploaded",
+  "externalId": "timeline:v5.8"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v5.7",
+  "shippedAt": "2026-11-01T00:00:00.000Z",
+  "title": "more pictures per release for the music mini games",
+  "externalId": "timeline:v5.7"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v5.6",
+  "shippedAt": "2026-11-01T00:00:00.000Z",
+  "title": "the mini game previews move again; Genre Lab's preview is its board",
+  "externalId": "timeline:v5.6"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v5.5",
+  "shippedAt": "2026-11-01T00:00:00.000Z",
+  "title": "the hero title stays on one line: a size slider, a live preview, a marquee",
+  "externalId": "timeline:v5.5"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v5.4",
+  "shippedAt": "2026-10-31T00:00:00.000Z",
+  "title": "visitors pick their own lyric style",
+  "externalId": "timeline:v5.4"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v5.3",
+  "shippedAt": "2026-10-31T00:00:00.000Z",
+  "title": "Bandcamp can be the player; a smaller YouTube player",
+  "externalId": "timeline:v5.3"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v5.2",
+  "shippedAt": "2026-10-31T00:00:00.000Z",
+  "title": "the Vinyl Room's wall clock is back",
+  "externalId": "timeline:v5.2"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v5.1",
+  "shippedAt": "2026-10-31T00:00:00.000Z",
+  "title": "no sideways scrollbar on Stack, every dropdown's arrow off the border",
+  "externalId": "timeline:v5.1"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v5.0",
+  "shippedAt": "2026-10-31T00:00:00.000Z",
+  "title": "the \"Interactive\" sidebar group, one Preferences card in Settings",
+  "externalId": "timeline:v5.0"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.28",
+  "shippedAt": "2026-10-26T00:00:00.000Z",
+  "title": "no more squid: the fork's leftovers renamed to the record",
+  "externalId": "timeline:v4.28"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.27",
+  "shippedAt": "2026-10-26T00:00:00.000Z",
+  "title": "the share-card row centred, its how-to fits a phone, a quieter Trash landing",
+  "externalId": "timeline:v4.27"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.26",
+  "shippedAt": "2026-10-26T00:00:00.000Z",
+  "title": "Genre Lab: change a genre's recipe, add genres of your own",
+  "externalId": "timeline:v4.26"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.25",
+  "shippedAt": "2026-10-26T00:00:00.000Z",
+  "title": "the Metronome tab beside the Tuner",
+  "externalId": "timeline:v4.25"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.24",
+  "shippedAt": "2026-10-25T00:00:00.000Z",
+  "title": "a Metronome tab on Guitar Tools",
+  "externalId": "timeline:v4.24"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.23",
+  "shippedAt": "2026-10-25T00:00:00.000Z",
+  "title": "preview reels in the Mini Games menu, Trash opens on an overview, one warning sound",
+  "externalId": "timeline:v4.23"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.22",
+  "shippedAt": "2026-10-25T00:00:00.000Z",
+  "title": "Special Effects, an EQ and a Looper on Guitar Tools → Pedals",
+  "externalId": "timeline:v4.22"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.21",
+  "shippedAt": "2026-10-25T00:00:00.000Z",
+  "title": "up to 10 songs per Genre Lab genre; Sections and the Tales leftovers demolished",
+  "externalId": "timeline:v4.21"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.20",
+  "shippedAt": "2026-10-25T00:00:00.000Z",
+  "title": "splash Pause, the splash as the share card, a gold Mini Games menu, Fill the Lyric's dead retry",
+  "externalId": "timeline:v4.20"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.19",
+  "shippedAt": "2026-10-24T00:00:00.000Z",
+  "title": "note colours on the Freedom Wall, a flower pile on the homepage",
+  "externalId": "timeline:v4.19"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.18",
+  "shippedAt": "2026-10-24T00:00:00.000Z",
+  "title": "centred knobs in the phone's pedal presets",
+  "externalId": "timeline:v4.18"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.17",
+  "shippedAt": "2026-10-24T00:00:00.000Z",
+  "title": "the tab icon follows the navbar logo",
+  "externalId": "timeline:v4.17"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.16",
+  "shippedAt": "2026-10-20T00:00:00.000Z",
+  "title": "indigo record in dark mode, a round back button on the Freedom Wall, one \"Leave a note\"",
+  "externalId": "timeline:v4.16"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.15",
+  "shippedAt": "2026-10-20T00:00:00.000Z",
+  "title": "Saved merch, phone menu bar, buttons card",
+  "externalId": "timeline:v4.15"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.14",
+  "shippedAt": "2026-10-20T00:00:00.000Z",
+  "title": "phone menu photo strips, Guitar Tools, chord fixes",
+  "externalId": "timeline:v4.14"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.13",
+  "shippedAt": "2026-10-20T00:00:00.000Z",
+  "title": "guitar pedals on /tools",
+  "externalId": "timeline:v4.13"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.12",
+  "shippedAt": "2026-10-19T00:00:00.000Z",
+  "title": "the site installs as an app",
+  "externalId": "timeline:v4.12"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.11",
+  "shippedAt": "2026-10-18T00:00:00.000Z",
+  "title": "the menu's X just turns, instant scratching again, silent when stopped",
+  "externalId": "timeline:v4.11"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.10",
+  "shippedAt": "2026-10-18T00:00:00.000Z",
+  "title": "one clickable cursor everywhere",
+  "externalId": "timeline:v4.10"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.9",
+  "shippedAt": "2026-10-18T00:00:00.000Z",
+  "title": "the menu's ✕ gets a close effect",
+  "externalId": "timeline:v4.9"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.8",
+  "shippedAt": "2026-10-18T00:00:00.000Z",
+  "title": "Holding card where the owner marked it, gear photos full size, steadier sound on phones",
+  "externalId": "timeline:v4.8"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.7",
+  "shippedAt": "2026-10-18T00:00:00.000Z",
+  "title": "Genre Lab: a mini game that mixes genres into new sounds",
+  "externalId": "timeline:v4.7"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.6",
+  "shippedAt": "2026-10-18T00:00:00.000Z",
+  "title": "Gear: each member's rig and their pedal presets, knob by knob",
+  "externalId": "timeline:v4.6"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.5",
+  "shippedAt": "2026-10-18T00:00:00.000Z",
+  "title": "Tuner & Chords: an instrument tuner and the TUNIQ chord finder at /tools",
+  "externalId": "timeline:v4.5"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.4",
+  "shippedAt": "2026-10-18T00:00:00.000Z",
+  "title": "Fan Arts: a Collections page for fans' art, switched on when you're ready",
+  "externalId": "timeline:v4.4"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.3",
+  "shippedAt": "2026-10-18T00:00:00.000Z",
+  "title": "Show 5 · 10 · 20: pages for the Store, Videos, Music and the Shows archive",
+  "externalId": "timeline:v4.3"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.2",
+  "shippedAt": "2026-10-18T00:00:00.000Z",
+  "title": "Collaborations go full screen: one huge name per slide",
+  "externalId": "timeline:v4.2"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.1",
+  "shippedAt": "2026-10-18T00:00:00.000Z",
+  "title": "The Holding card on phones: higher in landscape, nearer the controls in portrait",
+  "externalId": "timeline:v4.1"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v4.0",
+  "shippedAt": "2026-10-18T00:00:00.000Z",
+  "title": "The Vinyl Room's deck is a real hi-fi set now",
+  "externalId": "timeline:v4.0"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.29",
+  "shippedAt": "2026-10-17T00:00:00.000Z",
+  "title": "The menu opens the Digital Museum again; the homepage record's panels on their own buttons' sides; a South Lyrics Wall",
+  "externalId": "timeline:v3.29"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.28",
+  "shippedAt": "2026-10-17T00:00:00.000Z",
+  "title": "Lyric modes — eight ways for the lyrics to appear, on the homepage and the Lyrics Wall",
+  "externalId": "timeline:v3.28"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.27",
+  "shippedAt": "2026-10-17T00:00:00.000Z",
+  "title": "Click the Lyrics Wall in the Scene Editor to move, turn, size and style it",
+  "externalId": "timeline:v3.27"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.26",
+  "shippedAt": "2026-10-17T00:00:00.000Z",
+  "title": "A slider for every effect on the homepage record; \"Clear times\" asks in its own window",
+  "externalId": "timeline:v3.26"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.25",
+  "shippedAt": "2026-10-14T00:00:00.000Z",
+  "title": "A song's audio lives in its release — Music → Vinyls folded into Releases",
+  "externalId": "timeline:v3.25"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.24",
+  "shippedAt": "2026-10-14T00:00:00.000Z",
+  "title": "The Digital Museum fills the window — no white line down the right edge",
+  "externalId": "timeline:v3.24"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.23",
+  "shippedAt": "2026-10-14T00:00:00.000Z",
+  "title": "No video link, no WATCH",
+  "externalId": "timeline:v3.23"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.22",
+  "shippedAt": "2026-10-14T00:00:00.000Z",
+  "title": "WATCH opens the release's own video link",
+  "externalId": "timeline:v3.22"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.21",
+  "shippedAt": "2026-10-14T00:00:00.000Z",
+  "title": "The Make card bar stops covering lyrics, OUT NOW on one line, a bigger HOLDING card, no placeholder icon on the splash",
+  "externalId": "timeline:v3.21"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.20",
+  "shippedAt": "2026-10-14T00:00:00.000Z",
+  "title": "Sing along: the playing line under \"OUT NOW\", and the lyrics page in a new tab",
+  "externalId": "timeline:v3.20"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.19",
+  "shippedAt": "2026-10-14T00:00:00.000Z",
+  "title": "The release editor can't lose your lyrics or timings quietly any more",
+  "externalId": "timeline:v3.19"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.18",
+  "shippedAt": "2026-10-13T00:00:00.000Z",
+  "title": "A gold Calling Card button, and a shimmer on the menu's buttons",
+  "externalId": "timeline:v3.18"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.17",
+  "shippedAt": "2026-10-13T00:00:00.000Z",
+  "title": "The vinyl is one colour everywhere: the footer and the collapsed admin sidebar follow the splash",
+  "externalId": "timeline:v3.17"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.16",
+  "shippedAt": "2026-10-13T00:00:00.000Z",
+  "title": "Phone header: the search back at the left edge",
+  "externalId": "timeline:v3.16"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.15",
+  "shippedAt": "2026-10-13T00:00:00.000Z",
+  "title": "Vinyl Room: an emptied sleeve opens into a V with its cover showing; records play at normal speed",
+  "externalId": "timeline:v3.15"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.14",
+  "shippedAt": "2026-10-13T00:00:00.000Z",
+  "title": "The splash's band name fits every phone, with its own size sliders; the sidebar's Sales order and Announcements",
+  "externalId": "timeline:v3.14"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.13",
+  "shippedAt": "2026-10-13T00:00:00.000Z",
+  "title": "Lyric cards — share your favourite lines, Spotify-style",
+  "externalId": "timeline:v3.13"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.12",
+  "shippedAt": "2026-10-13T00:00:00.000Z",
+  "title": "Frosted glass in the menu, a dots-only menu button on phones, and the sidebar in a new order",
+  "externalId": "timeline:v3.12"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.11",
+  "shippedAt": "2026-10-13T00:00:00.000Z",
+  "title": "A Lyrics button on the homepage record",
+  "externalId": "timeline:v3.11"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.10",
+  "shippedAt": "2026-10-13T00:00:00.000Z",
+  "title": "The share picture keeps its font",
+  "externalId": "timeline:v3.10"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.9",
+  "shippedAt": "2026-10-13T00:00:00.000Z",
+  "title": "A tidier phone header, the uploaded favicon in the admin too, and Anton in the font lists",
+  "externalId": "timeline:v3.9"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.8",
+  "shippedAt": "2026-10-13T00:00:00.000Z",
+  "title": "Featured songs always lead the homepage; the Homepage Hero stands in when none is",
+  "externalId": "timeline:v3.8"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.7",
+  "shippedAt": "2026-10-12T00:00:00.000Z",
+  "title": "Up to 10 featured releases, flipped on the homepage hero",
+  "externalId": "timeline:v3.7"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.6",
+  "shippedAt": "2026-10-12T00:00:00.000Z",
+  "title": "A font for the splash's wordmark, a better-spaced lockup, and a new link preview",
+  "externalId": "timeline:v3.6"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.5",
+  "shippedAt": "2026-10-12T00:00:00.000Z",
+  "title": "Menu button photos, a shimmer on the Homepage Panels, and an effects rack for the record",
+  "externalId": "timeline:v3.5"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.4",
+  "shippedAt": "2026-10-12T00:00:00.000Z",
+  "title": "Effect pedals for the homepage record",
+  "externalId": "timeline:v3.4"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.3",
+  "shippedAt": "2026-10-12T00:00:00.000Z",
+  "title": "Tales removed, Cosplays become Spotlight",
+  "externalId": "timeline:v3.3"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.2",
+  "shippedAt": "2026-10-12T00:00:00.000Z",
+  "title": "A record you can scratch, and who the band has worked with",
+  "externalId": "timeline:v3.2"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.1",
+  "shippedAt": "2026-10-12T00:00:00.000Z",
+  "title": "Featured means the homepage, a calmer phone header, and a run-through of fixes",
+  "externalId": "timeline:v3.1"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v3.0",
+  "shippedAt": "2026-10-11T00:00:00.000Z",
+  "title": "Homepage Panels",
+  "externalId": "timeline:v3.0"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v2.9",
+  "shippedAt": "2026-09-27T00:00:00.000Z",
+  "title": "Coming soon, and \"tell me when it's back\"",
+  "externalId": "timeline:v2.9"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v2.8",
+  "shippedAt": "2026-09-26T00:00:00.000Z",
+  "title": "Lyrics get their own pages, and can be tap-synced",
+  "externalId": "timeline:v2.8"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v2.7",
+  "shippedAt": "2026-09-26T00:00:00.000Z",
+  "title": "A press kit",
+  "externalId": "timeline:v2.7"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v2.6",
+  "shippedAt": "2026-09-26T00:00:00.000Z",
+  "title": "A mailing list",
+  "externalId": "timeline:v2.6"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v2.5",
+  "shippedAt": "2026-09-26T00:00:00.000Z",
+  "title": "Every release gets its own page",
+  "externalId": "timeline:v2.5"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v2.4",
+  "shippedAt": "2026-09-26T00:00:00.000Z",
+  "title": "Shows has its own page",
+  "externalId": "timeline:v2.4"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v2.3",
+  "shippedAt": "2026-09-26T00:00:00.000Z",
+  "title": "Theme switch shares one pill; museum mobile fixes",
+  "externalId": "timeline:v2.3"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v2.2",
+  "shippedAt": "2026-09-24T00:00:00.000Z",
+  "title": "Site Design moves into Preferences; one logo",
+  "externalId": "timeline:v2.2"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v2.1",
+  "shippedAt": "2026-09-24T00:00:00.000Z",
+  "title": "backward play vs backmasking, sleeve details, a video behind the lyrics",
+  "externalId": "timeline:v2.1"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v2.0",
+  "shippedAt": "2026-09-24T00:00:00.000Z",
+  "title": "sleeves that open, a pedalboard on the deck",
+  "externalId": "timeline:v2.0"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v1.12.1",
+  "shippedAt": "2026-09-23T00:00:00.000Z",
+  "title": "Fixed: the Vinyl Room called itself a Cosplay room",
+  "externalId": "timeline:v1.12.1"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v1.12",
+  "shippedAt": "2026-09-23T00:00:00.000Z",
+  "title": "Site Background Effects preview actually shows the effect",
+  "externalId": "timeline:v1.12"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v1.11",
+  "shippedAt": "2026-09-23T00:00:00.000Z",
+  "title": "Every date field takes a typed date",
+  "externalId": "timeline:v1.11"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v1.10",
+  "shippedAt": "2026-09-23T00:00:00.000Z",
+  "title": "collapsed sidebar's",
+  "externalId": "timeline:v1.10"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v1.9",
+  "shippedAt": "2026-09-23T00:00:00.000Z",
+  "title": "Scene Editor → Vinyl Room → Turntable & Lyrics Wall",
+  "externalId": "timeline:v1.9"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v1.8",
+  "shippedAt": "2026-09-23T00:00:00.000Z",
+  "title": "Site Design → Menu",
+  "externalId": "timeline:v1.8"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v1.7.1",
+  "shippedAt": "2026-09-21T00:00:00.000Z",
+  "title": "Artworks → Museum Pieces",
+  "externalId": "timeline:v1.7.1"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v1.7",
+  "shippedAt": "2026-09-21T00:00:00.000Z",
+  "title": "Turntable & Lyrics Wall",
+  "externalId": "timeline:v1.7"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v1.6",
+  "shippedAt": "2026-09-20T00:00:00.000Z",
+  "title": "Minigames are built on releases",
+  "externalId": "timeline:v1.6"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v1.5",
+  "shippedAt": "2026-09-20T00:00:00.000Z",
+  "title": "Products are merch now",
+  "externalId": "timeline:v1.5"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v1.4",
+  "shippedAt": "2026-09-20T00:00:00.000Z",
+  "title": "About page rebuilt",
+  "externalId": "timeline:v1.4"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v1.3",
+  "shippedAt": "2026-09-20T00:00:00.000Z",
+  "title": "Videos (sidebar → Music): paste a YouTube link, title it, tag it as a",
+  "externalId": "timeline:v1.3"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v1.2",
+  "shippedAt": "2026-09-20T00:00:00.000Z",
+  "title": "The homepage leads with a release",
+  "externalId": "timeline:v1.2"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v1.1",
+  "shippedAt": "2026-09-20T00:00:00.000Z",
+  "title": "Museum & Archive",
+  "externalId": "timeline:v1.1"
+ },
+ {
+  "projectSlug": "scriptovernovel-music",
+  "version": "v1.0",
+  "shippedAt": "2026-09-20T00:00:00.000Z",
+  "title": "Site Design → Header",
+  "externalId": "timeline:v1.0"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.30",
+  "shippedAt": "2026-11-29T00:00:00.000Z",
+  "title": "Multiplayer: guests see each other, with name tags, chat and third person (Pro and up)",
+  "externalId": "timeline:v1.30"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.29",
+  "shippedAt": "2026-11-29T00:00:00.000Z",
+  "title": "The Lyrics Wall in eight styles, a size for each, and the guest's own pick",
+  "externalId": "timeline:v1.29"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.28",
+  "shippedAt": "2026-11-29T00:00:00.000Z",
+  "title": "The Music Room's Lyrics Wall: bigger words, the lines closer, and a sample line in the Scene Editor",
+  "externalId": "timeline:v1.28"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.27",
+  "shippedAt": "2026-11-22T00:00:00.000Z",
+  "title": "The Scene Editor: Save in the toolbar, and a history of what was done",
+  "externalId": "timeline:v1.27"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.26",
+  "shippedAt": "2026-11-21T00:00:00.000Z",
+  "title": "No pointer-lock errors after Esc; the Rooms page's ↑ ↓ always move a room",
+  "externalId": "timeline:v1.26"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.25",
+  "shippedAt": "2026-11-21T00:00:00.000Z",
+  "title": "Search and notifications: ⌘K and a bell, on the dashboard and in the Superadmin",
+  "externalId": "timeline:v1.25"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.24",
+  "shippedAt": "2026-11-21T00:00:00.000Z",
+  "title": "The sample museum: Polaroid Mode, editable like its Music Room, and rooms in any order",
+  "externalId": "timeline:v1.24"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.23",
+  "shippedAt": "2026-11-17T00:00:00.000Z",
+  "title": "Polaroid Mode: the camera holds still, in the right hand, with Center aim",
+  "externalId": "timeline:v1.23"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.22",
+  "shippedAt": "2026-11-17T00:00:00.000Z",
+  "title": "Maintenance Mode: the whole site, or single pages, offline",
+  "externalId": "timeline:v1.22"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.21.2",
+  "shippedAt": "2026-11-16T00:00:00.000Z",
+  "title": "Every release has a number, as on kalamari.arts",
+  "externalId": "timeline:v1.21.2"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.21.1",
+  "shippedAt": "2026-11-15T00:00:00.000Z",
+  "title": "Videos in the 3D view load with their own cache key",
+  "externalId": "timeline:v1.21.1"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.21",
+  "shippedAt": "2026-11-15T00:00:00.000Z",
+  "title": "Polaroid Mode: photos that move on a guest's camera (Pro and up)",
+  "externalId": "timeline:v1.21"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.20.1",
+  "shippedAt": "2026-11-14T00:00:00.000Z",
+  "title": "CLAUDE.md: the Lighthouse 100 rule",
+  "externalId": "timeline:v1.20.1"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.20",
+  "shippedAt": "2026-11-14T00:00:00.000Z",
+  "title": "No walking behind an open panel",
+  "externalId": "timeline:v1.20"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.19.1",
+  "shippedAt": "2026-11-08T00:00:00.000Z",
+  "title": "Shipping: every finished task goes to GitHub",
+  "externalId": "timeline:v1.19.1"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.19",
+  "shippedAt": "2026-11-08T00:00:00.000Z",
+  "title": "Share 360°: a preview to look around in, and the YouTube wall in the photo",
+  "externalId": "timeline:v1.19"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.18",
+  "shippedAt": "2026-11-08T00:00:00.000Z",
+  "title": "A Size slider for the Music Room's turntable",
+  "externalId": "timeline:v1.18"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.17",
+  "shippedAt": "2026-11-08T00:00:00.000Z",
+  "title": "The shared font selection: 24 fonts in every picker",
+  "externalId": "timeline:v1.17"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.16",
+  "shippedAt": "2026-11-08T00:00:00.000Z",
+  "title": "Trash, for every module",
+  "externalId": "timeline:v1.16"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.15",
+  "shippedAt": "2026-11-08T00:00:00.000Z",
+  "title": "Dark mode in the host's dashboard",
+  "externalId": "timeline:v1.15"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.14",
+  "shippedAt": "2026-11-08T00:00:00.000Z",
+  "title": "The Music Room in the Scene Editor",
+  "externalId": "timeline:v1.14"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.13.1",
+  "shippedAt": "2026-11-07T00:00:00.000Z",
+  "title": "The open checks of v1.7, tried on the built site",
+  "externalId": "timeline:v1.13.1"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.13",
+  "shippedAt": "2026-11-07T00:00:00.000Z",
+  "title": "Video Wall: a screen in any room, heard only when a guest presses E (Pro and up)",
+  "externalId": "timeline:v1.13"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.12",
+  "shippedAt": "2026-11-07T00:00:00.000Z",
+  "title": "A font for the Screenshot footer's caption",
+  "externalId": "timeline:v1.12"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.11",
+  "shippedAt": "2026-11-07T00:00:00.000Z",
+  "title": "The owner's list: footer, legal tabs, Superadmin dark mode and paging, a preview that follows, the marquee, accordions",
+  "externalId": "timeline:v1.11"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.10",
+  "shippedAt": "2026-11-07T00:00:00.000Z",
+  "title": "Email templates: design the pass receipt and the billing emails (Superadmin)",
+  "externalId": "timeline:v1.10"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.9",
+  "shippedAt": "2026-11-01T00:00:00.000Z",
+  "title": "Museum photos carry KStudio's QR code and logo (Superadmin → Screenshot)",
+  "externalId": "timeline:v1.9"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.8",
+  "shippedAt": "2026-11-01T00:00:00.000Z",
+  "title": "The Scene Editor shows a 3D model before it's uploaded",
+  "externalId": "timeline:v1.8"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.7",
+  "shippedAt": "2026-10-31T00:00:00.000Z",
+  "title": "Ultra, KStudio's own sample museum, the hi-fi deck, and a home page that follows the reader",
+  "externalId": "timeline:v1.7"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.6.2",
+  "shippedAt": "2026-10-26T00:00:00.000Z",
+  "title": "The Apache License 2.0",
+  "externalId": "timeline:v1.6.2"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.6.1",
+  "shippedAt": "2026-10-25T00:00:00.000Z",
+  "title": "Fixes: the date field, select arrows, and the 3D view in next dev",
+  "externalId": "timeline:v1.6.1"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.6",
+  "shippedAt": "2026-10-25T00:00:00.000Z",
+  "title": "Celebration of Life: the event type, guests' voice & video messages, and \"Tulong\"",
+  "externalId": "timeline:v1.6"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.5",
+  "shippedAt": "2026-10-07T00:00:00.000Z",
+  "title": "The chatbot: the Docent and the Superadmin assistant",
+  "externalId": "timeline:v1.5"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.4",
+  "shippedAt": "2026-10-06T00:00:00.000Z",
+  "title": "The landing site",
+  "externalId": "timeline:v1.4"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.3",
+  "shippedAt": "2026-10-05T00:00:00.000Z",
+  "title": "Video on walls, the guided tour, hearts & embedding",
+  "externalId": "timeline:v1.3"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.2",
+  "shippedAt": "2026-10-03T00:00:00.000Z",
+  "title": "Launch hardening (Phase 11)",
+  "externalId": "timeline:v1.2"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.1",
+  "shippedAt": "2026-10-03T00:00:00.000Z",
+  "title": "Moderation, analytics & the legal drafts (Phase 10)",
+  "externalId": "timeline:v1.1"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v1.0",
+  "shippedAt": "2026-10-03T00:00:00.000Z",
+  "title": "The Max tier (Phase 9)",
+  "externalId": "timeline:v1.0"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v0.9",
+  "shippedAt": "2026-10-02T00:00:00.000Z",
+  "title": "The Pro tier (Phase 8)",
+  "externalId": "timeline:v0.9"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v0.8",
+  "shippedAt": "2026-10-01T00:00:00.000Z",
+  "title": "Billing, passes & the superadmin core (Phase 7)",
+  "externalId": "timeline:v0.8"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v0.7",
+  "shippedAt": "2026-10-01T00:00:00.000Z",
+  "title": "Starter templates (Phase 6)",
+  "externalId": "timeline:v0.7"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v0.6",
+  "shippedAt": "2026-10-01T00:00:00.000Z",
+  "title": "Uploads, the tenant dashboard & the Scene Editor (Phase 5)",
+  "externalId": "timeline:v0.6"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v0.5",
+  "shippedAt": "2026-10-01T00:00:00.000Z",
+  "title": "The 3D museum engine: core rooms (Phase 4)",
+  "externalId": "timeline:v0.5"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v0.4",
+  "shippedAt": "2026-10-01T00:00:00.000Z",
+  "title": "Host routing, publishing & the public shell (Phase 3)",
+  "externalId": "timeline:v0.4"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v0.3",
+  "shippedAt": "2026-10-01T00:00:00.000Z",
+  "title": "Sign-in, onboarding & co-editors (Phase 2)",
+  "externalId": "timeline:v0.3"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v0.2",
+  "shippedAt": "2026-09-30T00:00:00.000Z",
+  "title": "Schema, tenancy & plan limits (Phase 1)",
+  "externalId": "timeline:v0.2"
+ },
+ {
+  "projectSlug": "kstudio",
+  "version": "v0.1",
+  "shippedAt": "2026-09-30T00:00:00.000Z",
+  "title": "Bootstrap (Phase 0)",
+  "externalId": "timeline:v0.1"
+ }
+]

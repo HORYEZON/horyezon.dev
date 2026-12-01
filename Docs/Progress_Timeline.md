@@ -14,7 +14,7 @@
 - v0.10 → Entrance (Phase 9)
 - v0.11 → Arcade 2 (Phase 10)
 - v0.12 → Gear & workspace (Phase 11)
-- v0.13 → Release Notes hub *(planned, Phase 12)*
+- v0.13 → Release Notes hub (Phase 12)
 - v0.14 → Marquee & modules from the other apps *(planned, Phase 13)*
 - v0.15 → Merch *(planned, Phase 14)*
 - v1.0 → Polish & launch *(planned, Phase 15)*
@@ -22,6 +22,67 @@
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-12-01 — v0.13 Release Notes hub (Phase 12)
+
+The owner, 12/01/26: a Horyezon logo in the corner of each product's "What's New" panel, leading to horyezon.dev, where "naka list lahat ng complete Release Notes from v1.0 to present", with a copy of every new note and the owner able to edit or delete them. Their picks: auto-sync, import the history from the timelines, build KStudio's panel, push the apps live after the checks. This release is horyezon.dev's side; the products' feeds and logo links ship in their own repos.
+
+**What landed**
+
+- **`/work/<slug>/releases`:**
+  - every release of one product, newest first, grouped by year;
+  - each entry shows the version, the date, the product's own category, the title, and the note in full (Markdown);
+  - each version has an anchor (`/work/kalamari-arts/releases#v7.9`), and a busy day is in version order (v7.9 above v7.8);
+  - it has its own share card and is in the sitemap;
+  - each case study links to it ("All 199 releases →"), and so does `/log` when a product's filter is on.
+- **The history, v1.0 to now:**
+  - `yarn releases:import` reads each product's `Docs/Progress_Timeline.md` (from `origin/main`, since a local checkout can lag behind a push) and writes `content/release-history.json`;
+  - 386 releases: kalamari.arts v1.0–v7.9 (199), scriptovernovel.music v1.0–v6.28 (140), KStudio v0.1–v1.30 (47);
+  - the parser reads the three heading styles the products use, and takes a title from the heading, its first bold line or its first bullet (`lib/content/timeline.ts`);
+  - it's the built-in ship log (`content/releases.ts`, the hand-written titles winning) and the seed loads it by product and version. It's kept out of the admin registry, which the browser also loads.
+- **The sync** (`lib/releases/`):
+  - each project has a **Release notes feed** (Admin → Projects; the products' `/api/release-notes/all`, filled in for kalamari.arts and scriptovernovel.music);
+  - a new `releases` job in `/api/cron/status`, and **Sync release notes** in Admin → Ship log, copy each product's new and changed notes;
+  - a note naming a version takes over that version's imported entry, so the version shows once, in the visitor-facing words;
+  - feeds are checked before use (bad notes dropped and counted, text cut to the ship log's limits);
+  - a product that's down is reported, not a failed run.
+- **The owner's word is final:**
+  - editing an imported or synced release turns on **Keep my edits**, and the sync leaves it alone from then on (switch it off to hand it back);
+  - a release in the Trash stays there;
+  - the sync only takes notes changed since the last one, so a release deleted for good doesn't come back unless its note changes;
+  - a version written by hand doesn't get a second copy.
+- **Schema:**
+  - ShipLogEntry gains `category`, `source` (manual / import / sync), `externalId` (unique per product), `customized` and an index per product;
+  - Project gains `releaseNotesUrl` and `releaseNotesSyncedAt`.
+- **`/log`** now shows the latest 100 releases, with each product's whole history on its own page.
+- **API:** `POST /api/admin/releases/sync` is in the OpenAPI docs, along with the cron's new job.
+
+**Verified**
+
+- **30 new unit tests** (187 in all):
+  - the timeline parser on all three heading styles, its title fallbacks and its duplicates;
+  - the history (unique keys, known products, hand-written titles winning, v1.0 present);
+  - feed parsing and its error messages;
+  - every sync rule (new note, taking over a version, a second note for a version, unchanged, changed, edited, trashed, written by hand);
+  - Keep my edits (an edit, the published switch, handing back);
+  - Manila days;
+  - same-day order.
+- **Playwright** against a fresh Docker Postgres database (local only), with stand-in product feeds:
+  - the page listed all 199 kalamari.arts releases with anchors;
+  - the case study, `/log` and the sitemap linked them;
+  - the feeds were set in Admin → Projects;
+  - the first sync gave kalamari.arts "1 added, 2 updated, 1 unreadable", scriptovernovel.music "1 updated" (its `6.26` read as v6.26), and KStudio's broken feed "HTTP 500" without stopping the others;
+  - v7.9 showed once, in the note's words, category and bold;
+  - a second sync found nothing new;
+  - an edited release kept its title through a later change in the product, while another note updated;
+  - a trashed one stayed in the Trash;
+  - switching Keep my edits off let the product's words back;
+  - the cron reported the sync and named the unreachable feed;
+  - Sync now without signing in answered 401;
+  - no console errors.
+- **Lighthouse** `/work/kalamari-arts/releases` (mobile, 199 entries): 97 / 100 / 100 / 100.
 
 ---
 

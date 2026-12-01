@@ -55,6 +55,11 @@ export type Project = {
   doorEnabled: boolean;
   /** Where the door goes. null = liveUrl; neither = a "Coming soon" door. */
   doorUrl: string | null;
+  /**
+   * The product's public release notes feed (its /api/release-notes/all): the
+   * daily sync copies its notes into the ship log. null = not synced.
+   */
+  releaseNotesUrl: string | null;
 };
 
 export type ShipLogEntry = {
@@ -66,6 +71,8 @@ export type ShipLogEntry = {
   body: string;
   url: string | null;
   shippedAt: IsoDate;
+  /** The product's own heading for it ("Digital Museum"…), from its release notes. "" = none. */
+  category: string;
   published: boolean;
 };
 

@@ -13,7 +13,7 @@ import "server-only";
 import { builtInExperience } from "@/content/experience";
 import { builtInProjects } from "@/content/projects";
 import { builtInServices } from "@/content/services";
-import { builtInShipLog } from "@/content/ship-log";
+import { builtInReleases } from "@/content/releases";
 import { builtInSite } from "@/content/site";
 import { builtInSkills } from "@/content/skills";
 import { builtInGear } from "@/content/gear";
@@ -28,8 +28,14 @@ import {
   toGearItem,
   toTestimonial,
 } from "./mappers";
+import { compareReleases } from "./release-notes";
 import { parseSiteSettings, type SiteSettings } from "./site";
 import type { Experience, GearItem, Project, Service, ShipLogEntry, Skill, Testimonial } from "./types";
+
+/** How many releases /log and its RSS feed show across all products. */
+export const SHIP_LOG_LIMIT = 100;
+/** A ceiling for one product's history (kalamari.arts has about 200). */
+export const PROJECT_RELEASES_LIMIT = 2000;
 
 /** What the public may see: published and not in the Trash. */
 const VISIBLE = { published: true, deletedAt: null } as const;
@@ -65,21 +71,55 @@ export function loadProjects(): Promise<Project[]> {
   );
 }
 
-export function loadShipLog(): Promise<ShipLogEntry[]> {
+/** Newest day first; compareReleases then puts each day in version order. */
+const RELEASE_ORDER = [{ shippedAt: "desc" }, { createdAt: "desc" }] as const;
+
+/** Built-in releases as the public sees them (published), already newest first. */
+function builtInPublished(projectSlug?: string): ShipLogEntry[] {
+  return builtInReleases()
+    .filter((entry) => entry.published && (!projectSlug || entry.projectSlug === projectSlug))
+    .map((entry) => ({
+      id: entry.id,
+      projectSlug: entry.projectSlug,
+      version: entry.version,
+      title: entry.title,
+      body: entry.body,
+      url: entry.url,
+      shippedAt: entry.shippedAt,
+      category: entry.category,
+      published: entry.published,
+    }));
+}
+
+/**
+ * The newest releases across every product (the home page, /log, the RSS
+ * feed, Ask Ryan). A product's whole history is loadProjectReleases.
+ */
+export function loadShipLog(limit = SHIP_LOG_LIMIT): Promise<ShipLogEntry[]> {
   return withFallback(
     "ship log",
     async (db) => {
-      const rows = await db.shipLogEntry.findMany({
-        where: VISIBLE,
-        orderBy: [{ shippedAt: "desc" }, { createdAt: "desc" }],
-        take: 500,
-      });
-      return rows.map(toShipLogEntry);
+      // A few extra, so a busy last day is complete before it's put in version order.
+      const rows = await db.shipLogEntry.findMany({ where: VISIBLE, orderBy: [...RELEASE_ORDER], take: limit + 25 });
+      return rows.map(toShipLogEntry).sort(compareReleases).slice(0, limit);
     },
-    () =>
-      builtInShipLog
-        .filter((entry) => entry.published)
-        .sort((a, b) => b.shippedAt.localeCompare(a.shippedAt))
+    () => builtInPublished().slice(0, limit)
+  );
+}
+
+/** Every release of one product, newest first: its case study and /work/<slug>/releases. */
+export function loadProjectReleases(projectSlug: string): Promise<ShipLogEntry[]> {
+  return withFallback(
+    "project releases",
+    async (db) => {
+      const rows = await db.shipLogEntry.findMany({
+        where: { ...VISIBLE, projectSlug },
+        orderBy: [...RELEASE_ORDER],
+        take: PROJECT_RELEASES_LIMIT,
+      });
+      return rows.map(toShipLogEntry).sort(compareReleases);
+    },
+    () => builtInPublished(projectSlug).slice(0, PROJECT_RELEASES_LIMIT)
   );
 }
 

@@ -39,42 +39,48 @@ enum ProjectStatus {
 }
 
 model Project {
-  id           String        @id @default(cuid())
-  slug         String        @unique
-  name         String
-  tagline      String        @default("")
-  summary      String        @default("")
+  id                   String        @id @default(cuid())
+  slug                 String        @unique
+  name                 String
+  tagline              String        @default("")
+  summary              String        @default("")
   /// Markdown: the case study's overview.
-  body         String        @default("")
+  body                 String        @default("")
   /// Markdown: how it's built.
-  architecture String        @default("")
-  role         String        @default("")
-  status       ProjectStatus @default(BUILDING)
-  version      String?
-  startedAt    DateTime?
-  endedAt      DateTime?
-  liveUrl      String?
-  repoUrl      String?
-  docsUrl      String?
+  architecture         String        @default("")
+  role                 String        @default("")
+  status               ProjectStatus @default(BUILDING)
+  version              String?
+  startedAt            DateTime?
+  endedAt              DateTime?
+  liveUrl              String?
+  repoUrl              String?
+  docsUrl              String?
   /// What /status checks. Empty = liveUrl.
-  statusUrl    String?
-  coverImage   String?
-  images       String[]      @default([])
-  accentColor  String        @default("#7AD6FA")
-  stack        String[]      @default([])
-  highlights   String[]      @default([])
+  statusUrl            String?
+  coverImage           String?
+  images               String[]      @default([])
+  accentColor          String        @default("#7AD6FA")
+  stack                String[]      @default([])
+  highlights           String[]      @default([])
   /// [{ "label": "Commits", "value": "890+" }, …]
-  metrics      Json          @default("[]")
-  featured     Boolean       @default(false)
-  published    Boolean       @default(true)
-  sortOrder    Int           @default(0)
+  metrics              Json          @default("[]")
+  featured             Boolean       @default(false)
+  published            Boolean       @default(true)
+  sortOrder            Int           @default(0)
   /// Museum Room: show a door for this project.
-  doorEnabled  Boolean       @default(true)
+  doorEnabled          Boolean       @default(true)
   /// Where the door goes. Empty = liveUrl; no URL at all = a "Coming soon" door.
-  doorUrl      String?
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  deletedAt    DateTime?
+  doorUrl              String?
+  /// The product's public release notes feed (its /api/release-notes/all).
+  /// The daily sync copies its published notes into the ship log. Empty = no sync.
+  releaseNotesUrl      String?
+  /// The newest note the sync has copied, by the product's own clock: the
+  /// next sync only takes notes changed after it. Clear it to copy them all again.
+  releaseNotesSyncedAt DateTime?
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+  deletedAt            DateTime?
 
   @@index([published, deletedAt, sortOrder])
 }
@@ -90,12 +96,23 @@ model ShipLogEntry {
   body        String    @default("")
   url         String?
   shippedAt   DateTime  @default(now())
+  /// The product's own heading for it ("Digital Museum", "Gallery"…), from its release notes.
+  category    String    @default("")
+  /// Where it came from: "manual" (written here), "import" (a product's
+  /// Progress Timeline, `yarn releases:import`) or "sync" (a product's release notes).
+  source      String    @default("manual")
+  /// What the import and the sync match on: "timeline:v7.8" or "note:<the note's id>".
+  externalId  String?
+  /// Edited here: the sync leaves it alone from then on.
+  customized  Boolean   @default(false)
   published   Boolean   @default(true)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   deletedAt   DateTime?
 
+  @@unique([projectSlug, externalId])
   @@index([published, deletedAt, shippedAt])
+  @@index([projectSlug, published, deletedAt, shippedAt])
 }
 
 enum ExperienceKind {

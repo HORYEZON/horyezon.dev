@@ -10,7 +10,9 @@
  * doesn't stop the rest, and the answer reports each):
  *   - status:    check every product's URL and this site, and record the results;
  *   - history:   delete recorded checks older than 90 days;
- *   - assistant: delete Ask Ryan conversations older than their retention.
+ *   - assistant: delete Ask Ryan conversations older than their retention;
+ *   - releases:  copy the products' new release notes into the ship log
+ *                (lib/releases/sync.ts).
  * It answers 500 if any job failed, so a scheduler that watches status codes
  * (GitHub Actions) shows the run as failed.
  */
@@ -20,6 +22,7 @@ import { CACHE_TAGS } from "@/lib/cache-tags";
 import { getSiteSettings } from "@/lib/content";
 import { isCronAuthorized } from "@/lib/cron";
 import { env } from "@/lib/env";
+import { syncReleaseNotes } from "@/lib/releases/sync";
 import { runChecks } from "@/lib/status";
 import { pruneChecks, recordChecks } from "@/lib/status/history";
 
@@ -48,6 +51,14 @@ const JOBS: Record<string, (now: Date) => Promise<JobResult>> = {
   async assistant(now) {
     const { assistant } = await getSiteSettings();
     return { deleted: await pruneConversations(assistant.retentionDays, now), retentionDays: assistant.retentionDays };
+  },
+  async releases() {
+    const report = await syncReleaseNotes();
+    // New or changed releases show on the site now, not in 5 minutes.
+    if (report.changed) revalidateTag(CACHE_TAGS.content);
+    const failed = report.projects.filter((project) => project.error);
+    // One product being down is reported, not a failed run: the next run catches up.
+    return { ...report, ...(failed.length ? { unreachable: failed.map((project) => project.project) } : {}) };
   },
 };
 

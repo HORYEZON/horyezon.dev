@@ -14,6 +14,7 @@ import { unstable_cache } from "next/cache";
 import { CACHE_TAGS, CACHE_VERSION } from "@/lib/cache-tags";
 import {
   loadExperience,
+  loadProjectReleases,
   loadProjects,
   loadServices,
   loadShipLog,
@@ -37,7 +38,8 @@ function cached<T>(key: string, load: () => Promise<T>): () => Promise<T> {
 
 export const getSiteSettings = cached("site-settings", loadSiteSettings);
 export const getProjects = cached("projects", loadProjects);
-export const getShipLog = cached("ship-log", loadShipLog);
+/** The newest releases across every product (SHIP_LOG_LIMIT of them). */
+export const getShipLog = cached("ship-log", () => loadShipLog());
 export const getExperience = cached("experience", loadExperience);
 export const getServices = cached("services", loadServices);
 export const getSkills = cached("skills", loadSkills);
@@ -57,15 +59,21 @@ export async function getFeaturedProjects(): Promise<Project[]> {
   return featured.length > 0 ? featured : projects;
 }
 
+/** Every release of one product, newest first (cached per product). */
+export function getProjectReleases(projectSlug: string): Promise<ShipLogEntry[]> {
+  return unstable_cache(() => loadProjectReleases(projectSlug), ["project-releases", projectSlug, CACHE_VERSION], {
+    tags: [CONTENT_TAG],
+    revalidate: REVALIDATE_SECONDS,
+  })();
+}
+
 /** The newest releases, optionally for one project. */
 export async function getRecentShipLog(
   limit: number,
   projectSlug?: string
 ): Promise<ShipLogEntry[]> {
-  const entries = await getShipLog();
-  return entries
-    .filter((entry) => !projectSlug || entry.projectSlug === projectSlug)
-    .slice(0, limit);
+  const entries = projectSlug ? await getProjectReleases(projectSlug) : await getShipLog();
+  return entries.slice(0, limit);
 }
 
 /** Skills grouped under their headings, groups in first-seen order. */

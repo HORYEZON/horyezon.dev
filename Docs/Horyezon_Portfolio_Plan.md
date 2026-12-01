@@ -273,6 +273,14 @@ All four use the Arcade's shell and its server-checked scores (sessions, seeds, 
   - **Manual:** the owner can add one in the admin too.
 - **The owner's word is final:** in Admin → Ship log a synced note can be edited (then marked customised, so the sync never overwrites it), hidden, or deleted (to the Trash, and the sync remembers it and doesn't bring it back).
 - **In each app:** the What's New panel's header gets the Horyezon ring in its right corner, linking to that product's releases page on horyezon.dev. KStudio gets a What's New panel like the other two (navbar icon, the newest notes, admin to write them).
+- **As built (v0.13, horyezon.dev's side):**
+  - **Sync rules.** The rules are in `lib/releases/plan.ts`:
+    - a note naming a version *takes over* that version's imported entry, so each version shows once, in the visitor-facing words;
+    - a second note for the same version is added beside it;
+    - a version written by hand never gets a copy.
+  - **"Remembers it".** "Remembers it" is a watermark (`Project.releaseNotesSyncedAt`, the product's own clock): only notes changed since the last sync are read. A release in the Trash is skipped. One deleted for good returns only if its note changes again.
+  - **The history.** The history keeps the timelines' own headings as titles (they read as plain sentences already), so nothing was rewritten by hand.
+  - **The feed.** Each product serves `/api/release-notes/all`: `{ notes: [{ id, title, body, category, version, publishedAt, updatedAt }] }`, published notes only.
 
 ### 6.12 Marquee and modules from the other apps (D20)
 
@@ -287,7 +295,7 @@ All four use the Arcade's shell and its server-checked scores (sessions, seeds, 
 
 ### 6.5 Ship log
 
-Releases across every product, seeded with the real latest versions of kalamari.arts (v7.8), scriptovernovel.music (v6.28) and KStudio (v1.30). It's shown on the home page, on `/log` with RSS, and per project on its case study.
+Releases across every product: since v0.13 the whole history from the products' timelines (386 releases), plus the notes synced from their What's New panels (§6.11). It's shown on the home page, on `/log` (the latest 100) with RSS, per project on its case study, and in full on `/work/<slug>/releases`.
 
 ### 6.6 SEO
 

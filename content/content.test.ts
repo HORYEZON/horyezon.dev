@@ -10,6 +10,7 @@ import { ICON_NAMES } from "@/lib/icons";
 import { builtInExperience } from "./experience";
 import { builtInProjects } from "./projects";
 import { builtInServices } from "./services";
+import { builtInReleases } from "./releases";
 import { builtInShipLog } from "./ship-log";
 import { builtInSite } from "./site";
 import { builtInSkills } from "./skills";
@@ -46,6 +47,40 @@ describe("built-in content", () => {
       if (entry.projectSlug) expect(slugs.has(entry.projectSlug)).toBe(true);
       expect(Number.isNaN(Date.parse(entry.shippedAt))).toBe(false);
     }
+  });
+
+  it("the full release history: unique ids and keys, known projects, the hand-written titles win", () => {
+    const releases = builtInReleases();
+    const slugs = new Set(builtInProjects.map((p) => p.slug));
+    expect(releases.length).toBeGreaterThan(300);
+    expect(unique(releases.map((r) => r.id))).toBe(true);
+    expect(unique(releases.map((r) => `${r.projectSlug}|${r.externalId}`))).toBe(true);
+    expect(unique(releases.map((r) => `${r.projectSlug}|${r.version}`))).toBe(true);
+    for (const release of releases) {
+      expect(slugs.has(release.projectSlug!)).toBe(true);
+      expect(release.version).toMatch(/^v\d+(\.\d+)*$/);
+      expect(release.title.length).toBeGreaterThan(3);
+      expect(release.title.length).toBeLessThanOrEqual(240);
+      expect(release.externalId).toBe(`timeline:${release.version}`);
+    }
+    // Every hand-written entry is in there, with its own id and title.
+    for (const entry of builtInShipLog) {
+      const release = releases.find((r) => r.projectSlug === entry.projectSlug && r.version === entry.version);
+      expect(release).toMatchObject({ id: entry.id, title: entry.title });
+    }
+    // From the first version to the latest, for each product.
+    const versions = (slug: string) => releases.filter((r) => r.projectSlug === slug).map((r) => r.version);
+    expect(versions("kalamari-arts")).toContain("v1.0");
+    expect(versions("scriptovernovel-music")).toContain("v1.0");
+    const dates = releases.map((r) => r.shippedAt);
+    expect(dates).toEqual([...dates].sort().reverse());
+  });
+
+  it("the products with a release notes feed point at /api/release-notes/all", () => {
+    for (const project of builtInProjects) {
+      if (project.releaseNotesUrl) expect(project.releaseNotesUrl).toMatch(/^https:\/\/[^/]+\/api\/release-notes\/all$/);
+    }
+    expect(builtInProjects.filter((p) => p.releaseNotesUrl).map((p) => p.slug)).toEqual(expect.arrayContaining(["kalamari-arts", "scriptovernovel-music"]));
   });
 
   it("experience placeholders are drafts, so they never reach the site", () => {

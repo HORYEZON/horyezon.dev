@@ -29,12 +29,12 @@ A click-by-click guide to the site and its admin, written for people with no cod
 
 1. Open **Work** to see every product.
 2. The buttons above the list (**All**, **Live**, **Building**, **R&D**, **Planning**) show only the products at that stage. The number on each button is how many there are.
-3. Click a card to read its case study: what it is, the facts and numbers, how it's built, and its latest releases.
+3. Click a card to read its case study: what it is, the facts and numbers, how it's built, and its latest releases. **All … releases →** opens the product's release notes: every release from its first version to now, grouped by year, with what changed in each.
 4. **Visit …** opens the live product. **Enter its door** takes you to the product's door in the Museum Room.
 
 ### 1.3 Ship log
 
-**Ship log** lists every release of every product, newest first, grouped by month. The buttons at the top show one product's releases. To follow along in a news reader, use the **RSS feed** link.
+**Ship log** lists the latest 100 releases across the products, newest first, grouped by month. The buttons at the top show one product's releases, with a link to that product's whole history (its release notes page, also linked from the Horyezon logo in each product's "What's New" panel). To follow along in a news reader, use the **RSS feed** link.
 
 ### 1.4 Contact
 
@@ -159,7 +159,14 @@ Projects, Ship log, Experience, Services, Skills and Testimonials all work the s
 - **Projects:** the slug is the address (`/work/<slug>`). It's filled in from the name for a new project, and you can change it.
   - **Featured** puts a project on the home page.
   - **Museum Room door:** switch the door on or off, and choose where it leads. Empty means the live site; with no live site, it's a "Coming soon" door to the case study.
-- **Ship log:** add one when you ship. Pick the product, the version (`v7.9`) and a one-line "what shipped".
+- **Projects → Release notes feed:** the product's `/api/release-notes/all` (filled in for kalamari.arts and scriptovernovel.music). Once a day its published "What's New" notes are copied into the Ship log. Empty turns the copying off for that product. **Synced up to** is how far the copying has got; clear it to copy every note again.
+- **Ship log:** most of it fills itself.
+  - **The history** (every version from v1.0) came from the products' Progress Timelines and is marked *Imported (timeline)*.
+  - **New notes** you publish in a product's What's New panel arrive within a day, marked *Synced (release notes)*. A note that names a version replaces that version's imported entry, so the version shows once, in the note's words. To get them now, press **Sync release notes** at the top of the list: it says what it did for each product, and names any product it couldn't reach.
+  - **To add one by hand,** pick the product, the version (`v7.9`), optionally the part of the product (**Part of the product**, e.g. `Digital Museum`), and a one-line "what shipped".
+  - **Your edits win.** Change an imported or synced release and **Keep my edits** turns on by itself: the copying never changes it again. To hand it back, switch **Keep my edits** off and save without changing anything else; the next change to its note in the product comes through.
+  - **Deleting** works as everywhere: a release in the Trash stays there, whatever the product does. Deleted for good, it comes back only if its note is changed in the product (or if you clear **Synced up to**).
+  - After a new import (`yarn releases:import`, then `yarn db:seed`), only the versions not already in the log are added.
 - **Experience:** the four placeholders are drafts. Fill each in with the real role, school or certificate, then switch **Published** on. Delete the ones you don't need.
 - **Gear** (your setup on /gear): the MacBook is published; the chair and the mouse are drafts waiting for their real names. For each item: the name and brand, **Listed under** (the heading), a photo (a plain background works best), **Why this one** (Markdown), **Quick facts** (short chips: type one, press Enter), and **Where I bought it**: the shop's name and link (an empty link hides the button). Switch **Affiliate link** on when the link earns you a commission: the site says so beside the button. **Published** on shows it on /gear and About. The whole page can be switched off in Settings → Features → Gear & workspace.
 
@@ -238,6 +245,8 @@ The status page works on its own: products are checked when someone opens it (at
 4. **To hide the status page,** switch off **Status** in Admin → Settings → Features. Checking stops too.
 
 Admin → System shows whether `CRON_SECRET` is set. Old checks (over 90 days) delete themselves.
+
+The same scheduled run also copies the products' new release notes into the Ship log (see 2.3 → Ship log). Without `CRON_SECRET`, use **Sync release notes** in Admin → Ship log.
 
 ### 2.10 Trash, System and API docs
 

@@ -220,7 +220,7 @@ On a **private** repository, the 30-minute schedule uses about 1,440 of GitHub's
 | `yarn lint` | ESLint (`next lint`) |
 | `yarn typecheck` | `tsc --noEmit` |
 | `yarn test` | Unit tests (Vitest) |
-| `yarn check` | All of the above, in the order the pre-push rule asks for |
+| `yarn run check` | All of the above, in the order the pre-push rule asks for (`run` is needed: plain `yarn check` is yarn 1's own dependency check) |
 | `yarn format` | Prettier |
 | `yarn db:push` | Create or update the tables to match `prisma/schema.prisma` (production once Neon is connected) |
 | `yarn db:seed` | Load the built-in content into the database (only adds what's missing) |
@@ -228,6 +228,7 @@ On a **private** repository, the 30-minute schedule uses about 1,440 of GitHub's
 | `yarn db:up` / `yarn db:down` | Start / stop the local Postgres in Docker (`docker-compose.yml`) |
 | `yarn db:generate` | Regenerate the Prisma client (runs on install too) |
 | `yarn admin:password` | Make the admin password hash (and an AUTH_SECRET) |
+| `yarn releases:import` | Read every release from the sibling repos' `Docs/Progress_Timeline.md` (their `origin/main`; `git fetch` them first) into `content/release-history.json`. Then `yarn db:seed` adds the new versions |
 
 ## Project structure
 

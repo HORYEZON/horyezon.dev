@@ -111,6 +111,11 @@ export type ResourceDef = {
 const statusOptions = PROJECT_STATUSES.map((value) => ({ value, label: PROJECT_STATUS_META[value].label }));
 const kindOptions = EXPERIENCE_KINDS.map((value) => ({ value, label: EXPERIENCE_KIND_LABEL[value] }));
 const iconOptions = ICON_NAMES.map((value) => ({ value, label: value }));
+const releaseSourceOptions = [
+  { value: "manual", label: "Written here" },
+  { value: "import", label: "Imported (timeline)" },
+  { value: "sync", label: "Synced (release notes)" },
+];
 const published: Field = { name: "published", label: "Published", type: "boolean", help: "Off keeps it as a draft: saved, but not on the site." };
 
 export const RESOURCES: ResourceDef[] = [
@@ -126,6 +131,7 @@ export const RESOURCES: ResourceDef[] = [
       ["Links", ["liveUrl", "repoUrl", "docsUrl", "statusUrl"]],
       ["Look", ["accentColor", "coverImage", "images"]],
       ["Museum Room door", ["doorEnabled", "doorUrl"]],
+      ["Release notes", ["releaseNotesUrl", "releaseNotesSyncedAt"]],
     ],
     fields: [
       { name: "name", label: "Name", type: "text", required: true, max: 120 },
@@ -153,6 +159,20 @@ export const RESOURCES: ResourceDef[] = [
       { name: "images", label: "Gallery", type: "images" },
       { name: "doorEnabled", label: "Has a door in the Museum Room", type: "boolean" },
       { name: "doorUrl", label: "Door leads to", type: "url", nullable: true, help: "Empty = the live site. No live site = a “Coming soon” door to the case study." },
+      {
+        name: "releaseNotesUrl",
+        label: "Release notes feed",
+        type: "url",
+        nullable: true,
+        help: "The product's /api/release-notes/all. Every day its published “What's New” notes are copied into the Ship log, and /work/<slug>/releases lists them all. Empty = no copies.",
+      },
+      {
+        name: "releaseNotesSyncedAt",
+        label: "Synced up to",
+        type: "date",
+        nullable: true,
+        help: "The newest note copied so far; the next sync takes only notes changed after it. Clear it to copy every note again (a note you deleted for good comes back).",
+      },
     ],
     columns: ["name", "status", "version", "featured"],
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
@@ -168,25 +188,38 @@ export const RESOURCES: ResourceDef[] = [
     model: "shipLogEntry",
     label: "Ship log",
     singular: "Release",
-    description: "Releases across the products: the home page, /log, the RSS feed and each case study.",
-    sections: [["Release", ["projectSlug", "version", "shippedAt", "title", "body", "url", "published"]]],
+    description: "Releases across the products: the home page, /log, the RSS feed, each case study and its release notes page. The products' published notes are copied here every day.",
+    sections: [
+      ["Release", ["projectSlug", "version", "shippedAt", "category", "title", "body", "url", "published"]],
+      ["Where it came from", ["source", "customized"]],
+    ],
     fields: [
       { name: "projectSlug", label: "Product", type: "project", nullable: true, half: true },
       { name: "version", label: "Version", type: "text", max: 20, half: true, placeholder: "v7.9" },
       { name: "shippedAt", label: "Shipped on", type: "date", required: true, half: true },
+      { name: "category", label: "Part of the product", type: "text", max: 40, half: true, placeholder: "Digital Museum", help: "Optional. Synced notes bring their own." },
       { name: "title", label: "What shipped", type: "text", required: true, max: 240 },
       { name: "body", label: "Details", type: "markdown", max: 5000, help: "Optional." },
       { name: "url", label: "Link", type: "url", nullable: true, help: "Optional: release notes, a PR, a post." },
       published,
+      { name: "source", label: "Came from", type: "select", options: releaseSourceOptions, readOnly: true, half: true },
+      {
+        name: "customized",
+        label: "Keep my edits",
+        type: "boolean",
+        help: "On: the daily sync leaves this release alone. Turns on by itself when you change an imported or synced release; switch it off (and change nothing else) to let the product's note update it again.",
+      },
     ],
-    columns: ["title", "projectSlug", "version", "shippedAt"],
+    columns: ["title", "projectSlug", "version", "shippedAt", "source"],
     orderBy: [{ shippedAt: "desc" }, { createdAt: "desc" }],
     sortable: false,
     publishable: true,
     creatable: true,
-    search: ["title", "version", "projectSlug"],
+    search: ["title", "version", "projectSlug", "category"],
+    // The hand-written list only: the full history (content/releases.ts) is
+    // swapped in on the server (lib/admin/data.ts), not shipped to the browser.
     builtIn: () => builtInShipLog,
-    publicHref: () => "/log",
+    publicHref: (row) => (row.projectSlug ? `/work/${String(row.projectSlug)}/releases` : "/log"),
   },
   {
     key: "experience",
