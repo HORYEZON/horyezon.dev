@@ -173,7 +173,22 @@ cp .env.example .env    # optional — the site runs with nothing set
 yarn dev                # http://localhost:3000
 ```
 
-Nothing in `.env` is required. Without a database the site serves the built-in content, and each feature explains what it needs. The full setup (Neon, R2, admin password, Groq, Vercel) is in the plan doc's §10 and will move into this README as the phases land.
+Nothing in `.env` is required. Without a database the site serves the built-in content, and each feature explains what it needs. To put it online, follow **Going live** below.
+
+### Going live
+
+In this order; each step works without the ones after it.
+
+1. **Vercel:** import `HORYEZON/horyezon.dev` (Framework: Next.js; `vercel.json` puts it in `sin1`, Singapore). Add the domain `horyezon.dev` under Settings → Domains and point its DNS where Vercel says. Set `NEXT_PUBLIC_SITE_URL` = `https://horyezon.dev`.
+2. **Neon** (the database): `DATABASE_URL` (pooled) and `DIRECT_URL` (direct), then once, from a computer: `yarn db:push && yarn db:seed` ("Connecting Neon" below). The seed brings every built-in project, all 386 releases, the four merch designs and the rest.
+3. **The admin:** `yarn admin:password` gives `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH` and `AUTH_SECRET` ("Setting up the admin" above).
+4. **Uploads (Cloudflare R2):** `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL`. Without them, images are pasted as links.
+5. **Ask Ryan:** `GROQ_API_KEY` ("Connecting Groq" below). Without it, Ask Ryan gives its saved answers.
+6. **The scheduled jobs** (status history, release notes sync): `CRON_SECRET`, plus the GitHub secrets `SITE_URL` and `CRON_SECRET` for runs every 30 minutes ("Status checks" below).
+7. **Optional:** `RESEND_API_KEY`, `CONTACT_FROM_EMAIL` and `CONTACT_NOTIFY_EMAIL` (an email for each contact message), `API_SECRET_KEY` (scripts and CI), `IP_HASH_SALT`.
+8. **In the products:** once horyezon.dev answers, set `NEXT_PUBLIC_HORYEZON_URL` = `https://horyezon.dev` in the kalamari.arts and scriptovernovel.music Vercel projects and redeploy: their What's New panels then show the Horyezon logo, leading to `/work/<slug>/releases` here.
+
+Admin → Dashboard's **Setup** list shows each of these as OK, Off or Error.
 
 ### Content and the database
 
@@ -301,7 +316,28 @@ public/fonts/         Space Grotesk .ttf (share cards, museum signs)
 
 ## Lighthouse notes
 
-Measured on a production build (`yarn build && yarn start`), Lighthouse 12, mobile, two runs each (v0.3):
+**v1.0 sweep** (Lighthouse 12.8.2, mobile, production build, every public page; the visitor count's request blocked so runs aren't counted):
+
+| Page | Performance | Accessibility | Best Practices | SEO |
+| --- | --- | --- | --- | --- |
+| `/` | 98 | 100 | 100 | 100 |
+| `/work` | 97 | 100 | 100 | 100 |
+| `/work/kalamari-arts` | 96 | 100 | 100 | 100 |
+| `/work/kalamari-arts/releases` (199 releases, pages) | 97 | 100 | 100 | 100 |
+| `/log` (pages and dates) | 97–98 | 100 | 100 | 100 |
+| `/about` | 98 | 100 | 100 | 100 |
+| `/contact` | 96 | 100 | 100 | 100 |
+| `/play`, `/play/guess-logo` | 97 | 100 | 100 | 100 |
+| `/gear`, `/merch`, `/status`, `/museum` | 98 | 100 | 100 | 100 |
+
+Fixed in the sweep:
+
+- the pager's "Newer" on the first page (drawn faint) failed contrast, so it's now kept for the layout but not drawn;
+- metadata in the `<head>` for every visitor (`htmlLimitedBots: /.*/` in `next.config.ts`). Pages that read their address (`/log`, the release notes) otherwise had their description streamed in after the first bytes, which Lighthouse saw on some runs and not others.
+
+**Known (not scored):** those same address-driven pages are sent with `Cache-Control: no-store` by Next, so the browser's back/forward cache doesn't keep them. Back still works; it asks the server again.
+
+Earlier measurements, two runs each (v0.3 onwards):
 
 | Page | Performance | Accessibility | Best Practices | SEO |
 | --- | --- | --- | --- | --- |

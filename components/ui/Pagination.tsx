@@ -34,7 +34,7 @@ const control =
   "inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-md border px-2 font-mono text-xs transition-colors hover:border-line-strong hover:text-fg";
 const current = "border-fg bg-fg text-bg hover:text-bg";
 const idle = "text-muted";
-const off = "pointer-events-none opacity-40";
+const off = "pointer-events-none";
 
 export function Pagination({
   page,
@@ -68,10 +68,11 @@ export function Pagination({
   ) => {
     const classes = cn(control, isCurrent ? current : idle, disabled && off);
     const aria = { "aria-label": label, "aria-current": isCurrent ? currentKind : undefined };
-    // Nothing to go to (Newer on the first page): shown for the layout, hidden from screen readers.
+    // Nothing to go to (Newer on the first page): its space is kept so the
+    // row doesn't jump, but it isn't drawn or read out.
     if (disabled) {
       return (
-        <span className={classes} aria-hidden="true">
+        <span className={cn(classes, "invisible")} aria-hidden="true">
           {children}
         </span>
       );

@@ -54,6 +54,13 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // The pages that read their address (/log, release notes: ?page=, ?from=)
+  // render per request, and Next would stream their <title>, description and
+  // canonical into the page after the first bytes for everyone but known
+  // crawlers. Every visitor gets them in the <head> instead: what a browser,
+  // a link preview and a crawler read is the same. It costs only the time to
+  // read the address and the cached content first.
+  htmlLimitedBots: /.*/,
   experimental: {
     // Puts the (small, purged) stylesheet inside the HTML instead of a
     // separate render-blocking request: about 130–270ms off the first paint
