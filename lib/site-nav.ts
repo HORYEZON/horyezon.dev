@@ -15,7 +15,7 @@ export type NavItem = { href: string; label: string; feature?: FeatureKey; descr
 export const PRIMARY_NAV: NavItem[] = [
   { href: "/work", label: "Work", description: "Every product, with case studies" },
   { href: "/museum", label: "Museum", feature: "museum", description: "Walk the room, open a product's door" },
-  { href: "/play", label: "Arcade", feature: "arcade", description: "Four DevOps-flavoured games" },
+  { href: "/play", label: "Arcade", feature: "arcade", description: "Eight games about the craft" },
   { href: "/log", label: "Ship log", description: "Every release, across the products" },
   { href: "/about", label: "About", description: "Bio, experience and stack" },
 ];

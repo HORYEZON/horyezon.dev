@@ -256,6 +256,36 @@ function ImageInput({
   );
 }
 
+// ─── Read-only facts ──────────────────────────────────────────────────────────
+
+type ReviewItem = { label?: string; value?: string; note?: string; good?: boolean };
+
+/** A JSON object shown as facts: plain values as a line, a `review` list as rows. */
+function DetailsView({ value }: { value: unknown }) {
+  const details = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
+  const plain = Object.entries(details).filter(([, v]) => typeof v === "string" || typeof v === "number");
+  const review = Array.isArray(details.review) ? (details.review as ReviewItem[]) : [];
+  if (!plain.length && !review.length) return <p className="text-sm text-subtle">Nothing more was kept for this round.</p>;
+  return (
+    <div className="space-y-3">
+      {plain.length ? <p className="font-mono text-xs text-muted">{plain.map(([k, v]) => `${k} ${v}`).join(" · ")}</p> : null}
+      {review.length ? (
+        <ul className="space-y-2">
+          {review.map((line, i) => (
+            <li key={i} className={cn("rounded-lg border px-3 py-2 text-sm", line.good ? "border-ok/40" : "")}>
+              <span className="flex flex-wrap justify-between gap-x-3">
+                <span className="font-medium">{line.label}</span>
+                <span className="font-mono text-xs text-muted">{line.value}</span>
+              </span>
+              {line.note ? <span className="mt-1 block whitespace-pre-wrap text-xs text-subtle">{line.note}</span> : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
 // ─── The switch ───────────────────────────────────────────────────────────────
 
 export function FieldInput({ field, value, onChange, disabled, uploadsEnabled, folder, projects = [], describedBy }: FieldInputProps) {
@@ -309,6 +339,8 @@ export function FieldInput({ field, value, onChange, disabled, uploadsEnabled, f
       return <TagsInput id={id} value={arr(value).map(str)} onChange={onChange} disabled={common.disabled} />;
     case "list":
       return <ListInput id={id} value={arr(value).map(str)} onChange={onChange} disabled={common.disabled} describedBy={describedBy} />;
+    case "details":
+      return <DetailsView value={value} />;
     case "metrics":
       return <MetricsInput value={arr(value) as Array<{ label: string; value: string }>} onChange={onChange} disabled={common.disabled} />;
     case "image":

@@ -20,6 +20,8 @@ function emptyValue(field: Field): unknown {
     case "images":
     case "metrics":
       return [];
+    case "details":
+      return {};
     case "color":
       return "#7AD6FA";
     case "select":

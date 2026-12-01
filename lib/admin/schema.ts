@@ -46,6 +46,9 @@ function optional(field: Field, schema: ZodTypeAny): ZodTypeAny {
 
 export function fieldSchema(field: Field): ZodTypeAny {
   switch (field.type) {
+    case "details":
+      // Read-only: never written from a form.
+      return z.unknown();
     case "text":
       return textSchema(field, 300);
     case "textarea":

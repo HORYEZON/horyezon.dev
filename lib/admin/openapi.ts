@@ -36,6 +36,8 @@ function fieldToSchema(field: Field): OpenAPIV3.SchemaObject {
     case "list":
     case "images":
       return base({ type: "array", items: { type: "string" } });
+    case "details":
+      return base({ type: "object", additionalProperties: true });
     case "metrics":
       return base({
         type: "array",

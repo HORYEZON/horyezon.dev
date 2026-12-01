@@ -187,7 +187,7 @@ const gameParam: OpenAPIV3.ParameterObject = {
   name: "game",
   in: "path",
   required: true,
-  schema: { type: "string", enum: ["pipeline-fix", "log-hunt", "pod-packer", "code-sprint"] },
+  schema: { type: "string", enum: ["pipeline-fix", "log-hunt", "pod-packer", "code-sprint", "guess-logo", "stack-sort", "pick-stack", "in-order"] },
 };
 
 const gamePaths: OpenAPIV3.PathsObject = {
@@ -196,7 +196,7 @@ const gamePaths: OpenAPIV3.PathsObject = {
       tags: ["Arcade"],
       summary: "Start a round",
       description:
-        "Creates a server-side session. Answers `{ sessionId, seed }`; Log Hunt answers `{ sessionId, rounds }` instead and keeps its answer key on the server. 503 without a database (the browser then plays offline). Rate limit: 30 a minute.",
+        "Creates a server-side session. Answers `{ sessionId, seed }`. Log Hunt and Guess the Logo answer `{ sessionId, rounds }` and Where Does It Belong? `{ sessionId, items }` instead, and keep their answer keys on the server. Without a database: 503 (the browser plays offline), except the two logo games, which answer `{ sessionId: null, rounds|items, answers }` so the browser can play and score them itself. Rate limit: 30 a minute.",
       parameters: [gameParam],
       responses: {
         "200": { description: "The session", content: { "application/json": { schema: { type: "object", properties: { sessionId: { type: "string" }, seed: { type: "integer" }, rounds: { type: "array", items: { type: "object" } } } } } } },
@@ -209,8 +209,8 @@ const gamePaths: OpenAPIV3.PathsObject = {
   "/games/{game}/answer": {
     post: {
       tags: ["Arcade"],
-      summary: "Log Hunt: judge one pick",
-      description: "Rounds in order, once each. `line` −1 means the round's time ran out.",
+      summary: "Log Hunt and Guess the Logo: judge one pick",
+      description: "Rounds in order, once each. `line` is the pick's index (the log line, or the name); −1 means the round's time ran out.",
       parameters: [gameParam],
       requestBody: {
         required: true,
@@ -228,14 +228,14 @@ const gamePaths: OpenAPIV3.PathsObject = {
       tags: ["Arcade"],
       summary: "Finish a round and post the score",
       description:
-        "`answer` per game: Pipeline Fix `{ turns: number[][] }` (taps per cell, per board), Pod Packer `{ placements: Record<podId, nodeId>[] }`, Code Sprint `{ typed: string }`, Log Hunt `{}` (its picks are already on the server). The server rebuilds the puzzle from the session's seed, verifies the answer, times the round itself, then saves the score. Rate limit: 20 a minute.",
+        "`answer` per game: Pipeline Fix `{ turns: number[][] }` (taps per cell, per board), Pod Packer `{ placements: Record<podId, nodeId>[] }`, Code Sprint `{ typed: string }`, Log Hunt and Guess the Logo `{}` (their picks are already on the server), Where Does It Belong? `{ placements: Record<slug, \"frontend\"|\"backend\"|\"database\"|\"devops\"> }`, Pick the Stack `{ picks: number[5], reasons?: string[] }` (each reason ≤ 400 characters, graded 0–3 by the AI, or a flat 1 for a real sentence without it), Put It in Order `{ orders: string[][4] }`. The server rebuilds the puzzle from the session's seed, verifies the answer, times the round itself, then saves the score; Pick the Stack and Where Does It Belong? also answer a `review`. Rate limit: 20 a minute.",
       parameters: [gameParam],
       requestBody: {
         required: true,
         content: { "application/json": { schema: { type: "object", required: ["sessionId", "name"], properties: { sessionId: { type: "string" }, name: { type: "string", description: "2–16 letters, numbers, spaces, . _ -" }, answer: { type: "object" } } } } },
       },
       responses: {
-        "200": { description: "Saved", content: { "application/json": { schema: { type: "object", properties: { score: { type: "integer" }, rank: { type: "integer" }, details: { type: "object" } } } } } },
+        "200": { description: "Saved", content: { "application/json": { schema: { type: "object", properties: { score: { type: "integer" }, rank: { type: "integer" }, details: { type: "object" }, review: { type: "array", items: { type: "object", properties: { label: { type: "string" }, value: { type: "string" }, note: { type: "string" }, good: { type: "boolean" } } } } } } } } },
         "400": errorResponse("Bad name or answer shape"),
         "409": errorResponse("Already submitted"),
         "410": errorResponse("Session timed out"),

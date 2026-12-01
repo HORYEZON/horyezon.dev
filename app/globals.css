@@ -150,6 +150,135 @@
 }
 
 /*
+ * The Arcade's preview reels (components/games/GamePreviewReel.tsx): 6-second
+ * loops whose last frame is the settled scene, so reduced motion (which runs
+ * each animation once, instantly) shows that. `reel-hover-only` reels wait
+ * for a pointer on devices that have one, showing their settled scene (the
+ * pieces' own styles) like a video's poster until then.
+ */
+.reel * {
+  animation-duration: 6s;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+  animation-timing-function: ease-in-out;
+}
+@media (hover: hover) {
+  .group:not(:hover):not(:focus-within) .reel-hover-only * {
+    animation: none;
+  }
+}
+.reel-progress {
+  width: 0;
+  animation-name: reel-progress;
+  animation-timing-function: linear;
+}
+.reel-turn {
+  animation-name: reel-turn;
+}
+.reel-glow {
+  animation-name: reel-glow;
+}
+.reel-scan {
+  animation-name: reel-scan;
+}
+.reel-flag {
+  animation-name: reel-flag;
+}
+.reel-drop {
+  animation-name: reel-drop;
+}
+.reel-fill {
+  width: var(--w, 60%);
+  animation-name: reel-fill;
+}
+.reel-type {
+  animation-name: reel-type;
+  animation-timing-function: steps(31, end);
+}
+.reel-focus {
+  animation-name: reel-focus;
+}
+.reel-pick {
+  animation-name: reel-pick;
+}
+.reel-fly {
+  animation-name: reel-fly;
+}
+.reel-pop {
+  animation-name: reel-pop;
+}
+.reel-swap-down {
+  animation-name: reel-swap-down, reel-settle;
+}
+.reel-swap-up {
+  animation-name: reel-swap-up, reel-settle;
+}
+.reel-settle:not(.reel-swap-down):not(.reel-swap-up) {
+  animation-name: reel-settle;
+}
+@keyframes reel-progress {
+  from { width: 0; }
+  to { width: 100%; }
+}
+@keyframes reel-turn {
+  0%, 15% { transform: rotate(90deg); }
+  30%, 100% { transform: rotate(0deg); }
+}
+@keyframes reel-glow {
+  0%, 55% { color: rgb(255 255 255 / 0.7); border-color: rgb(255 255 255 / 0.2); }
+  65%, 100% { color: rgb(var(--accent)); border-color: rgb(var(--accent) / 0.6); box-shadow: 0 0 12px rgb(var(--accent) / 0.25); }
+}
+@keyframes reel-scan {
+  0% { transform: translateY(0); }
+  50%, 100% { transform: translateY(300%); }
+}
+@keyframes reel-flag {
+  0%, 50% { background: transparent; color: inherit; }
+  58%, 100% { background: rgb(var(--down) / 0.25); color: #fff; }
+}
+@keyframes reel-drop {
+  0%, 10% { transform: translateY(-48px); opacity: 0; }
+  30%, 100% { transform: translateY(0); opacity: 1; }
+}
+@keyframes reel-fill {
+  0%, 15% { width: 8%; }
+  45%, 100% { width: var(--w, 60%); }
+}
+@keyframes reel-type {
+  0%, 5% { width: 0; }
+  70%, 100% { width: 100%; }
+}
+@keyframes reel-focus {
+  0% { filter: blur(10px) grayscale(1); opacity: 0.5; transform: scale(0.9); }
+  45%, 100% { filter: none; opacity: 1; transform: scale(1); }
+}
+@keyframes reel-pick {
+  0%, 55% { background: transparent; border-color: rgb(255 255 255 / 0.15); }
+  65%, 100% { background: rgb(var(--ok) / 0.18); border-color: rgb(var(--ok) / 0.7); }
+}
+@keyframes reel-fly {
+  0%, 8% { transform: translate(var(--fx, 0), -70px) scale(0.8); opacity: 0; }
+  35%, 100% { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+@keyframes reel-pop {
+  0%, 62% { transform: scale(0); }
+  72% { transform: scale(1.25); }
+  80%, 100% { transform: scale(1); }
+}
+@keyframes reel-swap-down {
+  0%, 25% { transform: translateY(0); }
+  45%, 100% { transform: translateY(calc(100% + 0.375rem)); }
+}
+@keyframes reel-swap-up {
+  0%, 25% { transform: translateY(0); }
+  45%, 100% { transform: translateY(calc(-100% - 0.375rem)); }
+}
+@keyframes reel-settle {
+  0%, 55% { border-color: rgb(255 255 255 / 0.15); }
+  65%, 100% { border-color: rgb(var(--ok) / 0.7); background: rgb(var(--ok) / 0.12); }
+}
+
+/*
  * The Entrance (components/entrance): hidden unless the <head> script
  * (lib/entrance.ts) decided, before the first paint, that it's due.
  */

@@ -5,43 +5,63 @@
  * Online: the server starts a session, judges, times and scores (see
  * lib/games/server.ts), and the score goes on the leaderboard.
  * Offline (no database yet): the same game runs from a local seed and is
- * scored in the browser with the same functions, but isn't saved.
+ * scored in the browser with the same functions, but isn't saved. The logo
+ * games need drawings only the server has, so their start still answers
+ * offline, with the round and its key (sessionId null).
  *
  * Your name and best score are remembered in this browser (localStorage).
+ *
+ * Each game's code (and the offline scoring) is downloaded only when that
+ * game starts: the page itself carries just this shell, the rules and the
+ * preview reel.
  */
 "use client";
 
 import { Play, RotateCcw, Trophy } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import type { GameInfo } from "@/lib/games/catalog";
-import { scoreSprint, snippetFor } from "@/lib/games/codesprint";
-import { generateLogHunt, scoreLogHunt, type PublicLogRound } from "@/lib/games/loghunt";
+import type { PublicLogRound } from "@/lib/games/loghunt";
+import type { Domain, PublicGuessRound, SortItem } from "@/lib/games/logoquiz";
 import { NAME_RULE, cleanPlayerName } from "@/lib/games/names";
-import { generatePipelineGame, scorePipeline } from "@/lib/games/pipeline";
-import { scorePodPacker, type Placement } from "@/lib/games/podpacker";
+import type { Placement } from "@/lib/games/podpacker";
 import { newSeed } from "@/lib/games/random";
-import { CodeSprintGame } from "./CodeSprintGame";
-import { LogHuntGame } from "./LogHuntGame";
-import { PipelineGame } from "./PipelineGame";
-import { PodPackerGame } from "./PodPackerGame";
+import type { ReviewLine } from "@/lib/games/review";
+import { cn } from "@/lib/utils";
+
+const loading = () => <p className="py-16 text-center font-mono text-sm text-subtle">Loading the game…</p>;
+const PipelineGame = dynamic(() => import("./PipelineGame").then((m) => m.PipelineGame), { ssr: false, loading });
+const LogHuntGame = dynamic(() => import("./LogHuntGame").then((m) => m.LogHuntGame), { ssr: false, loading });
+const PodPackerGame = dynamic(() => import("./PodPackerGame").then((m) => m.PodPackerGame), { ssr: false, loading });
+const CodeSprintGame = dynamic(() => import("./CodeSprintGame").then((m) => m.CodeSprintGame), { ssr: false, loading });
+const GuessLogoGame = dynamic(() => import("./GuessLogoGame").then((m) => m.GuessLogoGame), { ssr: false, loading });
+const StackSortGame = dynamic(() => import("./StackSortGame").then((m) => m.StackSortGame), { ssr: false, loading });
+const PickStackGame = dynamic(() => import("./PickStackGame").then((m) => m.PickStackGame), { ssr: false, loading });
+const InOrderGame = dynamic(() => import("./InOrderGame").then((m) => m.InOrderGame), { ssr: false, loading });
 
 type Session = {
   /** null = offline (not saved). */
   id: string | null;
   seed: number;
   rounds?: PublicLogRound[];
-  /** Offline Log Hunt only: the answer key lives here instead of the server. */
+  guessRounds?: PublicGuessRound[];
+  items?: SortItem[];
+  /** Offline only: the answer key lives here instead of on the server. */
   answers?: number[];
+  sortAnswers?: Record<string, Domain>;
   startedAt: number;
 };
 
-type Result = { score: number; rank?: number; details?: Record<string, string | number>; offline: boolean };
+type StartBody = { sessionId: string | null; seed?: number; rounds?: unknown[]; items?: SortItem[]; answers?: number[] | Record<string, Domain> };
+
+type Result = { score: number; rank?: number; details?: Record<string, string | number>; review?: ReviewLine[]; offline: boolean };
 
 type Phase = "intro" | "starting" | "playing" | "submitting" | "result";
 
-export function GameShell({ game }: { game: GameInfo }) {
+/** `preview`: the game's preview reel, shown with the rules before Start (rendered on the server). */
+export function GameShell({ game, preview }: { game: GameInfo; preview?: React.ReactNode }) {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("intro");
   const [name, setName] = useState("");
@@ -73,11 +93,17 @@ export function GameShell({ game }: { game: GameInfo }) {
         // No database: play offline with a local seed.
         const seed = newSeed();
         const offline: Session = { id: null, seed, startedAt: Date.now() };
-        if (game.id === "log-hunt") Object.assign(offline, generateLogHunt(seed));
+        if (game.id === "log-hunt") Object.assign(offline, (await import("@/lib/games/loghunt")).generateLogHunt(seed));
         setSession(offline);
       } else if (response.ok) {
-        const body = (await response.json()) as { sessionId: string; seed?: number; rounds?: PublicLogRound[] };
-        setSession({ id: body.sessionId, seed: body.seed ?? 0, rounds: body.rounds, startedAt: Date.now() });
+        const body = (await response.json()) as StartBody;
+        const next: Session = { id: body.sessionId, seed: body.seed ?? 0, items: body.items, startedAt: Date.now() };
+        if (game.id === "guess-logo") next.guessRounds = body.rounds as PublicGuessRound[];
+        else next.rounds = body.rounds as PublicLogRound[] | undefined;
+        // An offline logo round comes with its key.
+        if (Array.isArray(body.answers)) next.answers = body.answers;
+        else if (body.answers) next.sortAnswers = body.answers;
+        setSession(next);
       } else {
         const body = (await response.json().catch(() => ({}))) as { error?: string };
         throw new Error(body.error ?? "Couldn't start the game.");
@@ -117,25 +143,44 @@ export function GameShell({ game }: { game: GameInfo }) {
     }
   }
 
-  /** Offline: the same scoring the server uses, on browser time. */
-  function scoreLocally(answer: unknown): number {
+  /** Offline: the same scoring the server uses, on browser time (each game's module loaded as needed). */
+  async function scoreLocally(answer: unknown): Promise<number> {
     const seconds = (Date.now() - session!.startedAt) / 1000;
+    const seed = session!.seed;
     switch (game.id) {
-      case "pipeline-fix":
-        return scorePipeline(generatePipelineGame(session!.seed), (answer as { turns: number[][] }).turns, seconds);
+      case "pipeline-fix": {
+        const { generatePipelineGame, scorePipeline } = await import("@/lib/games/pipeline");
+        return scorePipeline(generatePipelineGame(seed), (answer as { turns: number[][] }).turns, seconds);
+      }
       case "pod-packer":
-        return scorePodPacker(3, seconds);
-      case "code-sprint":
-        return scoreSprint(snippetFor(session!.seed).code, (answer as { typed: string }).typed, seconds).score;
+        return (await import("@/lib/games/podpacker")).scorePodPacker(3, seconds);
+      case "code-sprint": {
+        const { scoreSprint, snippetFor } = await import("@/lib/games/codesprint");
+        return scoreSprint(snippetFor(seed).code, (answer as { typed: string }).typed, seconds).score;
+      }
       case "log-hunt":
-        return scoreLogHunt(correct.current, seconds);
+        return (await import("@/lib/games/loghunt")).scoreLogHunt(correct.current, seconds);
+      case "guess-logo":
+        return (await import("@/lib/games/logoquiz")).scoreGuessLogo(correct.current, seconds);
+      case "stack-sort":
+        return (await import("@/lib/games/logoquiz")).scoreStackSort((answer as { placements: Record<string, string> }).placements, session!.sortAnswers ?? {}, seconds).score;
+      case "pick-stack": {
+        // Offline there's no AI: a real sentence earns the flat 1.
+        const { generatePickStack, isRealReason, scorePickStack } = await import("@/lib/games/pickstack");
+        const { picks, reasons } = answer as { picks: number[]; reasons: string[] };
+        return scorePickStack(generatePickStack(seed), picks, reasons.map((r) => (isRealReason(r) ? 1 : 0))).score;
+      }
+      case "in-order": {
+        const { generateInOrder, scoreInOrder } = await import("@/lib/games/inorder");
+        return scoreInOrder(generateInOrder(seed), (answer as { orders: string[][] }).orders, seconds).score;
+      }
     }
   }
 
   async function finish(answer: unknown) {
     if (!session) return;
     if (session.id === null) {
-      const score = scoreLocally(answer);
+      const score = await scoreLocally(answer);
       remember(score);
       setResult({ score, offline: true });
       setPhase("result");
@@ -167,6 +212,10 @@ export function GameShell({ game }: { game: GameInfo }) {
         {game.id === "log-hunt" ? <LogHuntGame rounds={session.rounds!} judge={judge} onDone={() => finish({})} /> : null}
         {game.id === "pod-packer" ? <PodPackerGame seed={session.seed} onDone={(placements: Placement[]) => finish({ placements })} /> : null}
         {game.id === "code-sprint" ? <CodeSprintGame seed={session.seed} onDone={(typed) => finish({ typed })} /> : null}
+        {game.id === "guess-logo" ? <GuessLogoGame rounds={session.guessRounds!} judge={judge} onDone={() => finish({})} /> : null}
+        {game.id === "stack-sort" ? <StackSortGame items={session.items!} onDone={(placements) => finish({ placements })} /> : null}
+        {game.id === "pick-stack" ? <PickStackGame seed={session.seed} onDone={(answer) => finish(answer)} /> : null}
+        {game.id === "in-order" ? <InOrderGame seed={session.seed} onDone={(orders) => finish({ orders })} /> : null}
         {session.id === null ? <p className="mt-4 text-center font-mono text-[11px] text-subtle">offline round: scores aren&apos;t saved yet</p> : null}
       </div>
     );
@@ -190,6 +239,19 @@ export function GameShell({ game }: { game: GameInfo }) {
               .join(" · ")}
           </p>
         ) : null}
+        {result.review?.length ? (
+          <ul className="mt-6 w-full max-w-xl space-y-2 text-left text-sm">
+            {result.review.map((line) => (
+              <li key={line.label} className={cn("rounded-xl border px-3 py-2", line.good ? "border-ok/40" : "border-line")}>
+                <span className="flex flex-wrap justify-between gap-x-3">
+                  <span className="font-medium">{line.label}</span>
+                  <span className={cn("font-mono text-xs", line.good ? "text-ok" : "text-muted")}>{line.value}</span>
+                </span>
+                {line.note ? <span className="mt-0.5 block text-xs text-subtle">{line.note}</span> : null}
+              </li>
+            ))}
+          </ul>
+        ) : null}
         {result.offline ? <p className="mt-3 text-xs text-subtle">Played offline: the leaderboard opens once the database is connected.</p> : null}
         {best !== null ? <p className="mt-1 text-xs text-subtle">Your best: {best.toLocaleString("en-US")}</p> : null}
         <Button className="mt-8" onClick={() => setPhase("intro")}>
@@ -202,6 +264,7 @@ export function GameShell({ game }: { game: GameInfo }) {
   // Intro
   return (
     <div className="mx-auto max-w-md py-6">
+      {preview ? <div className="mb-6">{preview}</div> : null}
       <ol className="space-y-2 text-sm text-muted">
         {game.rules.map((rule, i) => (
           <li key={rule} className="flex gap-3">
