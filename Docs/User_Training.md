@@ -29,12 +29,19 @@ A click-by-click guide to the site and its admin, written for people with no cod
 
 1. Open **Work** to see every product.
 2. The buttons above the list (**All**, **Live**, **Building**, **R&D**, **Planning**) show only the products at that stage. The number on each button is how many there are.
-3. Click a card to read its case study: what it is, the facts and numbers, how it's built, and its latest releases. **All … releases →** opens the product's release notes: every release from its first version to now, grouped by year, with what changed in each.
+3. Click a card to read its case study: what it is, the facts and numbers, how it's built, and its latest releases. **All … releases →** opens the product's release notes: every release from its first version to now, with what changed in each, a page at a time. The year buttons show one year; **From** and **To** pick any dates (type one, or click the calendar); **Per page** shows 5, 10 or 20.
 4. **Visit …** opens the live product. **Enter its door** takes you to the product's door in the Museum Room.
 
 ### 1.3 Ship log
 
-**Ship log** lists the latest 100 releases across the products, newest first, grouped by month. The buttons at the top show one product's releases, with a link to that product's whole history (its release notes page, also linked from the Horyezon logo in each product's "What's New" panel). To follow along in a news reader, use the **RSS feed** link.
+**Ship log** lists every release across the products, newest first, grouped by month, 10 to a page.
+
+- **The product buttons** show one product's releases, with a link to its release notes page (the notes in full; also where the Horyezon logo in each product's "What's New" panel leads).
+- **From** and **To** narrow it to dates: type a date or pick one on the calendar. Either can stay empty ("since…", "up to…"). **Clear dates** shows everything again.
+- **Newer / Older** and the page numbers move through the pages; **Per page** shows 5, 10 or 20.
+- Every choice is in the page's address, so a filtered view can be bookmarked or shared.
+
+To follow along in a news reader, use the **RSS feed** link.
 
 ### 1.4 Contact
 
@@ -167,6 +174,7 @@ Projects, Ship log, Experience, Services, Skills and Testimonials all work the s
   - **Your edits win.** Change an imported or synced release and **Keep my edits** turns on by itself: the copying never changes it again. To hand it back, switch **Keep my edits** off and save without changing anything else; the next change to its note in the product comes through.
   - **Deleting** works as everywhere: a release in the Trash stays there, whatever the product does. Deleted for good, it comes back only if its note is changed in the product (or if you clear **Synced up to**).
   - After a new import (`yarn releases:import`, then `yarn db:seed`), only the versions not already in the log are added.
+  - **The list** shows 10 releases a page; **Per page** switches to 5 or 20, and your choice is remembered on this browser. **From** and **To** (above the list, beside the search) show only the releases shipped between those dates; they work together with the search.
 - **Experience:** the four placeholders are drafts. Fill each in with the real role, school or certificate, then switch **Published** on. Delete the ones you don't need.
 - **Gear** (your setup on /gear): the MacBook is published; the chair and the mouse are drafts waiting for their real names. For each item: the name and brand, **Listed under** (the heading), a photo (a plain background works best), **Why this one** (Markdown), **Quick facts** (short chips: type one, press Enter), and **Where I bought it**: the shop's name and link (an empty link hides the button). Switch **Affiliate link** on when the link earns you a commission: the site says so beside the button. **Published** on shows it on /gear and About. The whole page can be switched off in Settings → Features → Gear & workspace.
 

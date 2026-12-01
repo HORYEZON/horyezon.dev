@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { builtInExperience } from "@/content/experience";
 import { builtInProjects } from "@/content/projects";
+import { builtInReleases } from "@/content/releases";
 import { builtInSite } from "@/content/site";
 import { parseMetrics } from "./mappers";
 import {
@@ -37,11 +38,12 @@ describe("loaders without a database", () => {
     expect(experience.length).toBeLessThan(builtInExperience.length);
   });
 
-  it("serve the ship log newest first, the latest SHIP_LOG_LIMIT only", async () => {
+  it("serve the whole ship log newest first, or the newest few", async () => {
     const log = await loadShipLog();
     const dates = log.map((entry) => entry.shippedAt);
     expect(dates).toEqual([...dates].sort().reverse());
-    expect(log).toHaveLength(SHIP_LOG_LIMIT);
+    expect(log).toHaveLength(builtInReleases().filter((entry) => entry.published).length);
+    expect(log.length).toBeLessThan(SHIP_LOG_LIMIT);
     expect(await loadShipLog(5)).toEqual(log.slice(0, 5));
   });
 

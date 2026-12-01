@@ -14,7 +14,7 @@
 - v0.10 → Entrance (Phase 9)
 - v0.11 → Arcade 2 (Phase 10)
 - v0.12 → Gear & workspace (Phase 11)
-- v0.13 → Release Notes hub (Phase 12)
+- v0.13 → Release Notes hub (Phase 12); v0.13.1 pages and dates
 - v0.14 → Marquee & modules from the other apps *(planned, Phase 13)*
 - v0.15 → Merch *(planned, Phase 14)*
 - v1.0 → Polish & launch *(planned, Phase 15)*
@@ -22,6 +22,45 @@
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-12-01 — v0.13.1 Pages and dates for the ship log and release notes
+
+The owner, 12/01/26: "sa Ship Log and Release Notes ng horyezon.dev gawin mong paginated 5 | 10 | 20", then "paginated and date picker with both admin and public".
+
+**What landed**
+
+- **`/log`:**
+  - every release across the products, no longer only the latest 100;
+  - 10 to a page, with **Per page 5 · 10 · 20**, Newer / Older and page numbers ("Showing 11–20 of 386 releases");
+  - the product buttons are links, the date range is **From / To**, and a line says what's shown ("40 releases of … between Nov 1 and Nov 23, 2026") with a link to that product's notes;
+  - an empty range says so and offers to clear it.
+- **`/work/<slug>/releases`:** the same pages and dates. The year buttons are one-year date ranges.
+- **The address holds the state** (`?product=&from=&to=&page=&per=`), so every view is a real link: Back works, a view can be shared, and paging works without JavaScript.
+  - Defaults are left out of the address.
+  - A hand-made address falls back: a page past the end shows the last page, a size other than 5, 10 or 20 shows 10, a date that isn't one is ignored, and a From after the To is swapped.
+  - Page 2 onwards has its own title and canonical.
+- **Admin → Ship log:** the same controls on the list, with **From / To** beside the search (they work together). The page size is remembered in the browser. Any resource can opt in (`paging: { dateField, noun }` in the registry).
+- **One date picker for the whole site:**
+  - kalamari's date field (`AdminDatePicker` + `CalendarPanel`) moved from `components/admin/` to `components/ui/` as `DatePicker`, used by the admin forms, the admin list and the public lists, never the browser's own picker;
+  - on public pages its text is 16px on phones (iOS zooms into smaller text).
+- **New:**
+  - `lib/content/paging.ts` (read the address, clamp, slice, the page-number window, build links);
+  - `components/ui/Pagination.tsx` (links on the server, buttons in the admin), `DateRangeFilter.tsx`;
+  - `components/lists/ListDateFilter.tsx`.
+- **Removed:** `ShipLogBrowser.tsx`, replaced by links.
+- `/log` and the release notes pages now render on request (they read the address); their data stays cached.
+
+**Verified**
+
+- **11 new unit tests** (198 in all): reading the address and its fallbacks, real days only, the range's ends, page slices and clamping, the page-number window, plain links.
+- **Playwright** against the local Docker database, all passing, no console errors:
+  - `/log`: 10 a page by default; Older went to `?page=2`; 20 and 5 a page; a product filter kept the size;
+  - typed From and To dates went into the address, and the list and its summary line followed; Clear dates removed them;
+  - release notes: page 3 of 5s; the year button set a one-year range, kept the size and reset the page; an empty range offered to clear it; a hand-made address (`?page=999&per=7&from=nonsense`) fell back;
+  - picking a day on the calendar filtered;
+  - Admin → Ship log: 10 a page, 20 a page, page 2, the size remembered after a reload, the dates narrowing the rows, and the search with them.
 
 ---
 

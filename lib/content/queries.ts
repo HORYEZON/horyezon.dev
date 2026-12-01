@@ -32,8 +32,8 @@ import { compareReleases } from "./release-notes";
 import { parseSiteSettings, type SiteSettings } from "./site";
 import type { Experience, GearItem, Project, Service, ShipLogEntry, Skill, Testimonial } from "./types";
 
-/** How many releases /log and its RSS feed show across all products. */
-export const SHIP_LOG_LIMIT = 100;
+/** A ceiling for the whole ship log (all products; /log pages through it). */
+export const SHIP_LOG_LIMIT = 5000;
 /** A ceiling for one product's history (kalamari.arts has about 200). */
 export const PROJECT_RELEASES_LIMIT = 2000;
 
@@ -92,8 +92,9 @@ function builtInPublished(projectSlug?: string): ShipLogEntry[] {
 }
 
 /**
- * The newest releases across every product (the home page, /log, the RSS
- * feed, Ask Ryan). A product's whole history is loadProjectReleases.
+ * Every release across the products, newest first: /log pages through it,
+ * and the home page, the RSS feed and Ask Ryan take the newest few. One
+ * product's history alone is loadProjectReleases.
  */
 export function loadShipLog(limit = SHIP_LOG_LIMIT): Promise<ShipLogEntry[]> {
   return withFallback(
@@ -101,6 +102,7 @@ export function loadShipLog(limit = SHIP_LOG_LIMIT): Promise<ShipLogEntry[]> {
     async (db) => {
       // A few extra, so a busy last day is complete before it's put in version order.
       const rows = await db.shipLogEntry.findMany({ where: VISIBLE, orderBy: [...RELEASE_ORDER], take: limit + 25 });
+      // (Below the ceiling, that's simply everything.)
       return rows.map(toShipLogEntry).sort(compareReleases).slice(0, limit);
     },
     () => builtInPublished().slice(0, limit)

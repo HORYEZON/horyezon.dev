@@ -1,9 +1,11 @@
 /**
- * components/admin/CalendarPanel.tsx — the month grid behind every date field.
+ * components/ui/CalendarPanel.tsx — the month grid behind every date field
+ * (components/ui/DatePicker.tsx).
  *
- * Ported from kalamari.arts (house rule: dates use AdminDatePicker /
- * CalendarPanel, never the browser's native picker, which looks different in
- * every browser). Re-coloured for this site's tokens.
+ * Ported from kalamari.arts (house rule: dates use its AdminDatePicker /
+ * CalendarPanel, here DatePicker / CalendarPanel, never the browser's native
+ * picker, which looks different in every browser). Re-coloured for this
+ * site's tokens.
  *
  * Presentational: it owns which month is on screen and nothing else. The
  * selected date and the footer come from whoever renders it.
