@@ -18,6 +18,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { logoStyleTag } from "@/lib/brand";
 import { getSiteSettings } from "@/lib/content";
+import { entranceBootstrap } from "@/lib/entrance";
 import { env } from "@/lib/env";
 import "./globals.css";
 
@@ -62,7 +63,8 @@ export const viewport: Viewport = {
 const themeBootstrap = `try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")}catch(e){}`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const { logo } = await getSiteSettings();
+  const { logo, entrance } = await getSiteSettings();
+  const entranceScript = entranceBootstrap(entrance);
   return (
     <html
       lang="en"
@@ -73,6 +75,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
         <style dangerouslySetInnerHTML={{ __html: logoStyleTag(logo) }} />
+        {/* Admin → Entrance: decides before the first paint whether the Entrance shows (lib/entrance.ts). */}
+        {entranceScript ? <script dangerouslySetInnerHTML={{ __html: entranceScript }} /> : null}
       </head>
       <body>{children}</body>
     </html>

@@ -98,8 +98,43 @@
 .logo {
   filter: var(--logo-filter, none);
 }
-.logo-ring {
+.logo-ring,
+.logo-band {
   transform-origin: 50px 50px;
+}
+.logo-ring-outer circle {
+  stroke: var(--logo-outer, rgb(var(--fg)));
+}
+.logo-ring-inner circle {
+  stroke: var(--logo-inner, #7ad6fa);
+}
+/* Thickness: each band scaled to its radius, its stroke pre-divided (lib/brand.ts → thicknessVars). */
+.logo-mark .logo-ring-outer .logo-band {
+  transform: scale(var(--logo-mark-outer-k, 1));
+}
+.logo-mark .logo-ring-inner .logo-band {
+  transform: scale(var(--logo-mark-inner-k, 1));
+}
+.logo-mark .logo-ring-outer circle {
+  stroke-width: var(--logo-mark-outer-w, 2.9);
+}
+.logo-mark .logo-ring-inner circle {
+  stroke-width: var(--logo-mark-inner-w, 3.1);
+}
+.logo-tile .logo-ring-outer .logo-band {
+  transform: scale(var(--logo-tile-outer-k, 1));
+}
+.logo-tile .logo-ring-inner .logo-band {
+  transform: scale(var(--logo-tile-inner-k, 1));
+}
+.logo-tile .logo-ring-outer circle {
+  stroke-width: var(--logo-tile-outer-w, 5);
+}
+.logo-tile .logo-ring-inner circle {
+  stroke-width: var(--logo-tile-inner-w, 4.9);
+}
+.logo-tile rect {
+  fill: var(--logo-bg, #040205);
 }
 /* The Logo Studio's big preview always turns, at the rings' own speeds. */
 .logo-preview .logo-ring-outer {
@@ -111,6 +146,29 @@
 @keyframes ring-turn {
   to {
     transform: rotate(360deg);
+  }
+}
+
+/*
+ * The Entrance (components/entrance): hidden unless the <head> script
+ * (lib/entrance.ts) decided, before the first paint, that it's due.
+ */
+.entrance {
+  display: none;
+}
+html.entrance-open .entrance {
+  display: flex;
+}
+html.entrance-open {
+  overflow: hidden;
+}
+.entrance-timer {
+  width: 0;
+  animation: entrance-timer linear forwards;
+}
+@keyframes entrance-timer {
+  to {
+    width: 100%;
   }
 }
 

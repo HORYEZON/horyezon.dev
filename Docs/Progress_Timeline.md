@@ -11,7 +11,7 @@
 - v0.7 → Ask Ryan (Phase 6)
 - v0.8 → Status & DevOps (Phase 7)
 - v0.9 → Logo Studio (Phase 8); v0.9.1 movement by place and thickness; v0.9.2 actual preview
-- v0.10 → Entrance *(planned, Phase 9)*
+- v0.10 → Entrance (Phase 9)
 - v0.11 → Arcade 2 *(planned, Phase 10)*
 - v0.12 → Gear & workspace *(planned, Phase 11)*
 - v0.13 → Release Notes hub *(planned, Phase 12)*
@@ -22,6 +22,60 @@
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-12-01 — v0.10 Entrance (Phase 9)
+
+The owner, 12/01/26: an Entrance that can be switched on in the admin, either a splash or a spawn in a room with a `horyezon.dev` door, with transition effects such as pixel squares and fades; the room is "a separate foyer" (owner's pick).
+
+**What landed**
+
+- **Admin → Entrance** (`components/admin/EntranceForm.tsx`), a new `entrance` settings section:
+  - mode: Off (default), Entrance Splash, or Museum Room Spawn;
+  - how often: once per session, every visit, or once per device;
+  - the transition, the splash's auto-advance, the words and the foyer's door sign;
+  - **Preview** opens `/?entrance`.
+- **Shown before the first paint, without a flash** (`lib/entrance.ts`):
+  - a tiny `<head>` script decides: the home page (or `?entrance`), not yet seen as often as allowed, not a crawler or link preview;
+  - it adds `entrance-open` to `<html>`, and CSS shows the server-rendered overlay from the first frame;
+  - the decision function is copied into the script as source, so it's the same code the tests run.
+- **The overlay** (`components/entrance/Entrance.tsx`):
+  - the Splash: the turning logo, title, subtitle, and Enter, with an optional timer bar;
+  - while open, the rest of the page is `inert` and doesn't scroll, and Enter has focus;
+  - Skip always works, and Esc skips the Splash.
+- **The foyer** (`components/entrance/Foyer.tsx`): the Museum Room's own scene, now parameterised:
+  - `MuseumScene` takes a room `size`, an `onEnter` instead of navigating, and labels;
+  - `Room` and `PlayerRig` take the size, giving a smaller room (`FOYER_SIZE`) with one door;
+  - walk up, open, glide through, and the view fades into the logo's inner colour; the Entrance's transition carries on from that colour;
+  - it's loaded only when it shows, and falls back to the Splash without WebGL.
+- **Transitions** (`components/entrance/transition.ts`): pixels (a canvas grid cleared in random order), fade, iris (`clip-path`), blinds (staggered strips), none. Reduced motion means none.
+- **Its own chunk:** the layout renders `EntranceSlot`, a client component that dynamic-imports the Entrance, so while it's off the page carries none of its code. A dynamic import straight from the server layout didn't split it; the client wrapper does.
+- **Fixed along the way:**
+  - **Pages no longer wait on live status checks.** Testing showed the first home page render after an admin save waited up to 5 s on a slow product's check. Now only `/status` checks live; the home terminal and the footer read the recorded checks. `/status` records its live rounds, and reuses the history when it's under 5 minutes old (right after the cron, it answered in 0.05 s instead of 5 s).
+  - **The logo's styles are CSS classes now,** not inline styles on every instance, and its geometry is in `lib/ring.ts`, so the browser no longer receives the Logo Studio's code with the header. Home JS went from 140.4 KB back to 134.9 KB (v0.9 had 137.5), and the HTML is smaller.
+
+**Verified**
+
+- **9 new unit tests** (140 in all):
+  - the decision: home page only, not seen, crawlers out, `?entrance` in, never when off;
+  - the `<head>` script itself, run against a stand-in browser: session, device and every-visit memory;
+  - the shuffle is a permutation, and the pixel grid sizes;
+  - the settings' validation and defaults.
+- **Playwright** (25 checks), Docker Postgres, SwiftShader for the foyer:
+  - Off: no markup and no script;
+  - the Splash: open at DOMContentLoaded, Enter focused, the page inert;
+  - pixels dissolved into the home page (seen mid-dissolve), and the page was usable after;
+  - not again on reload, and never on `/work`;
+  - fade, iris, blinds and none each worked through Preview;
+  - every-visit mode, Esc skip, and the 2 s auto-advance;
+  - Googlebot got the page;
+  - the phone splash;
+  - **the foyer**: it drew, W walked up to "Enter horyezon.dev", E opened the door, and the transition landed on the home page;
+  - back to Off;
+  - no console errors, with the CSP enforced. Playwright's `waitForFunction` evaluates strings, which the CSP rightly refuses, so the test polls instead.
+- **Lighthouse** `/` (mobile, three runs) with the Entrance off: 98 / 100 / 100 / 100. With the Splash on: 89 / 100 / 100 / 100, written down as an exception in the README (the turning logo keeps Speed Index running).
+- The logo checks from v0.9 and v0.9.1 were rerun after the logo moved to classes: colours, thickness, movement by place, downloads, icons, the light theme and the actual preview all pass.
 
 ---
 

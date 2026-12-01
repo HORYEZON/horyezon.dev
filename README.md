@@ -80,7 +80,7 @@ An AI assistant that answers visitors' questions about Ryan, the products and wo
 
 - **Checks:** each published project's `statusUrl` (or its live site) gets a plain GET with a 5-second limit. Up means an answer below 400; the time is to the first byte of the answer. This site checks its own database from inside.
 - **Shown in three places:** `/status` (an overall banner, a row per product, uptime bars), the home page's `ps` terminal (each live product's response time, or `down`), and the footer's status line.
-- **Cheap on purpose:** a round of checks is reused for 5 minutes, and `next build` never reaches out: while prerendering, pages show the newest *recorded* checks instead. `STATUS_CHECKS=off` stops all outbound checks (local runs, CI, previews).
+- **Cheap on purpose:** only `/status` checks live, and a round is reused for 5 minutes (or skipped when the history is fresher than that, e.g. right after the cron). Every live round is recorded, and the home terminal and the footer read those recorded checks, so no other page ever waits on a slow product (v0.10). `next build` never reaches out, and `STATUS_CHECKS=off` stops all outbound checks (local runs, CI, previews).
 - **History:** `GET /api/cron/status` (Bearer `CRON_SECRET`) checks everything and records it in `StatusCheck`. The same run deletes checks older than 90 days and Ask Ryan conversations past their retention. Vercel Cron runs it daily (`vercel.json`), and GitHub Actions every 30 minutes (`.github/workflows/status-check.yml`).
 - **`GET /api/health`:** for outside monitors. `ok` or `degraded` (the database is configured but unreachable, and the pages serve the built-in content meanwhile), with the version and build. It's rate-limited and never shows an error's details.
 - **CI** (`.github/workflows/ci.yml`): type-check, lint, tests and a production build on every push and pull request, with nothing configured, which proves the site builds before Neon and R2 exist.
@@ -96,6 +96,14 @@ An AI assistant that answers visitors' questions about Ryan, the products and wo
 - **Downloads:** PNG (512 / 1024 / 2048, transparent or on the icon background), SVG, and a turning SVG, made in the browser from the same drawing.
 - **Actual preview** (v0.9.2): the logo where visitors meet it, with the unsaved settings: the site header, the home page, the footer, the admin sidebar (each in dark or light), a browser tab, a phone's home screen, the share card, and the real 3D Museum Room looking up at its ceiling ring (three.js loads only when that view opens).
 
+**The Entrance** (Admin → Entrance, v0.10)
+
+- **Off** (the default), the **Entrance Splash** (the turning logo, a title, a subtitle and an Enter button), or the **Museum Room Spawn**: a small round **foyer** with one door, `horyezon.dev`. Walking through it (W A S D / joystick, then E / Open) plays the transition into the site. It's the Museum Room's own scene with a smaller room and one door (`components/entrance/Foyer.tsx`), and without WebGL it falls back to the Splash.
+- **Transitions into the site:** pixels (the sheet dissolves in random squares, on a canvas), fade, iris (closes into the centre), blinds (folds away in strips), or none. They're Web Animations and a canvas, with no library; reduced motion goes straight in.
+- **No flash:** a tiny script in `<head>` (`lib/entrance.ts`) decides before the first paint (home page, not yet seen, not a crawler) and adds `entrance-open` to `<html>`; CSS shows the server-rendered overlay from the first frame. While it's open, the page behind is `inert` and doesn't scroll.
+- **How often:** once per session, every visit to the home page, or once per device. `/?entrance` (the admin's **Preview**) shows it regardless. There's always a Skip (and Esc on the Splash), and the splash can move on by itself after a few seconds.
+- **Light:** while it's off, the page carries none of its code. While it's on, its JavaScript is its own chunk (`EntranceSlot`), and three.js loads only when the foyer actually shows.
+
 **Admin** (`/admin`, v0.4)
 
 | Page | What it does |
@@ -106,7 +114,8 @@ An AI assistant that answers visitors' questions about Ryan, the products and wo
 | Arcade scores | Every verified score: rename a player, or delete a score (v0.6) |
 | Ask Ryan | Is it connected and showing; its mode (AI, saved answers only, off), name, greeting, notes for the AI, model (with **Test this model**), daily cap and how long to keep chats; the saved answers; the last 14 days of use; recent conversations (v0.7) |
 | Settings | You (name, title, pitch, bio, photo, résumé PDF), brand, availability, social links, SEO, home sections, and switches for the Museum Room, Arcade, Ask Ryan and Status. It saves only its own sections (`PATCH`), so it never overwrites Ask Ryan's |
-| Logo | The two rings' colours, speeds, directions and thickness, the glow, how the logo moves in each place (still / always / on hover, with its speed), the icon background and shape, a live preview, and downloads (v0.9, v0.9.1) |
+| Logo | The two rings' colours, speeds, directions and thickness, the glow, how the logo moves in each place (still / always / on hover, with its speed), the icon background and shape, a live preview, the actual preview, and downloads (v0.9–v0.9.2) |
+| Entrance | Off, the Splash, or the 3D foyer; how often; the transition; the words; Preview (v0.10) |
 | System | Live checks (database ping, R2 bucket, AI, email, cron, site URL), which variables are set (names only), and the running build |
 | Trash | Everything deleted, to restore or delete for good |
 | API docs | Swagger UI over the generated OpenAPI document (65 operations) |
@@ -230,6 +239,7 @@ components/
   brand/              the logo
   site/               header, footer, command palette, theme toggle
   status/             the status page's parts: a target's state, the overall line, uptime bars
+  entrance/           the Entrance: the overlay, the foyer (the museum scene, one door), the transitions
   ui/                 primitives: Button, Badge/Chip, Section, Markdown, Icon
   home/ projects/ shiplog/ experience/ contact/ museum/ seo/   page parts by area
 content/              built-in content: what the site shows without a database, and the seed
@@ -239,11 +249,13 @@ lib/
   assistant/          Ask Ryan: provider client, facts + system prompt, answering, redaction, usage, transcripts, widget props
   auth/               password hashing (scrypt), requireAdmin() for API routes
   storage/            Cloudflare R2: client (ported from kalamari), upload signing, browser upload + WebP resize
-  brand.ts            the ring's geometry, the logo's settings type and defaults, its CSS variables and SVG
+  brand.ts            the logo's settings type and defaults, its CSS variables and rules, its SVG
+  ring.ts             the ring's geometry only (what <Logo> ships to the browser)
   brand-image.tsx     the ring as a picture (next/og): icons, the favicon .ico, share cards
   color.ts            contrast maths and background suggestions (Logo Studio)
   cache-tags.ts       data-cache tags (reads tag, writes revalidate)
   contact.ts          contact form schema, shared by the form and the API
+  entrance.ts         whether the Entrance shows (the <head> script), and remembering it
   content/            reading content: types, cached getters, DB → type mappers, site settings
   db.ts               the Prisma client (or null), withFallback(), requireDb()
   env.ts              the only reader of process.env: `env` + `features`
@@ -282,12 +294,16 @@ Measured on a production build (`yarn build && yarn start`), Lighthouse 12, mobi
 | `/`, `/about` with the Ask Ryan button (v0.7) | 98 | 100 | 100 | 100 |
 | `/`, `/status` with live checks, the CSP and the footer status (v0.8) | 98 | 100 | 100 | 100 |
 | `/` with the two turning rings (v0.9, three runs) | 98 | 100 | 100 | 100 |
+| `/` with the Entrance off (v0.10, three runs) | 98 | 100 | 100 | 100 |
+| `/` with the Entrance Splash on (v0.10) | 89 | 100 | 100 | 100 |
 
 What was changed to get there:
 
 - the stylesheet is inlined (`experimental.inlineCss`), which removed a render-blocking request;
 - link names now start with their visible text (WCAG 2.5.3);
 - Vercel Analytics loads only on Vercel, so local runs have no console errors.
+
+**Known exception (v0.10):** with the Entrance Splash on, the home page's Speed Index reads 7.7 s, because the large turning logo keeps the screen changing for the whole trace. The page itself is as fast as without it (the splash text is the first paint). The Entrance is off by default, and visitors who ask for reduced motion see the logo still.
 
 **Open:** the simulated LCP is 2.2–2.3s. The observed LCP is about 50ms, painted with the first frame. The simulation charges the framework's two JS chunks (~100KB) and the two preloaded fonts to the critical path. Leaving Geist Mono out of the preload gained nothing and added a small layout shift, so both stay preloaded. More in Phase 8.
 

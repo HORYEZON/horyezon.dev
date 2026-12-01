@@ -61,7 +61,7 @@ function Row({ name, href, subtitle, result, days }: { name: string; href?: stri
 }
 
 export default async function StatusPage() {
-  const [status, projects] = await Promise.all([getStatus(), getProjects()]);
+  const [status, projects] = await Promise.all([getStatus({ live: true }), getProjects()]);
   if (!status) notFound();
 
   const bySlug = new Map(projects.map((p) => [p.slug, p]));

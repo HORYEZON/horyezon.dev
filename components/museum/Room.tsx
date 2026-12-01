@@ -17,7 +17,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useRef, useState } from "react";
 import { BackSide, type Group } from "three";
 import { BRAND, DEFAULT_LOGO, RING, type LogoStyle, type RingStyle } from "@/lib/brand";
-import { ROOM } from "@/lib/museum/layout";
+import { MUSEUM_SIZE, type RoomSize } from "@/lib/museum/layout";
 
 /** The logo's break as [start°, length°] arcs: the ring, then two dashes. */
 function ringArcs(): Array<[number, number]> {
@@ -87,8 +87,8 @@ function FloorRing({ radius, logo }: { radius: number; logo: LogoStyle }) {
   );
 }
 
-export function Room({ doorAngles, logo = DEFAULT_LOGO }: { doorAngles: number[]; logo?: LogoStyle }) {
-  const { radius, height } = ROOM;
+export function Room({ doorAngles, logo = DEFAULT_LOGO, size = MUSEUM_SIZE }: { doorAngles: number[]; logo?: LogoStyle; size?: RoomSize }) {
+  const { radius, height } = size;
   // Thin vertical light strips halfway between neighbouring doors.
   const stripAngles = doorAngles.map((angle, i) => {
     const next = doorAngles[(i + 1) % doorAngles.length] + (i === doorAngles.length - 1 ? 2 * Math.PI : 0);
@@ -109,7 +109,7 @@ export function Room({ doorAngles, logo = DEFAULT_LOGO }: { doorAngles: number[]
         <circleGeometry args={[radius, 96]} />
         <meshStandardMaterial color="#0c0b10" roughness={0.72} metalness={0.15} />
       </mesh>
-      <FloorRing radius={2.1} logo={logo} />
+      <FloorRing radius={radius * 0.28} logo={logo} />
 
       {/* Wall: an open cylinder seen from inside */}
       <mesh position={[0, height / 2, 0]}>
@@ -128,7 +128,7 @@ export function Room({ doorAngles, logo = DEFAULT_LOGO }: { doorAngles: number[]
         <circleGeometry args={[radius, 96]} />
         <meshStandardMaterial color="#09080c" roughness={1} />
       </mesh>
-      <CeilingRing radius={2.6} y={height - 0.35} logo={logo} />
+      <CeilingRing radius={radius * 0.35} y={height - 0.35} logo={logo} />
 
       {stripAngles.map((angle) => (
         <mesh key={angle} position={[(radius - 0.03) * Math.sin(angle), 2.1, -(radius - 0.03) * Math.cos(angle)]} rotation={[0, -angle, 0]}>

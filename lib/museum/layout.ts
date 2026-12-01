@@ -39,6 +39,14 @@ export const ROOM = {
 
 export type Vec2 = { x: number; z: number };
 
+/** A round room's size. The Museum Room uses ROOM's; the Entrance's foyer is smaller. */
+export type RoomSize = { radius: number; height: number; walkRadius: number };
+
+export const MUSEUM_SIZE: RoomSize = { radius: ROOM.radius, height: ROOM.height, walkRadius: ROOM.walkRadius };
+
+/** The Entrance's foyer: one door, close enough to reach in a few steps. */
+export const FOYER_SIZE: RoomSize = { radius: 4.4, height: 3.8, walkRadius: 2.9 };
+
 /** Where door `index` of `count` stands: angle, position on the floor, and turn. */
 export function doorPlacement(index: number, count: number, radius: number = ROOM.radius - 0.1) {
   const angle = count > 0 ? (2 * Math.PI * index) / count : 0;
@@ -105,15 +113,19 @@ export function step(
   yaw: number,
   input: { forward: number; strafe: number },
   speed: number,
-  seconds: number
+  seconds: number,
+  walkRadius: number = ROOM.walkRadius
 ): Vec2 {
   const ahead = forward(yaw);
   // Right is ahead turned 90° clockwise (seen from above).
   const right = { x: -ahead.z, z: ahead.x };
   const length = Math.hypot(input.forward, input.strafe) || 1;
   const scale = (speed * seconds) / Math.max(1, length); // diagonals aren't faster
-  return clampToRoom({
-    x: position.x + (ahead.x * input.forward + right.x * input.strafe) * scale,
-    z: position.z + (ahead.z * input.forward + right.z * input.strafe) * scale,
-  });
+  return clampToRoom(
+    {
+      x: position.x + (ahead.x * input.forward + right.x * input.strafe) * scale,
+      z: position.z + (ahead.z * input.forward + right.z * input.strafe) * scale,
+    },
+    walkRadius
+  );
 }

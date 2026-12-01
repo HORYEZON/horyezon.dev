@@ -12,13 +12,16 @@
  *   <Logo size={48} />                  no place: always still
  *   <Logo variant="tile" />             on its icon background (icons, previews)
  *
- * Inside each ring: a group that scales the original circle to the chosen
- * thickness's radius (--logo-…-k; the stroke is pre-divided, --logo-…-w), then
- * the original break, then the circle. The turning itself is CSS
- * (app/globals.css, ".logo-ring"), so it costs no JavaScript, and it stops
- * for visitors who ask for reduced motion.
+ * Inside each ring: a group (.logo-band) that scales the original circle to
+ * the chosen thickness's radius (--logo-…-k; the stroke is pre-divided,
+ * --logo-…-w), then the original break, then the circle. Every colour, width
+ * and scale is a class rule in app/globals.css rather than an inline style,
+ * so a page with several logos doesn't repeat them. The turning is CSS too,
+ * so it costs no JavaScript, and it stops for visitors who ask for reduced
+ * motion.
  */
-import { RING, ringDasharray, type LogoPlace } from "@/lib/brand";
+import type { LogoPlace } from "@/lib/brand";
+import { RING, ringDasharray } from "@/lib/ring";
 import { cn } from "@/lib/utils";
 
 type LogoProps = {
@@ -35,17 +38,11 @@ type LogoProps = {
 
 export function Logo({ size = 32, variant = "mark", place, title, className }: LogoProps) {
   const base = RING[variant];
-  const band = (name: "outer" | "inner", stroke: string) => (
+  const band = (name: "outer" | "inner") => (
     <g className={`logo-ring logo-ring-${name}`}>
-      <g style={{ transform: `scale(var(--logo-${variant}-${name}-k, 1))`, transformOrigin: "50px 50px" }}>
+      <g className="logo-band">
         <g transform={`rotate(${RING.startDeg} 50 50)`}>
-          <circle
-            cx="50"
-            cy="50"
-            r={base[name].r}
-            strokeDasharray={ringDasharray(base[name].r)}
-            style={{ stroke, strokeWidth: `var(--logo-${variant}-${name}-w, ${base[name].width})` }}
-          />
+          <circle cx="50" cy="50" r={base[name].r} strokeDasharray={ringDasharray(base[name].r)} />
         </g>
       </g>
     </g>
@@ -58,17 +55,17 @@ export function Logo({ size = 32, variant = "mark", place, title, className }: L
       viewBox="0 0 100 100"
       fill="none"
       strokeLinecap="butt"
-      className={cn("logo shrink-0", className)}
+      className={cn("logo shrink-0", `logo-${variant}`, className)}
       data-place={place}
       role={title ? "img" : undefined}
       aria-hidden={title ? undefined : true}
       aria-label={title}
     >
       {title ? <title>{title}</title> : null}
-      {variant === "tile" ? <rect width="100" height="100" rx="22" style={{ fill: "var(--logo-bg, #040205)" }} /> : null}
+      {variant === "tile" ? <rect width="100" height="100" rx="22" /> : null}
       {/* Inner band first: the outer one is drawn over their overlap, so no seam shows. */}
-      {band("inner", "var(--logo-inner, #7AD6FA)")}
-      {band("outer", "var(--logo-outer, rgb(var(--fg)))")}
+      {band("inner")}
+      {band("outer")}
     </svg>
   );
 }

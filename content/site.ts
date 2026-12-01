@@ -108,4 +108,15 @@ export const builtInSite: SiteSettings = {
   },
   // Admin → Logo. The original colours, the rings turning against each other on the home page.
   logo: DEFAULT_LOGO,
+  // Admin → Entrance. Off until the owner turns it on, so first visits stay as fast as they are.
+  entrance: {
+    mode: "off",
+    frequency: "session",
+    effect: "pixels",
+    title: "Horyezon Indie Solutions Inc.",
+    subtitle: "John Ryan Briz · Senior Full-Stack AI Engineer",
+    button: "Enter",
+    autoSeconds: 0,
+    doorLabel: "horyezon.dev",
+  },
 };
