@@ -8,7 +8,9 @@ import { builtInProjects } from "@/content/projects";
 import { builtInSite } from "@/content/site";
 import { parseMetrics } from "./mappers";
 import {
+  SHIP_LOG_LIMIT,
   loadExperience,
+  loadProjectReleases,
   loadProjects,
   loadServices,
   loadShipLog,
@@ -35,10 +37,21 @@ describe("loaders without a database", () => {
     expect(experience.length).toBeLessThan(builtInExperience.length);
   });
 
-  it("serve the ship log newest first", async () => {
+  it("serve the ship log newest first, the latest SHIP_LOG_LIMIT only", async () => {
     const log = await loadShipLog();
     const dates = log.map((entry) => entry.shippedAt);
     expect(dates).toEqual([...dates].sort().reverse());
+    expect(log).toHaveLength(SHIP_LOG_LIMIT);
+    expect(await loadShipLog(5)).toEqual(log.slice(0, 5));
+  });
+
+  it("serve a product's whole history, public fields only", async () => {
+    const releases = await loadProjectReleases("kalamari-arts");
+    expect(releases.length).toBeGreaterThan(150);
+    expect(releases.every((entry) => entry.projectSlug === "kalamari-arts")).toBe(true);
+    expect(releases.at(-1)?.version).toBe("v1.0");
+    expect(Object.keys(releases[0]).sort()).toEqual(["body", "category", "id", "projectSlug", "published", "shippedAt", "title", "url", "version"]);
+    expect(await loadProjectReleases("no-such-project")).toEqual([]);
   });
 
   it("serve every other list without throwing", async () => {

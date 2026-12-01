@@ -187,6 +187,22 @@ const otherPaths: OpenAPIV3.PathsObject = {
       },
     },
   },
+  "/admin/releases/sync": {
+    post: {
+      security: adminSecurity,
+      tags: ["Admin · Ship log"],
+      summary: "Copy the products' release notes into the ship log now",
+      description:
+        "The daily `releases` job, run on demand. For each project with a release notes feed: fetches its published notes, and adds or updates the ones changed since the last sync. Releases edited here or in the Trash are left alone. A product that can't be reached has an `error` in its result; the request still answers 200.",
+      responses: {
+        "200": {
+          description: "{ projects: [{ project, notes, changed, created, updated, unchanged, skipped, dropped, error? }], changed }",
+        },
+        "401": errorResponse("Not signed in"),
+        "503": errorResponse("The database isn't connected yet"),
+      },
+    },
+  },
   "/admin/uploads": {
     post: {
       security: adminSecurity,

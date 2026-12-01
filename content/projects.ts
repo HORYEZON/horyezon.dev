@@ -76,6 +76,8 @@ export const builtInProjects: Project[] = [
     sortOrder: 1,
     doorEnabled: true,
     doorUrl: null,
+    // Its "What's New" notes, copied into the ship log every day.
+    releaseNotesUrl: "https://kalamari-arts.vercel.app/api/release-notes/all",
   },
   {
     id: "project-scriptovernovel-music",
@@ -140,6 +142,8 @@ export const builtInProjects: Project[] = [
     sortOrder: 2,
     doorEnabled: true,
     doorUrl: null,
+    // Its "What's New" notes, copied into the ship log every day.
+    releaseNotesUrl: "https://scriptovernovel-music.vercel.app/api/release-notes/all",
   },
   {
     id: "project-kstudio",
@@ -203,6 +207,7 @@ export const builtInProjects: Project[] = [
     sortOrder: 3,
     doorEnabled: true,
     doorUrl: null,
+    releaseNotesUrl: null,
   },
   {
     id: "project-world-line",
@@ -259,6 +264,7 @@ export const builtInProjects: Project[] = [
     sortOrder: 4,
     doorEnabled: true,
     doorUrl: null,
+    releaseNotesUrl: null,
   },
   {
     id: "project-questboard",
@@ -304,5 +310,6 @@ export const builtInProjects: Project[] = [
     sortOrder: 5,
     doorEnabled: true,
     doorUrl: null,
+    releaseNotesUrl: null,
   },
 ];

@@ -5,6 +5,7 @@ import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AdminPageHeader, ReadOnlyNotice } from "@/components/admin/AdminBits";
+import { ReleaseSyncButton } from "@/components/admin/ReleaseSyncButton";
 import { ResourceTable } from "@/components/admin/ResourceTable";
 import { ButtonLink } from "@/components/ui/Button";
 import { listRows } from "@/lib/admin/data";
@@ -28,11 +29,17 @@ export default async function ResourceListPage({ params }: Params) {
         title={resource.label}
         description={resource.description}
         actions={
-          resource.creatable && !readOnly ? (
-            <ButtonLink href={`/admin/${resource.key}/new`} size="sm">
-              <Plus size={14} /> Add {resource.singular.toLowerCase()}
-            </ButtonLink>
-          ) : null
+          readOnly ? null : (
+            <>
+              {/* The ship log also fills itself from the products' release notes. */}
+              {resource.model === "shipLogEntry" ? <ReleaseSyncButton /> : null}
+              {resource.creatable ? (
+                <ButtonLink href={`/admin/${resource.key}/new`} size="sm">
+                  <Plus size={14} /> Add {resource.singular.toLowerCase()}
+                </ButtonLink>
+              ) : null}
+            </>
+          )
         }
       />
       {readOnly ? <ReadOnlyNotice /> : null}

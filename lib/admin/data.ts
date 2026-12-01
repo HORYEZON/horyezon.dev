@@ -11,12 +11,19 @@
  * Deleting is two steps, as in the other Horyezon admins: delete moves a row
  * to the Trash (deletedAt is set), and only a row already in the Trash can be
  * deleted for good.
+ *
+ * The ship log is the one list with rules of its own: without a database it
+ * shows every built-in release (content/releases.ts, too many to ship to the
+ * browser in the registry), and saving an imported or synced release marks
+ * it as edited here, so the sync leaves it alone (lib/releases/plan.ts).
  */
 import "server-only";
 import { Prisma, type PrismaClient } from "@prisma/client";
+import { builtInReleases } from "@/content/releases";
 import { db, requireDb } from "@/lib/db";
 import type { ContentSource } from "@/lib/content/types";
 import { HttpError } from "@/lib/http";
+import { markCustomized } from "@/lib/releases/plan";
 import { getResource, type ModelName, type ResourceDef } from "./resources";
 
 export type Row = Record<string, unknown> & { id: string };
@@ -57,11 +64,16 @@ function translate(error: unknown, resource: ResourceDef): never {
   throw error;
 }
 
+/** A resource's built-in rows (the ship log's in full). */
+function builtInRows(resource: ResourceDef): Row[] {
+  return resource.model === "shipLogEntry" ? builtInReleases() : resource.builtIn();
+}
+
 export async function listRows(
   resource: ResourceDef,
   { trash = false }: { trash?: boolean } = {}
 ): Promise<{ rows: Row[]; source: ContentSource }> {
-  if (!db) return { rows: trash ? [] : plain(resource.builtIn()), source: "built-in" };
+  if (!db) return { rows: trash ? [] : plain(builtInRows(resource)), source: "built-in" };
   const rows = await delegate(db, resource.model).findMany({
     where: { deletedAt: trash ? { not: null } : null },
     orderBy: trash ? [{ deletedAt: "desc" }] : resource.orderBy,
@@ -71,7 +83,7 @@ export async function listRows(
 }
 
 export async function getRow(resource: ResourceDef, id: string): Promise<Row | null> {
-  if (!db) return plain(resource.builtIn().find((row) => row.id === id) ?? null);
+  if (!db) return plain(builtInRows(resource).find((row) => row.id === id) ?? null);
   return plain(await delegate(db, resource.model).findUnique({ where: { id } }));
 }
 
@@ -92,6 +104,11 @@ export async function createRow(resource: ResourceDef, data: Record<string, unkn
 export async function updateRow(resource: ResourceDef, id: string, data: Record<string, unknown>): Promise<Row> {
   const model = delegate(requireDb(), resource.model);
   try {
+    if (resource.model === "shipLogEntry" && !("deletedAt" in data)) {
+      const before = await model.findUnique({ where: { id } });
+      if (!before) throw new HttpError(404, `That ${resource.singular.toLowerCase()} doesn't exist any more.`);
+      data = markCustomized(before, data);
+    }
     return plain(await model.update({ where: { id }, data }));
   } catch (error) {
     translate(error, resource);
@@ -132,8 +149,7 @@ export async function projectOptions(): Promise<Array<{ slug: string; name: stri
 /** Rows per resource, for the dashboard. */
 export async function countRows(resource: ResourceDef, where: Record<string, unknown> = {}): Promise<number> {
   if (!db) {
-    return resource
-      .builtIn()
+    return builtInRows(resource)
       .filter((row) => Object.entries(where).every(([key, value]) => (key === "deletedAt" ? true : row[key] === value))).length;
   }
   return delegate(db, resource.model).count({ where: { deletedAt: null, ...where } });

@@ -69,6 +69,7 @@ export function toProject(row: ProjectRow): Project {
     sortOrder: row.sortOrder,
     doorEnabled: row.doorEnabled,
     doorUrl: row.doorUrl,
+    releaseNotesUrl: row.releaseNotesUrl,
   };
 }
 
@@ -81,6 +82,7 @@ export function toShipLogEntry(row: ShipLogEntryRow): ShipLogEntry {
     body: row.body,
     url: row.url,
     shippedAt: row.shippedAt.toISOString(),
+    category: row.category,
     published: row.published,
   };
 }

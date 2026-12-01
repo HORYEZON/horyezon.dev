@@ -7,6 +7,10 @@
  * Safe to run again. It only ADDS what's missing and never overwrites edits:
  *   - site settings: created if there's no row yet;
  *   - projects: added by slug when that slug doesn't exist;
+ *   - ship log: every release in the products' timelines (content/releases.ts)
+ *     whose version isn't in the log yet, in any form: imported, synced from
+ *     a note, written by hand, or in the Trash. A release deleted for good
+ *     comes back (run it again after `yarn releases:import` for new ones);
  *   - every other list: filled only while its table is empty.
  *
  * It writes to whatever DATABASE_URL points at. Once Neon is connected,
@@ -18,7 +22,7 @@ import { PrismaClient } from "@prisma/client";
 import { builtInExperience } from "../content/experience";
 import { builtInProjects } from "../content/projects";
 import { builtInServices } from "../content/services";
-import { builtInShipLog } from "../content/ship-log";
+import { builtInReleases } from "../content/releases";
 import { builtInSite } from "../content/site";
 import { builtInSkills } from "../content/skills";
 import { builtInGear } from "../content/gear";
@@ -64,13 +68,21 @@ async function main() {
   }
   report.push(`projects: ${addedProjects} added, ${builtInProjects.length - addedProjects} already there`);
 
-  // Lists without a natural key: only while their table is empty.
-  if ((await db.shipLogEntry.count()) === 0) {
+  // Ship log: by product and version.
+  const logged = await db.shipLogEntry.findMany({ select: { projectSlug: true, version: true, externalId: true } });
+  const have = new Set(logged.flatMap((row) => [`${row.projectSlug}|${row.version}`, `${row.projectSlug}|${row.externalId}`]));
+  const releases = builtInReleases().filter(
+    (release) => !have.has(`${release.projectSlug}|${release.version}`) && !have.has(`${release.projectSlug}|${release.externalId}`)
+  );
+  if (releases.length > 0) {
     await db.shipLogEntry.createMany({
-      data: builtInShipLog.map((entry) => ({ ...entry, shippedAt: new Date(entry.shippedAt) })),
+      data: releases.map((release) => ({ ...release, shippedAt: new Date(release.shippedAt) })),
+      skipDuplicates: true,
     });
-    report.push(`ship log: ${builtInShipLog.length} added`);
-  } else report.push("ship log: not empty (left as is)");
+  }
+  report.push(`ship log: ${releases.length} added, ${builtInReleases().length - releases.length} already there`);
+
+  // Lists without a natural key: only while their table is empty.
 
   if ((await db.experience.count()) === 0) {
     await db.experience.createMany({

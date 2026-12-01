@@ -21,6 +21,7 @@ function release(
     body: "",
     url: null,
     shippedAt: `${date}T00:00:00.000Z`,
+    category: "",
     published: true,
   };
 }

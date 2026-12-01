@@ -1,9 +1,12 @@
 /**
  * components/shiplog/ShipLogBrowser.tsx — /log's product filter and the log,
- * grouped by month. Filtering runs in the browser over the full list.
+ * grouped by month. Filtering runs in the browser over the newest releases
+ * /log was given; a product's whole history is on /work/<slug>/releases,
+ * linked when its filter is on.
  */
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { Project, ShipLogEntry } from "@/lib/content/types";
 import { cn } from "@/lib/utils";
@@ -49,6 +52,14 @@ export function ShipLogBrowser({ entries, projects }: { entries: ShipLogEntry[];
         {chip(null, "all")}
         {products.map((project) => chip(project.slug, project.slug))}
       </div>
+      {slug ? (
+        <p className="mt-4 text-sm text-muted">
+          The latest {shown.length} here.{" "}
+          <Link href={`/work/${slug}/releases`} className="text-accent-text hover:underline">
+            Every {products.find((project) => project.slug === slug)?.name ?? slug} release, from the first →
+          </Link>
+        </p>
+      ) : null}
       <div className="mt-10 space-y-12">
         {months.map(([month, list]) => (
           <section key={month} aria-label={month}>

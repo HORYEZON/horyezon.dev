@@ -1,9 +1,10 @@
 /**
- * app/sitemap.ts — /sitemap.xml: every public page and every case study.
+ * app/sitemap.ts — /sitemap.xml: every public page, every case study and
+ * each product's release notes.
  * Pages whose feature is switched off (Settings) are left out.
  */
 import type { MetadataRoute } from "next";
-import { getProjects, getSiteSettings } from "@/lib/content";
+import { getProjectReleases, getProjects, getSiteSettings } from "@/lib/content";
 import { env } from "@/lib/env";
 import { ALL_PAGES, visibleNav } from "@/lib/site-nav";
 
@@ -27,5 +28,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  return [...pages, ...work];
+  // Each product's release notes, once it has any.
+  const releaseCounts = await Promise.all(projects.map((project) => getProjectReleases(project.slug).then((list) => list.length)));
+  const releases = projects
+    .filter((_, i) => releaseCounts[i] > 0)
+    .map((project) => ({
+      url: `${env.siteUrl}/work/${project.slug}/releases`,
+      lastModified: now,
+      changeFrequency: "weekly" as const,
+      priority: 0.5,
+    }));
+
+  return [...pages, ...work, ...releases];
 }

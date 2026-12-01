@@ -14,7 +14,7 @@ import { ShipLogList } from "@/components/shiplog/ShipLogList";
 import { Chip, StatusBadge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { Markdown } from "@/components/ui/Markdown";
-import { getProject, getProjects, getRecentShipLog, getSiteSettings } from "@/lib/content";
+import { getProject, getProjectReleases, getProjects, getSiteSettings } from "@/lib/content";
 import { env } from "@/lib/env";
 import { formatMonth } from "@/lib/utils";
 
@@ -47,13 +47,14 @@ function timeline(startedAt: string | null, endedAt: string | null): string {
 
 export default async function ProjectPage({ params }: Params) {
   const { slug } = await params;
-  const [project, projects, releases, settings] = await Promise.all([
+  const [project, projects, allReleases, settings] = await Promise.all([
     getProject(slug),
     getProjects(),
-    getRecentShipLog(8, slug),
+    getProjectReleases(slug),
     getSiteSettings(),
   ]);
   if (!project) notFound();
+  const releases = allReleases.slice(0, 8);
 
   const index = projects.findIndex((item) => item.slug === project.slug);
   const previous = index > 0 ? projects[index - 1] : null;
@@ -235,8 +236,8 @@ export default async function ProjectPage({ params }: Params) {
               <h2 id="releases" className="text-2xl font-semibold tracking-tight">
                 Recent releases
               </h2>
-              <Link href="/log" className="text-sm text-muted hover:text-fg">
-                Full ship log →
+              <Link href={`/work/${project.slug}/releases`} className="text-sm text-muted hover:text-fg">
+                {allReleases.length > releases.length ? `All ${allReleases.length} releases →` : "Release notes →"}
               </Link>
             </div>
             <ShipLogList entries={releases} projects={projects} hideProject className="mt-6" />
