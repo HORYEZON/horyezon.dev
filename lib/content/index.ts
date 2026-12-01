@@ -22,6 +22,7 @@ import {
   loadSkills,
   loadGear,
   loadMarquee,
+  loadMerch,
   loadTestimonials,
 } from "./queries";
 import { groupGear } from "./labels";
@@ -47,6 +48,7 @@ export const getSkills = cached("skills", loadSkills);
 export const getTestimonials = cached("testimonials", loadTestimonials);
 export const getGear = cached("gear", loadGear);
 export const getMarquee = cached("marquee", loadMarquee);
+export const getMerch = cached("merch", loadMerch);
 
 /** One project by slug (read from the cached list: no extra query). */
 export async function getProject(slug: string): Promise<Project | null> {

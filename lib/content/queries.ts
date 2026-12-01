@@ -18,6 +18,7 @@ import { builtInSite } from "@/content/site";
 import { builtInSkills } from "@/content/skills";
 import { builtInGear } from "@/content/gear";
 import { builtInMarquee } from "@/content/marquee";
+import { builtInMerch } from "@/content/merch";
 import { builtInTestimonials } from "@/content/testimonials";
 import { withFallback } from "@/lib/db";
 import {
@@ -28,11 +29,12 @@ import {
   toSkill,
   toGearItem,
   toMarqueeItem,
+  toMerchDesign,
   toTestimonial,
 } from "./mappers";
 import { compareReleases } from "./release-notes";
 import { parseSiteSettings, type SiteSettings } from "./site";
-import type { Experience, GearItem, MarqueeItem, Project, Service, ShipLogEntry, Skill, Testimonial } from "./types";
+import type { Experience, GearItem, MarqueeItem, MerchDesign, Project, Service, ShipLogEntry, Skill, Testimonial } from "./types";
 
 /** A ceiling for the whole ship log (all products; /log pages through it). */
 export const SHIP_LOG_LIMIT = 5000;
@@ -194,5 +196,17 @@ export function loadMarquee(): Promise<MarqueeItem[]> {
       return rows.map(toMarqueeItem);
     },
     () => visibleSorted(builtInMarquee)
+  );
+}
+
+/** Published merch designs, in order (/merch). */
+export function loadMerch(): Promise<MerchDesign[]> {
+  return withFallback(
+    "merch",
+    async (db) => {
+      const rows = await db.merchDesign.findMany({ where: VISIBLE, orderBy: [{ sortOrder: "asc" }] });
+      return rows.map(toMerchDesign);
+    },
+    () => visibleSorted(builtInMerch)
   );
 }

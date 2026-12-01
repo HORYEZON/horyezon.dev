@@ -25,6 +25,7 @@ export const ALL_PAGES: NavItem[] = [
   { href: "/", label: "Home" },
   ...PRIMARY_NAV,
   { href: "/gear", label: "Gear", feature: "gear", description: "The setup I build with" },
+  { href: "/merch", label: "Merch", feature: "merch", description: "The ring on shirts, mugs and stickers" },
   { href: "/status", label: "Status", feature: "status", description: "Is everything up?" },
   { href: "/contact", label: "Contact", description: "Start a conversation" },
 ];

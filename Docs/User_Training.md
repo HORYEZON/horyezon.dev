@@ -2,7 +2,7 @@
 
 A click-by-click guide to the site and its admin, written for people with no coding knowledge. It grows with each build phase.
 
-> **Status:** v0.15. The public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Ryan, the live status page, the Logo Studio, the Entrance, the Gear page, the Release Notes hub (with pages and dates), the Hero, the Marquee, the visitor count and the installable app all work. Coming next: Merch (v0.16), then the launch (v1.0).
+> **Status:** v0.16. The public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Ryan, the live status page, the Logo Studio, the Entrance, the Gear page, the Release Notes hub (with pages and dates), the Hero, the Marquee, the visitor count, the installable app and Merch all work. Coming next: the launch (v1.0).
 
 ---
 
@@ -121,6 +121,10 @@ When the owner turns it on, the first visit to the home page starts with one of 
 
 **Skip** (top right) always goes straight in; on the Splash, so does **Esc**.
 
+### 1.12 Merch
+
+**Merch** (in the footer and the search) shows the Horyezon ring on shirts, mugs, stickers and more: each picture drawn from the logo itself, with its name, the product and its type.
+
 ### 1.11 The marquee, the visitor count and the app
 
 - **The marquee:** a thin strip under the header with the owner's news, moving sideways. Click it to follow its link. The **⏸** button at its right stops it (**▶** starts it again). It also stops while the pointer is over it. If your device asks for less motion, it holds still and you can scroll it by hand.
@@ -187,6 +191,13 @@ Projects, Ship log, Experience, Services, Skills, Testimonials, Gear and Marquee
   - After a new import (`yarn releases:import`, then `yarn db:seed`), only the versions not already in the log are added.
   - **The list** shows 10 releases a page; **Per page** switches to 5 or 20, and your choice is remembered on this browser. **From** and **To** (above the list, beside the search) show only the releases shipped between those dates; they work together with the search.
 - **Experience:** the four placeholders are drafts. Fill each in with the real role, school or certificate, then switch **Published** on. Delete the ones you don't need.
+- **Merch** (under Site): your designs, as pictures. Click one to open it in the studio, or **New design**.
+  - **Product:** T-shirt, hoodie, mug, tumbler, laptop sticker, sticker sheet, cap or tote bag; then its **Type** (crew or V-neck, glossy or matte…) and **Colour** (a swatch, or any colour).
+  - **Logo:** the rings or the app icon (the rings on the black tile); in their own colours (from Admin → Logo) or **one colour**; then **Size**, **Left ↔ right** and **Up ↕ down**. **Centre it** puts it back in the middle.
+  - **On the site:** the **Name**, a **Description**, the **Background** behind it, and **Published** (on /merch).
+  - **Downloads**, any time, of exactly what the preview shows, 2000 × 2000: **PNG on its background**, **PNG, transparent** (for printing), or **SVG** (sharp at any size).
+  - Press **Save**; the bin icon moves a design to the Trash.
+  - The whole page can be switched off in Settings → Features → Merch.
 - **Marquee** (under Site): the lines that scroll in a strip under the header, each its own strip, in the list's order (↑ ↓).
   - For each line: the **Text** and an optional **Link**, then its look: **Text colour**, **Background**, **Text size**, the mark **Between repeats**, **Seconds per loop** (5–120; lower is faster) and **Pause under the pointer**.
   - **Show from** and **Show until** limit it to some days; the last day counts.
@@ -207,7 +218,7 @@ When Resend is set up (see Admin → System), you also get an email for each new
 
 ### 2.5 Settings
 
-Settings holds who you are (short name, location, bio, photo, résumé PDF, public email; your full name, title and pitch are in **Hero**, 2.8), your availability (green, amber or grey, plus its words) and your social links, which you can reorder. It also holds the search-engine title and description, which home sections show, and the feature switches: Museum Room, Arcade, Ask Ryan, Status and Gear (off hides the page and every link to it), plus **Marquee** (the strip under the header), **Visitor count** (the footer's number) and **Install the app** (the footer's button, and pages that open offline).
+Settings holds who you are (short name, location, bio, photo, résumé PDF, public email; your full name, title and pitch are in **Hero**, 2.8), your availability (green, amber or grey, plus its words) and your social links, which you can reorder. It also holds the search-engine title and description, which home sections show, and the feature switches: Museum Room, Arcade, Ask Ryan, Status and Gear (off hides the page and every link to it), plus **Marquee** (the strip under the header), **Visitor count** (the footer's number), **Merch** (the /merch page) and **Install the app** (the footer's button, and pages that open offline).
 
 Press **Save settings** at the bottom.
 
