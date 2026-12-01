@@ -94,6 +94,7 @@ An AI assistant that answers visitors' questions about Ryan, the products and wo
 - **Icons follow the logo:** `/icon` (the tab), `/favicon.ico` (16/32/48 in one .ico), `/apple-icon`, the manifest's `/icons/*.png` (one of them maskable) and the share cards are drawn at request time with next/og (`lib/brand-image.tsx`), redrawn when the logo is saved. The Museum Room's ceiling ring turns the same way, in the same colours.
 - **Icon background and shape:** any colour, with **Generate** cycling through backgrounds that keep both rings readable (WCAG contrast ≥ 3, `lib/color.ts`); rounded, circle or square.
 - **Downloads:** PNG (512 / 1024 / 2048, transparent or on the icon background), SVG, and a turning SVG, made in the browser from the same drawing.
+- **Actual preview** (v0.9.2): the logo where visitors meet it, with the unsaved settings: the site header, the home page, the footer, the admin sidebar (each in dark or light), a browser tab, a phone's home screen, the share card, and the real 3D Museum Room looking up at its ceiling ring (three.js loads only when that view opens).
 
 **Admin** (`/admin`, v0.4)
 

@@ -13,7 +13,9 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
+  /* .light: a light-theme island inside the dark page (the Logo Studio's previews). */
+  :root,
+  .light {
     color-scheme: light;
     --bg: 250 250 251;
     --panel: 255 255 255;

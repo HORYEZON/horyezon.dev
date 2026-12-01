@@ -10,7 +10,7 @@
 - v0.6 → Arcade (Phase 5)
 - v0.7 → Ask Ryan (Phase 6)
 - v0.8 → Status & DevOps (Phase 7)
-- v0.9 → Logo Studio (Phase 8); v0.9.1 movement by place and thickness
+- v0.9 → Logo Studio (Phase 8); v0.9.1 movement by place and thickness; v0.9.2 actual preview
 - v0.10 → Entrance *(planned, Phase 9)*
 - v0.11 → Arcade 2 *(planned, Phase 10)*
 - v0.12 → Gear & workspace *(planned, Phase 11)*
@@ -22,6 +22,31 @@
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-12-01 — v0.9.2 Logo Studio: actual preview
+
+The owner, 12/01/26: "sa Logo Studio add ka ng Actual Preview para makita ko din ano visuals niya like sa Musuem Room ettc".
+
+**What landed**
+
+- **Actual preview** (`components/admin/LogoActualPreview.tsx`), below the studio's controls, with the unsaved settings:
+  - site header, home page, footer and admin sidebar: scaled-down copies built from the same classes and the real `<Logo place="…">`, so "on hover" can be tried, in **dark** or **light**;
+  - a browser tab (the favicon at 16, 32 and 48 px);
+  - a phone's home screen and dock (the app icon in its shape and background);
+  - the share card, in its 1200 × 630 proportions;
+  - the **Museum Room**: the real 3D room (`components/museum/Room.tsx`) looking up at its ceiling ring (`LogoMuseumPreview.tsx`), loaded only when that view opens.
+- **A light-theme island:** `.light` now carries the light theme's tokens (`:root, .light` in `app/globals.css`), so a light preview can sit inside the dark admin. The studio re-declares the logo's light colours on it, so a too-pale ring takes the light ink there, as it does on the site.
+
+**Verified**
+
+- Playwright, with a gold, 1.8× thick outer ring and the header set to "Always", all unsaved:
+  - every view rendered;
+  - the header preview drew the gold and turned by itself;
+  - the light island showed the ink ring on its light page colour;
+  - the Museum Room view drew the real 3D room (SwiftShader) with the two rings' breaks apart;
+  - no console errors.
 
 ---
 

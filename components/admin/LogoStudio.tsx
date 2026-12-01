@@ -28,6 +28,7 @@ import { suggestBackgrounds } from "@/lib/color";
 import { cn } from "@/lib/utils";
 import { AdminSelect } from "./AdminSelect";
 import { FieldInput } from "./FieldInput";
+import { LogoActualPreview, type PreviewSite } from "./LogoActualPreview";
 import { toast } from "./toast";
 
 /** "--a:1;--b:2" → { "--a": "1", "--b": "2" }, for a style={} prop. */
@@ -190,7 +191,7 @@ function PlaceRow({ place, motion, onChange, disabled }: { place: LogoPlace; mot
   );
 }
 
-export function LogoStudio({ initial, readOnly }: { initial: LogoStyle; readOnly: boolean }) {
+export function LogoStudio({ initial, readOnly, site }: { initial: LogoStyle; readOnly: boolean; site: PreviewSite }) {
   const router = useRouter();
   const [logo, setLogo] = useState<LogoStyle>(initial);
   const [dirty, setDirty] = useState(false);
@@ -253,7 +254,7 @@ export function LogoStudio({ initial, readOnly }: { initial: LogoStyle; readOnly
   return (
     <div className="logo-studio pb-28">
       {/* The unsaved settings, for every logo inside the studio (the saved ones apply everywhere else). */}
-      <style>{`.logo-studio{${vars.light}}.dark .logo-studio{${vars.dark}}${logoPlaceCss(logo, ".logo-studio ")}`}</style>
+      <style>{`.logo-studio{${vars.light}}.dark .logo-studio,.logo-studio .dark{${vars.dark}}.logo-studio .light{--logo-outer:${vars.light.match(/--logo-outer:([^;]+)/)?.[1]};--logo-inner:${vars.light.match(/--logo-inner:([^;]+)/)?.[1]}}${logoPlaceCss(logo, ".logo-studio ")}`}</style>
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <div className="space-y-6">
           <RingControls name="outer" ring={logo.outer} disabled={readOnly} onChange={(outer) => update({ outer })} />
@@ -384,6 +385,10 @@ export function LogoStudio({ initial, readOnly }: { initial: LogoStyle; readOnly
             <p className="mt-2 text-xs text-subtle">Downloads use what&apos;s on screen, saved or not.</p>
           </div>
         </aside>
+      </div>
+
+      <div className="mt-6">
+        <LogoActualPreview logo={logo} site={site} />
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-bg/90 backdrop-blur lg:left-60">
