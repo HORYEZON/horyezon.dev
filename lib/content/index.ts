@@ -19,9 +19,11 @@ import {
   loadShipLog,
   loadSiteSettings,
   loadSkills,
+  loadGear,
   loadTestimonials,
 } from "./queries";
-import type { Project, ShipLogEntry, Skill } from "./types";
+import { groupGear } from "./labels";
+import type { GearItem, Project, ShipLogEntry, Skill } from "./types";
 
 /** The cache tag every content read carries. Revalidate it after any write. */
 export const CONTENT_TAG = CACHE_TAGS.content;
@@ -40,6 +42,7 @@ export const getExperience = cached("experience", loadExperience);
 export const getServices = cached("services", loadServices);
 export const getSkills = cached("skills", loadSkills);
 export const getTestimonials = cached("testimonials", loadTestimonials);
+export const getGear = cached("gear", loadGear);
 
 /** One project by slug (read from the cached list: no extra query). */
 export async function getProject(slug: string): Promise<Project | null> {
@@ -77,3 +80,8 @@ export async function getSkillGroups(): Promise<Array<{ group: string; skills: S
 
 export type { SiteSettings } from "./site";
 export * from "./types";
+
+/** Published gear grouped under its headings (see groupGear). */
+export async function getGearGroups(): Promise<Array<{ category: string; items: GearItem[] }>> {
+  return groupGear(await getGear());
+}

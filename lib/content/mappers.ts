@@ -12,6 +12,7 @@ import type {
   Service as ServiceRow,
   ShipLogEntry as ShipLogEntryRow,
   Skill as SkillRow,
+  GearItem as GearItemRow,
   Testimonial as TestimonialRow,
 } from "@prisma/client";
 import type {
@@ -22,6 +23,7 @@ import type {
   ShipLogEntry,
   Skill,
   Testimonial,
+  GearItem,
 } from "./types";
 
 const iso = (date: Date | null): string | null => (date ? date.toISOString() : null);
@@ -133,6 +135,23 @@ export function toTestimonial(row: TestimonialRow): Testimonial {
     company: row.company,
     avatar: row.avatar,
     url: row.url,
+    published: row.published,
+    sortOrder: row.sortOrder,
+  };
+}
+
+export function toGearItem(row: GearItemRow): GearItem {
+  return {
+    id: row.id,
+    name: row.name,
+    brand: row.brand,
+    category: row.category,
+    photo: row.photo,
+    details: row.details,
+    specs: row.specs,
+    shopName: row.shopName,
+    shopUrl: row.shopUrl,
+    affiliate: row.affiliate,
     published: row.published,
     sortOrder: row.sortOrder,
   };

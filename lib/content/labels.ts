@@ -28,6 +28,19 @@ export const EXPERIENCE_KIND_LABEL: Record<ExperienceKind, string> = {
   AWARD: "Award",
 };
 
+/** Gear & workspace's headings, in the order /gear lists them. */
+export const GEAR_CATEGORIES = ["Computer", "Displays", "Desk & chair", "Input", "Audio", "Camera & light", "Network & power", "Software", "Everyday carry"] as const;
+
+/** Items grouped under their headings, in GEAR_CATEGORIES order (an unknown heading goes last), keeping each group's order. */
+export function groupGear<T extends { category: string }>(items: T[]): Array<{ category: string; items: T[] }> {
+  const rank = (category: string) => {
+    const index = (GEAR_CATEGORIES as readonly string[]).indexOf(category);
+    return index === -1 ? GEAR_CATEGORIES.length : index;
+  };
+  const categories = [...new Set(items.map((item) => item.category))].sort((a, b) => rank(a) - rank(b));
+  return categories.map((category) => ({ category, items: items.filter((item) => item.category === category) }));
+}
+
 /** Tailwind classes for a tone's dot. */
 export const TONE_DOT: Record<Tone, string> = {
   ok: "bg-ok",

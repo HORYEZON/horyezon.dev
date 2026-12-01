@@ -151,6 +151,30 @@ model Skill {
   deletedAt DateTime?
 }
 
+/// Gear & workspace: the hardware and setup on /gear (Admin → Gear).
+model GearItem {
+  id        String    @id @default(cuid())
+  name      String
+  brand     String    @default("")
+  /// One of GEAR_CATEGORIES (lib/content/labels.ts): the heading it's listed under.
+  category  String    @default("Computer")
+  photo     String?
+  /// Why this one, and what's worth knowing. Markdown.
+  details   String    @default("")
+  /// Short facts shown as chips, e.g. "M5 Pro", "32 GB", "1 TB".
+  specs     String[]  @default([])
+  /// Where it was bought: the button's label and link.
+  shopName  String    @default("")
+  shopUrl   String?
+  /// An affiliate link: labelled as one, and rel="sponsored".
+  affiliate Boolean   @default(false)
+  published Boolean   @default(true)
+  sortOrder Int       @default(0)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+}
+
 model Testimonial {
   id        String    @id @default(cuid())
   quote     String

@@ -2,8 +2,9 @@
  * app/(site)/about/page.tsx — bio, experience (work, education, certifications)
  * and the stack.
  */
-import { FileText, Mail } from "lucide-react";
+import { ArrowRight, FileText, Mail } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ExperienceTimeline } from "@/components/experience/ExperienceTimeline";
 import { SkillGroups } from "@/components/home/HomeBlocks";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -11,8 +12,9 @@ import { AvailabilityBadge } from "@/components/site/AvailabilityBadge";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Markdown } from "@/components/ui/Markdown";
+import { GearTile } from "@/components/gear/GearCard";
 import { PageHeader, Section } from "@/components/ui/Section";
-import { getExperience, getSiteSettings, getSkillGroups } from "@/lib/content";
+import { getExperience, getGear, getSiteSettings, getSkillGroups } from "@/lib/content";
 import { EXPERIENCE_KINDS } from "@/lib/content/types";
 import { env } from "@/lib/env";
 
@@ -35,7 +37,7 @@ const KIND_HEADINGS = {
 } as const;
 
 export default async function AboutPage() {
-  const [settings, experience, skillGroups] = await Promise.all([getSiteSettings(), getExperience(), getSkillGroups()]);
+  const [settings, experience, skillGroups, gear] = await Promise.all([getSiteSettings(), getExperience(), getSkillGroups(), getGear()]);
   const { person } = settings;
   const siteHost = new URL(env.siteUrl).host;
 
@@ -119,6 +121,27 @@ export default async function AboutPage() {
       {skillGroups.length > 0 ? (
         <Section id="stack" kicker="Stack" title="Tools I reach for">
           <SkillGroups groups={skillGroups} />
+        </Section>
+      ) : null}
+
+      {settings.features.gear && gear.length > 0 ? (
+        <Section
+          id="gear"
+          kicker="Gear"
+          title="Gear & workspace"
+          action={
+            <Link href="/gear" className="inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-fg">
+              The whole setup <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          }
+        >
+          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {gear.slice(0, 4).map((item) => (
+              <li key={item.id}>
+                <GearTile item={item} />
+              </li>
+            ))}
+          </ul>
         </Section>
       ) : null}
     </>

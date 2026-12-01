@@ -21,6 +21,7 @@ import { builtInServices } from "../content/services";
 import { builtInShipLog } from "../content/ship-log";
 import { builtInSite } from "../content/site";
 import { builtInSkills } from "../content/skills";
+import { builtInGear } from "../content/gear";
 import { builtInTestimonials } from "../content/testimonials";
 
 const url = process.env.DATABASE_URL;
@@ -96,6 +97,11 @@ async function main() {
     await db.testimonial.createMany({ data: builtInTestimonials });
     report.push(`testimonials: ${builtInTestimonials.length} added`);
   }
+
+  if ((await db.gearItem.count()) === 0) {
+    await db.gearItem.createMany({ data: builtInGear });
+    report.push(`gear: ${builtInGear.length} added (the drafts wait for details)`);
+  } else report.push("gear: not empty (left as is)");
 
   console.log(["Seed finished:", ...report.map((line) => `  - ${line}`)].join("\n"));
 }

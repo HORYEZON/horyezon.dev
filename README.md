@@ -27,6 +27,7 @@ The brand site of **Horyezon Indie Solutions Inc.** and the portfolio of **John 
 | `/log` and `/log/rss.xml` | The ship log, grouped by month and filterable by product, plus an RSS feed |
 | `/museum` | **The Museum Room** (v0.5): a round 3D rotunda under the Horyezon ring with a door per project (described under "The Museum Room" below), plus the same doors as a plain list for search engines, screen readers and devices without WebGL |
 | `/play` and `/play/[game]` | **The Arcade** (v0.6): four original games with server-checked leaderboards (described under "The Arcade" below) |
+| `/gear` | **Gear & workspace** (v0.12): the setup, under its headings (Computer, Displays, Desk & chair, Input…), each item with a photo, quick facts, why it's the one, and a **Where I bought it** button (affiliate links are labelled and `rel="sponsored"`). About shows four of them. Switchable in Settings → Features |
 | `/status` | **Live status** (v0.8): every deployed product checked from the server (up or down, response time), this site's database, and 30-day uptime bars from the recorded history (described under "Status & DevOps" below) |
 
 Everywhere:
@@ -117,7 +118,7 @@ An AI assistant that answers visitors' questions about Ryan, the products and wo
 | Page | What it does |
 | --- | --- |
 | Dashboard | Counts (projects, releases, experience drafts, new messages), a live **Setup** checklist with what's missing and how to fix it, and the latest messages |
-| Projects · Ship log · Experience · Services · Skills · Testimonials | List (search, Published switch, ↑ ↓ reorder) and a form per row (sections, help text, field errors, unsaved-changes guard). Image fields upload to R2 or take a pasted URL; Markdown fields have a preview |
+| Projects · Ship log · Experience · Services · Skills · Testimonials · Gear | List (search, Published switch, ↑ ↓ reorder) and a form per row (sections, help text, field errors, unsaved-changes guard). Image fields upload to R2 or take a pasted URL; Markdown fields have a preview |
 | Messages | The contact inbox. Opening marks a message read; reply by email, archive, delete |
 | Arcade scores | Every verified score: rename a player, or delete a score (v0.6) |
 | Ask Ryan | Is it connected and showing; its mode (AI, saved answers only, off), name, greeting, notes for the AI, model (with **Test this model**), daily cap and how long to keep chats; the saved answers; the last 14 days of use; recent conversations (v0.7) |
@@ -249,7 +250,7 @@ components/
   status/             the status page's parts: a target's state, the overall line, uptime bars
   entrance/           the Entrance: the overlay, the foyer (the museum scene, one door), the transitions
   ui/                 primitives: Button, Badge/Chip, Section, Markdown, Icon
-  home/ projects/ shiplog/ experience/ contact/ museum/ seo/   page parts by area
+  home/ projects/ shiplog/ experience/ contact/ museum/ gear/ seo/   page parts by area
 content/              built-in content: what the site shows without a database, and the seed
 hooks/                useLockBodyScroll (every overlay uses it)
 lib/
@@ -300,6 +301,7 @@ Measured on a production build (`yarn build && yarn start`), Lighthouse 12, mobi
 | `/museum` (v0.5, before entering) | 98 | 100 | 100 | 100 |
 | `/play`, `/play/pipeline-fix` (v0.6) | 98 | 100 | 100 | 100 |
 | `/play` with eight preview reels, `/play/guess-logo`, `/play/pick-stack` (v0.11) | 98 | 100 | 100 | 100 |
+| `/gear`, `/about` with its Gear section (v0.12) | 98 | 100 | 100 | 100 |
 | `/`, `/about` with the Ask Ryan button (v0.7) | 98 | 100 | 100 | 100 |
 | `/`, `/status` with live checks, the CSP and the footer status (v0.8) | 98 | 100 | 100 | 100 |
 | `/` with the two turning rings (v0.9, three runs) | 98 | 100 | 100 | 100 |

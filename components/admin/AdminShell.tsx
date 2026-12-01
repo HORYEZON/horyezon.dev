@@ -17,6 +17,7 @@ import {
   FolderKanban,
   Gamepad2,
   Inbox,
+  Laptop,
   LayoutDashboard,
   Layers,
   LogOut,
@@ -54,6 +55,7 @@ function navGroups(newMessages: number): Array<[string, NavItem[]]> {
         { href: "/admin/services", label: "Services", icon: Layers },
         { href: "/admin/skills", label: "Skills", icon: Wrench },
         { href: "/admin/testimonials", label: "Testimonials", icon: Quote },
+        { href: "/admin/gear", label: "Gear", icon: Laptop },
       ],
     ],
     [
