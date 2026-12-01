@@ -13,6 +13,9 @@
  *
  * Desktop: click to look around (pointer lock), W A S D / arrows, Shift to
  * run, E to open, Esc to let go. Phone: joystick + drag, and an Open button.
+ *
+ * The Entrance's foyer (components/entrance) is this same scene with one
+ * door, a smaller room (`size`), and `onEnter` instead of leaving the page.
  */
 "use client";
 
@@ -23,7 +26,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { Kbd } from "@/components/ui/Badge";
 import type { LogoStyle } from "@/lib/brand";
 import type { Door } from "@/lib/museum/doors";
-import { ROOM, doorPlacement, yawToward } from "@/lib/museum/layout";
+import { MUSEUM_SIZE, ROOM, doorPlacement, yawToward, type RoomSize } from "@/lib/museum/layout";
 import { cn } from "@/lib/utils";
 import { Door3D, type DoorState } from "./Door3D";
 import { PlayerRig } from "./PlayerRig";
@@ -41,9 +44,16 @@ type MuseumSceneProps = {
   onExit: () => void;
   /** The element to make full screen. */
   stageRef: React.RefObject<HTMLDivElement | null>;
+  /** The room's size (the foyer is smaller than the Museum Room). */
+  size?: RoomSize;
+  /** Called once a door has opened and the view has faded, instead of going to its href. */
+  onEnter?: (door: Door) => void;
+  /** The top bar's label, and the leave button's. */
+  label?: string;
+  leaveLabel?: string;
 };
 
-export default function MuseumScene({ doors, logo, initialSlug, onExit, stageRef }: MuseumSceneProps) {
+export default function MuseumScene({ doors, logo, initialSlug, onExit, stageRef, size = MUSEUM_SIZE, onEnter, label, leaveLabel = "Leave" }: MuseumSceneProps) {
   const keys = useRef(new Set<string>());
   const moveRef = useRef({ x: 0, y: 0 });
   const lookRef = useRef({ x: 0, y: 0 });
@@ -60,7 +70,7 @@ export default function MuseumScene({ doors, logo, initialSlug, onExit, stageRef
   const [fading, setFading] = useState(false);
   const [card, setCard] = useState<number | null>(null);
 
-  const placements = useMemo(() => doors.map((_, index) => doorPlacement(index, doors.length)), [doors]);
+  const placements = useMemo(() => doors.map((_, index) => doorPlacement(index, doors.length, size.radius - 0.1)), [doors, size.radius]);
   const floorPoints = useMemo(() => placements.map(({ x, z }) => ({ x, z })), [placements]);
   const startIndex = Math.max(0, doors.findIndex((door) => door.slug === initialSlug));
   const initialYaw = yawToward(placements[startIndex]?.angle ?? 0);
@@ -69,9 +79,9 @@ export default function MuseumScene({ doors, logo, initialSlug, onExit, stageRef
   const autopilot = useMemo(() => {
     if (entering === null) return null;
     const { x, z } = placements[entering];
-    const scale = (ROOM.radius - 0.15) / (ROOM.radius - 0.1);
+    const scale = (size.radius - 0.15) / (size.radius - 0.1);
     return { x: x * scale, z: z * scale };
-  }, [entering, placements]);
+  }, [entering, placements, size.radius]);
 
   const setDoor = (index: number, state: DoorState) => setStates((current) => current.map((s, i) => (i === index ? state : s)));
 
@@ -93,16 +103,16 @@ export default function MuseumScene({ doors, logo, initialSlug, onExit, stageRef
         setCard(index);
         return;
       }
-      if (newTab) {
+      if (newTab && !onEnter) {
         window.open(door.href, "_blank", "noopener,noreferrer");
         return;
       }
       setEntering(index);
       setDoor(index, "open");
       setTimeout(() => setFading(true), 950);
-      setTimeout(() => window.location.assign(door.href), 1550);
+      setTimeout(() => (onEnter ? onEnter(door) : window.location.assign(door.href)), 1550);
     },
-    [doors, entering]
+    [doors, entering, onEnter]
   );
 
   useEffect(() => {
@@ -189,7 +199,7 @@ export default function MuseumScene({ doors, logo, initialSlug, onExit, stageRef
         aria-label="The Museum Room"
       >
         <Suspense fallback={null}>
-          <Room doorAngles={placements.map((p) => p.angle)} logo={logo} />
+          <Room doorAngles={placements.map((p) => p.angle)} logo={logo} size={size} />
           {doors.map((door, index) => (
             <Door3D
               key={door.slug}
@@ -201,7 +211,7 @@ export default function MuseumScene({ doors, logo, initialSlug, onExit, stageRef
             />
           ))}
         </Suspense>
-        <PlayerRig doors={floorPoints} keys={keys} moveRef={moveRef} lookRef={lookRef} initialYaw={initialYaw} autopilot={autopilot} onTarget={onTarget} />
+        <PlayerRig doors={floorPoints} keys={keys} moveRef={moveRef} lookRef={lookRef} initialYaw={initialYaw} autopilot={autopilot} onTarget={onTarget} walkRadius={size.walkRadius} />
       </Canvas>
 
       {isTouch && entering === null && card === null ? <TouchControls moveRef={moveRef} lookRef={lookRef} /> : null}
@@ -209,14 +219,14 @@ export default function MuseumScene({ doors, logo, initialSlug, onExit, stageRef
       {/* Top bar */}
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-3 p-3">
         <span className="rounded-full border border-white/15 bg-black/40 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.16em] text-white/80 backdrop-blur">
-          Museum Room · {doors.length} doors
+          {label ?? `Museum Room · ${doors.length} doors`}
         </span>
         <div className="pointer-events-auto flex gap-2">
           <button type="button" onClick={toggleFullscreen} aria-label={fullscreen ? "Leave full screen" : "Full screen"} className="inline-flex size-9 items-center justify-center rounded-lg border border-white/15 bg-black/40 text-white/80 backdrop-blur hover:text-white">
             {fullscreen ? <Shrink size={16} /> : <Expand size={16} />}
           </button>
           <button type="button" onClick={exit} className="inline-flex h-9 items-center gap-2 rounded-lg border border-white/15 bg-black/40 px-3 text-sm text-white/80 backdrop-blur hover:text-white">
-            <LogOut size={15} /> Leave
+            <LogOut size={15} /> {leaveLabel}
           </button>
         </div>
       </div>
@@ -238,7 +248,7 @@ export default function MuseumScene({ doors, logo, initialSlug, onExit, stageRef
               </span>
             ) : (
               <span>
-                Enter <strong className="font-semibold">{new URL(targetDoor.href).host}</strong>
+                Enter <strong className="font-semibold">{targetDoor.external ? new URL(targetDoor.href).host : targetDoor.name}</strong>
               </span>
             )}
           </div>

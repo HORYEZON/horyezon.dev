@@ -3,12 +3,16 @@
  * footer read: getStatus().
  *
  * Two sources:
- *   - live: every product's URL and this site, checked now, then cached for
- *     5 minutes (so a busy page costs one round of checks per 5 minutes);
- *   - recorded: the newest checks the cron saved. Used while `next build`
- *     prerenders pages (a build shouldn't reach out to production sites) and
- *     when STATUS_CHECKS is "off".
- * Plus 30 days of uptime from the recorded checks, when there's a database.
+ *   - live (only /status asks for it): every product's URL and this site,
+ *     checked now, recorded in the history, then reused for 5 minutes;
+ *   - recorded (everything else: the home terminal, the footer): the newest
+ *     checks in the history, written by /status and the cron. A slow or
+ *     unreachable product can make a live round take up to 5 seconds, and no
+ *     page but /status should ever wait for that (found in v0.10: the first
+ *     home page render after an admin save waited on it).
+ * A build never checks live (it shouldn't reach out to production sites),
+ * and neither does anything with STATUS_CHECKS "off". /status also gets 30
+ * days of uptime from the history, when there's a database.
  *
  * The cron (app/api/cron/status) runs runChecks() directly, records the
  * results, and clears these caches.
@@ -20,7 +24,7 @@ import { getProjects, getSiteSettings } from "@/lib/content";
 import { env, features } from "@/lib/env";
 import { checkUrl, statusTargets } from "./check";
 import { selfCheck } from "./health";
-import { latestRecorded, uptimeRows } from "./history";
+import { latestRecorded, recordChecks, uptimeRows } from "./history";
 import { SELF, type CheckResult, type StatusReport } from "./types";
 import { UPTIME_DAYS, overallState, uptimeSeries } from "./uptime";
 
@@ -34,7 +38,12 @@ export async function runChecks(): Promise<CheckResult[]> {
 }
 
 // Admin edits (a new statusUrl) clear "content"; the cron clears "status".
-const liveChecks = unstable_cache(runChecks, ["status-live", CACHE_VERSION], {
+// A live round is also recorded, so the pages that read the history stay fresh without the cron.
+const liveChecks = unstable_cache(async () => {
+  const results = await runChecks();
+  await recordChecks(results).catch((error) => console.error("[status] couldn't record the checks", error));
+  return results;
+}, ["status-live", CACHE_VERSION], {
   revalidate: STATUS_TTL,
   tags: [CACHE_TAGS.status, CACHE_TAGS.content],
 });
@@ -47,16 +56,25 @@ const recentUptime = unstable_cache(() => uptimeRows(new Date(Date.now() - UPTIM
 /** True while `next build` prerenders pages. */
 const building = () => process.env.NEXT_PHASE === "phase-production-build";
 
-/** The status of everything, or null when the status page is switched off. */
-export async function getStatus(): Promise<StatusReport | null> {
+/**
+ * The status of everything, or null when the status page is switched off.
+ * `live`: check now (cached 5 minutes) — for /status only; everything else
+ * reads the recorded checks and never waits on a product.
+ */
+export async function getStatus({ live = false }: { live?: boolean } = {}): Promise<StatusReport | null> {
   const [settings, projects] = await Promise.all([getSiteSettings(), getProjects()]);
   if (!settings.features.status) return null;
 
-  const live = env.statusChecks && !building();
-  const [checked, rows] = await Promise.all([live ? liveChecks() : recordedChecks(), features.database ? recentUptime() : Promise.resolve([])]);
+  live = live && env.statusChecks && !building();
+  const targets = statusTargets(projects);
+  const recorded = await recordedChecks();
+  // Checked within the last 5 minutes already (the cron just ran, or another visit): no need to ask again.
+  const fresh =
+    recorded.length > 0 &&
+    [...targets.map((t) => t.target), SELF].every((target) => recorded.some((r) => r.target === target && Date.now() - Date.parse(r.checkedAt) < STATUS_TTL * 1000));
+  const [checked, rows] = await Promise.all([live && !fresh ? liveChecks() : Promise.resolve(recorded), live && features.database ? recentUptime() : Promise.resolve([])]);
 
   // Only what's still a target: recorded rows can outlive a project's URL.
-  const targets = statusTargets(projects);
   const urls = new Map(targets.map((t) => [t.target, t.url]));
   const results = checked
     .filter((r) => r.target === SELF || urls.has(r.target))

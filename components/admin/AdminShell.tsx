@@ -11,6 +11,7 @@ import {
   Activity,
   Aperture,
   Briefcase,
+  DoorOpen,
   ExternalLink,
   FileCode2,
   FolderKanban,
@@ -68,6 +69,7 @@ function navGroups(newMessages: number): Array<[string, NavItem[]]> {
       [
         { href: "/admin/settings", label: "Settings", icon: Settings2 },
         { href: "/admin/logo", label: "Logo", icon: Aperture },
+        { href: "/admin/entrance", label: "Entrance", icon: DoorOpen },
         { href: "/admin/system", label: "System", icon: Activity },
         { href: "/admin/trash", label: "Trash", icon: Trash2 },
         { href: "/admin/api-docs", label: "API docs", icon: FileCode2 },

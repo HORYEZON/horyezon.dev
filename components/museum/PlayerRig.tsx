@@ -31,9 +31,11 @@ type PlayerRigProps = {
   /** Walk to this floor point (entering a door); null = normal control. */
   autopilot: Vec2 | null;
   onTarget: (index: number | null) => void;
+  /** How far from the centre the visitor may walk (the foyer is smaller). */
+  walkRadius?: number;
 };
 
-export function PlayerRig({ doors, keys, moveRef, lookRef, initialYaw, autopilot, onTarget }: PlayerRigProps) {
+export function PlayerRig({ doors, keys, moveRef, lookRef, initialYaw, autopilot, onTarget, walkRadius = ROOM.walkRadius }: PlayerRigProps) {
   const camera = useThree((state) => state.camera);
   const canvas = useThree((state) => state.gl.domElement);
   const size = useThree((state) => state.size);
@@ -89,7 +91,7 @@ export function PlayerRig({ doors, keys, moveRef, lookRef, initialYaw, autopilot
       const strafeInput = (held.has("KeyD") ? 1 : 0) - (held.has("KeyA") ? 1 : 0) + moveRef.current.x;
       if (forwardInput || strafeInput) {
         const speed = ROOM.moveSpeed * (held.has("ShiftLeft") || held.has("ShiftRight") ? 1.6 : 1);
-        position.current = step(position.current, yaw.current, { forward: forwardInput, strafe: strafeInput }, speed, delta);
+        position.current = step(position.current, yaw.current, { forward: forwardInput, strafe: strafeInput }, speed, delta, walkRadius);
       }
       // 3. Aim
       const target = facingDoor(position.current, yaw.current, doors);

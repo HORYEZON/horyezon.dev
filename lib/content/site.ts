@@ -144,6 +144,23 @@ const logoSchema = z.object({
   iconShape: z.enum(["rounded", "square", "circle"]),
 });
 
+/** The Entrance (Admin → Entrance): what a visitor meets before the home page. */
+const entranceSchema = z.object({
+  /** off · splash: the animated logo and an Enter button · foyer: a small 3D lobby with one door. */
+  mode: z.enum(["off", "splash", "foyer"]),
+  /** Once per browser session, on every visit to the home page, or once on a device. */
+  frequency: z.enum(["session", "visit", "device"]),
+  /** How it gives way to the site. */
+  effect: z.enum(["pixels", "fade", "iris", "blinds", "none"]),
+  title: z.string().trim().min(1, "Write a title.").max(80),
+  subtitle: z.string().trim().max(160),
+  button: z.string().trim().min(1, "Name the button.").max(24),
+  /** The splash moves on by itself after this many seconds; 0 waits for the button. */
+  autoSeconds: z.number().int().min(0).max(30),
+  /** The foyer's door sign. */
+  doorLabel: z.string().trim().min(1).max(40),
+});
+
 const sections = {
   brand: brandSchema,
   person: personSchema,
@@ -154,6 +171,7 @@ const sections = {
   features: featuresSchema,
   assistant: assistantSchema,
   logo: logoSchema,
+  entrance: entranceSchema,
 } as const;
 
 /**
@@ -167,6 +185,7 @@ export type SiteSettings = z.infer<typeof siteSettingsSchema>;
 export type SiteSocial = z.infer<typeof socialSchema>;
 export type Availability = z.infer<typeof availabilitySchema>;
 export type AssistantSettings = z.infer<typeof assistantSchema>;
+export type EntranceSettings = z.infer<typeof entranceSchema>;
 
 type SectionName = keyof typeof sections;
 
