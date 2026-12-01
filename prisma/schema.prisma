@@ -343,3 +343,35 @@ model Counter {
   value     Int      @default(0)
   updatedAt DateTime @updatedAt
 }
+
+/// Admin → Merch: the logo on a product, saved as a design (lib/merch.ts,
+/// components/merch/MerchMockup.tsx). Published designs show on /merch.
+model MerchDesign {
+  id          String    @id @default(cuid())
+  name        String
+  /// tee | hoodie | mug | tumbler | laptop | stickers | cap | tote
+  product     String
+  /// The product's type (crew or V-neck, glossy or matte…).
+  variant     String    @default("")
+  color       String    @default("#111114")
+  /// mark (the rings) | tile (the rings on the black tile)
+  logoStyle   String    @default("mark")
+  /// studio (the Logo Studio's colours) | one (logoColor for both rings)
+  logoColors  String    @default("studio")
+  logoColor   String    @default("#FFFFFF")
+  /// Share of the print area's width, 10–100.
+  logoSize    Int       @default(60)
+  /// Nudges from the print area's centre, -50–50.
+  logoX       Int       @default(0)
+  logoY       Int       @default(0)
+  /// Behind the product on /merch and in "PNG on a background" downloads.
+  background  String    @default("#F4F4F6")
+  description String    @default("")
+  published   Boolean   @default(true)
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  @@index([published, deletedAt, sortOrder])
+}

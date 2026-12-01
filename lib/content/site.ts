@@ -93,6 +93,8 @@ const featuresSchema = z.object({
   visitorCount: z.boolean(),
   /** "Install the app" in the footer, and the offline-ready service worker. */
   installApp: z.boolean(),
+  /** /merch: the saved merch designs (Admin → Merch). */
+  merch: z.boolean(),
 });
 
 /**

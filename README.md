@@ -252,6 +252,7 @@ components/
   ui/                 primitives: Button, Badge/Chip, Section, Markdown, Icon, DatePicker + CalendarPanel
                       (ported from kalamari's AdminDatePicker), DateRangeFilter, Pagination (5 · 10 · 20)
   lists/              ListDateFilter: a public list's From–To, kept in the address
+  merch/              MerchMockup: each product drawn in SVG with the ring on it (/merch, Admin → Merch)
   pwa/                the installable app: PwaRegister (the service worker) and InstallAppButton (the footer's
                       button, with the iPhone steps), ported from kalamari
   home/ projects/ shiplog/ experience/ contact/ museum/ gear/ seo/   page parts by area (home/AnimatedName: the
@@ -265,6 +266,7 @@ lib/
   storage/            Cloudflare R2: client (ported from kalamari), upload signing, browser upload + WebP resize
   hero.ts             the hero name's animation styles and cursors (Admin → Hero)
   marquee.ts          the marquee's sizes, separators, speed limits and its days
+  merch.ts            the merch products: types, colours, print areas, where the logo goes
   visitors.ts         the footer's visitor count: each browser once, never crawlers or test tools
   pwa-install.ts      whether the browser can install the site right now (ported from kalamari)
   brand.ts            the logo's settings type and defaults, its CSS variables and rules, its SVG

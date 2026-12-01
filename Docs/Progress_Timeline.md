@@ -17,12 +17,56 @@
 - v0.13 → Release Notes hub (Phase 12); v0.13.1 pages and dates
 - v0.14 → Hero: the name's animation, the title and pitch (Phase 13)
 - v0.15 → Marquee, PWA and Visitor Count (Phase 14)
-- v0.16 → Merch *(planned, Phase 15)*
+- v0.16 → Merch (Phase 15)
 - v1.0 → Polish & launch *(planned, Phase 16)*
 
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-12-01 — v0.16 Merch: the ring on shirts, mugs and stickers (Phase 15)
+
+The owner, 12/01/26: "Merch module … sa logostudio natin pwede ko hugutin yung design tapos apply sa new module na merchs tapos pwede ko makita na apply yung logo sa Tshirt, Mugs, Stickers sa Laptop, Tumbler etc tapos yung mga objects na yan pwede ko palitan kulay, resize icon, types then save as image with background or png."
+
+**What landed**
+
+- **Eight products drawn in code** (`components/merch/MerchMockup.tsx`, `lib/merch.ts`):
+  - T-shirt (crew, V-neck), hoodie (pullover, zip-up), mug (glossy, matte), tumbler (stainless, powder-coated), laptop sticker (glossy, matte, clear), sticker sheet (die-cut, kiss-cut), cap (curved, flat brim), tote (short, long handles);
+  - flat shapes with light and shadow laid over them, so any colour looks right; no stock photos;
+  - plain SVG with no hooks, so it draws on the server (/merch) and in the browser alike.
+- **The logo on them**, from Admin → Logo:
+  - the rings or the app icon (on its black tile), in their own colours (and thickness) or one colour;
+  - sized as a share of the product's print area and nudged from its centre, never leaving the area;
+  - on stickers, a die-cut white border, a soft shadow, and a sheen when glossy.
+- **Admin → Merch** (under Site): the designs as pictures; the studio opens one:
+  - pick the product (each with a thumbnail), type, colour (swatches or any colour), logo, colours, size and position (Centre it), name, description, background, Published;
+  - **downloads** of exactly what the preview shows: PNG 2000 × 2000 on its background or transparent, and SVG;
+  - Save, and delete to the Trash.
+  - Stored in a new `MerchDesign` table through the admin's REST API (resource "merch": its checks, the Trash, the OpenAPI docs).
+- **`/merch`:** the published designs, each named for screen readers; in the footer, the ⌘K search and the sitemap; **Settings → Features → Merch** switches it off (404).
+- **Four built-in designs:** a black ring tee, a white glossy mug with the app icon, a laptop lid sticker, and a desk tumbler. The seed loads them.
+- **Tests:** `vitest.config.mts` turns JSX into React calls (`oxc.jsx`), so component tests (`*.test.tsx`) can render.
+
+**Verified**
+
+- **8 new unit tests** (217 in all):
+  - every product and type draws with the ring;
+  - one colour paints both bands, and the tile adds its square;
+  - every print area is on the canvas;
+  - the logo stays inside its area however far it's pushed;
+  - the built-in designs pass Admin → Merch's checks, and an out-of-range size, nudge or product is refused;
+  - download names.
+- **Playwright** against the local Docker database:
+  - /merch showed the four, each named;
+  - in the studio, the preview followed every change (hoodie, zip-up, navy, a gold ring, smaller, higher);
+  - the downloads were a 2000 px PNG solid at the corner, a transparent PNG see-through there, and an SVG;
+  - a save showed on /merch;
+  - a new cap design saved and opened as its own page, then went to the Trash;
+  - switched off, /merch answered 404;
+  - no console errors.
+- **Lighthouse** `/merch` (mobile): 96 / 100 / 100 / 100, CLS 0.
 
 ---
 

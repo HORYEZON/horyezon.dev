@@ -27,6 +27,7 @@ import { builtInSite } from "../content/site";
 import { builtInSkills } from "../content/skills";
 import { builtInGear } from "../content/gear";
 import { builtInMarquee } from "../content/marquee";
+import { builtInMerch } from "../content/merch";
 import { builtInTestimonials } from "../content/testimonials";
 
 const url = process.env.DATABASE_URL;
@@ -117,6 +118,11 @@ async function main() {
     });
     report.push(`marquee: ${builtInMarquee.length} added (a draft example)`);
   } else report.push("marquee: not empty (left as is)");
+
+  if ((await db.merchDesign.count()) === 0) {
+    await db.merchDesign.createMany({ data: builtInMerch });
+    report.push(`merch: ${builtInMerch.length} designs added`);
+  } else report.push("merch: not empty (left as is)");
 
   if ((await db.gearItem.count()) === 0) {
     await db.gearItem.createMany({ data: builtInGear });

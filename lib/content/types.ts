@@ -9,6 +9,7 @@
  *     data cache, server → client props) unchanged.
  * lib/content/mappers.ts turns database rows into these.
  */
+import type { MerchDesignSettings } from "@/lib/merch";
 
 export const PROJECT_STATUSES = ["LIVE", "BETA", "BUILDING", "RND", "PLANNING", "ARCHIVED"] as const;
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
@@ -159,6 +160,15 @@ export type MarqueeItem = {
   pauseOnHover: boolean;
   startsAt: IsoDate | null;
   endsAt: IsoDate | null;
+  published: boolean;
+  sortOrder: number;
+};
+
+/** A saved merch design (Admin → Merch): a product with the logo on it. */
+export type MerchDesign = MerchDesignSettings & {
+  id: string;
+  name: string;
+  description: string;
   published: boolean;
   sortOrder: number;
 };

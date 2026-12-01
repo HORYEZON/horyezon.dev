@@ -11,6 +11,9 @@ import { defineConfig } from "vitest/config";
 const root = fileURLToPath(new URL("./", import.meta.url));
 
 export default defineConfig({
+  // tsconfig.json keeps JSX as written ("preserve", for Next.js); tests that
+  // render a component (*.test.tsx) need it turned into React calls.
+  oxc: { jsx: { runtime: "automatic" } },
   resolve: {
     alias: [
       // `@/…` resolves from the repo root, as in tsconfig.json.

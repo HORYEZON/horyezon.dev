@@ -300,6 +300,12 @@ All four use the Arcade's shell and its server-checked scores (sessions, seeds, 
 - **Admin → Merch:** pick a product (T-shirt, hoodie, mug, tumbler, a laptop with a sticker, a sticker sheet, a cap, a tote), its colour and type (crew or V-neck, glossy or matte…), and place the logo from the Logo Studio on it: size, position, the mark or the icon tile, any of the logo's colours. Each mockup is drawn as SVG in code (no stock photos), so every colour can change.
 - **Saved designs** keep their settings, and each can be downloaded as PNG (on a background colour or transparent) or SVG.
 - **`/merch`** shows the saved designs on the site (a gallery, each with its product and colour), switchable off as a feature.
+- **As built (v0.16):**
+  - eight products (T-shirt, hoodie, mug, tumbler, laptop sticker, sticker sheet, cap, tote), each with two or three types;
+  - the logo as the rings or the app icon, in the Logo Studio's colours or one colour, sized and nudged inside the product's print area (it can't leave it);
+  - stickers get a die-cut white border, and glossy ones a sheen;
+  - downloads are the preview itself, serialized: PNG 2000 px on the background or transparent, and SVG;
+  - four designs ship built in.
 
 ### 6.14 Hero (D22)
 

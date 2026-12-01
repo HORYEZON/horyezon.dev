@@ -101,6 +101,7 @@ const SECTIONS: Array<{ heading: string; description?: string; fields: PathField
       f("features.gear", "Gear & workspace", "boolean"),
       f("features.marquee", "Marquee", "boolean", { help: "The strip of Admin → Marquee's lines under the header." }),
       f("features.visitorCount", "Visitor count", "boolean", { help: "“1,234 visitors” in the footer: each browser counted once." }),
+      f("features.merch", "Merch", "boolean", { help: "The /merch page with your published designs (Admin → Merch)." }),
       f("features.installApp", "Install the app", "boolean", { help: "The footer's “Install the app” button, and pages that open offline once seen." }),
     ],
   },

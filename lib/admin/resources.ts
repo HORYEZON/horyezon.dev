@@ -16,6 +16,7 @@
 import { builtInExperience } from "@/content/experience";
 import { builtInGear } from "@/content/gear";
 import { builtInMarquee } from "@/content/marquee";
+import { builtInMerch } from "@/content/merch";
 import { builtInProjects } from "@/content/projects";
 import { builtInServices } from "@/content/services";
 import { builtInShipLog } from "@/content/ship-log";
@@ -26,6 +27,7 @@ import { GAMES } from "@/lib/games/catalog";
 import { EXPERIENCE_KINDS, PROJECT_STATUSES } from "@/lib/content/types";
 import { ICON_NAMES } from "@/lib/icons";
 import { MARQUEE_MAX_SPEED, MARQUEE_MIN_SPEED, MARQUEE_SEPARATORS, MARQUEE_SIZES } from "@/lib/marquee";
+import { LOGO_COLOR_MODES, LOGO_STYLES, MERCH, MERCH_PRODUCTS } from "@/lib/merch";
 
 export type FieldType =
   | "text"
@@ -83,6 +85,7 @@ export type ModelName =
   | "testimonial"
   | "gearItem"
   | "marqueeItem"
+  | "merchDesign"
   | "message"
   | "gameScore";
 
@@ -402,6 +405,42 @@ export const RESOURCES: ResourceDef[] = [
     search: ["text"],
     builtIn: () => builtInMarquee,
     publicHref: () => "/",
+  },
+  {
+    // Edited in its own studio (app/admin/(panel)/merch): these fields are
+    // what the API checks and the OpenAPI docs list.
+    key: "merch",
+    model: "merchDesign",
+    label: "Merch",
+    singular: "Design",
+    description: "The logo on a T-shirt, a mug, a laptop sticker and more: each design saved, downloadable as a picture, and shown on /merch.",
+    sections: [
+      ["Design", ["name", "product", "variant", "color", "description", "published"]],
+      ["Logo", ["logoStyle", "logoColors", "logoColor", "logoSize", "logoX", "logoY", "background"]],
+    ],
+    fields: [
+      { name: "name", label: "Name", type: "text", required: true, max: 80 },
+      { name: "product", label: "Product", type: "select", required: true, half: true, options: MERCH_PRODUCTS.map((value) => ({ value, label: MERCH[value].label })) },
+      { name: "variant", label: "Type", type: "text", max: 20, half: true, help: "Crew neck, V-neck, glossy, matte… (the studio offers each product's own)." },
+      { name: "color", label: "Product colour", type: "color", required: true, half: true },
+      { name: "background", label: "Background", type: "color", required: true, half: true, help: "Behind it on /merch, and in “PNG on a background”." },
+      { name: "logoStyle", label: "Logo", type: "select", required: true, half: true, options: LOGO_STYLES.map(({ value, label }) => ({ value, label })) },
+      { name: "logoColors", label: "Logo colours", type: "select", required: true, half: true, options: LOGO_COLOR_MODES.map(({ value, label }) => ({ value, label })) },
+      { name: "logoColor", label: "One colour", type: "color", required: true, half: true },
+      { name: "logoSize", label: "Logo size (% of the print area)", type: "number", required: true, min: 10, max: 100, half: true },
+      { name: "logoX", label: "Left ↔ right", type: "number", required: true, min: -50, max: 50, half: true },
+      { name: "logoY", label: "Up ↕ down", type: "number", required: true, min: -50, max: 50, half: true },
+      { name: "description", label: "Description", type: "textarea", max: 300, help: "A line under it on /merch." },
+      published,
+    ],
+    columns: ["name", "product", "color"],
+    orderBy: [{ sortOrder: "asc" }],
+    sortable: true,
+    publishable: true,
+    creatable: true,
+    search: ["name", "product"],
+    builtIn: () => builtInMerch,
+    publicHref: () => "/merch",
   },
   {
     key: "messages",
