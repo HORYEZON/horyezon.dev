@@ -5,14 +5,19 @@
  * marks it read; Reply opens your email app addressed to them; Archive tidies
  * it away; Delete moves it to the Trash. Everything goes through the generic
  * /api/admin/messages routes.
+ *
+ * A Museum chat report (v1.2, lib/museum/live/reports.ts) has no address to
+ * reply to; instead it offers "Remove this visitor", which keeps them out of
+ * the live Museum Room for 30 minutes (POST /api/admin/multiplayer/moderate).
  */
 "use client";
 
-import { Archive, ArchiveRestore, Mail, MailOpen, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, Mail, MailOpen, Trash2, UserX } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { adminApi } from "@/lib/admin/client";
+import { AdminApiError, adminApi } from "@/lib/admin/client";
+import { reportedVisitor } from "@/lib/museum/live/reports";
 import { cn, formatDay } from "@/lib/utils";
 import { AdminConfirmModal } from "./AdminConfirmModal";
 import { toast } from "./toast";
@@ -41,9 +46,26 @@ export function MessagesInbox({ initialMessages, openId }: { initialMessages: Me
   const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("inbox");
   const [selectedId, setSelectedId] = useState<string | null>(openId ?? initialMessages.find((m) => m.status !== "ARCHIVED")?.id ?? null);
   const [toDelete, setToDelete] = useState<Message | null>(null);
+  const [toRemove, setToRemove] = useState<string | null>(null);
+  const [removing, setRemoving] = useState(false);
 
   const shown = useMemo(() => messages.filter(TABS.find((t) => t.key === tab)!.match), [messages, tab]);
   const selected = messages.find((m) => m.id === selectedId) ?? null;
+  const reported = selected ? reportedVisitor(selected.topic, selected.body) : null;
+
+  async function removeVisitor() {
+    if (!toRemove) return;
+    setRemoving(true);
+    try {
+      const result = await adminApi<{ found: boolean | null }>("/api/admin/multiplayer/moderate", { method: "POST", body: { action: "kick", id: toRemove } });
+      toast.success(result.found === false ? "They'd already left long ago, so there was no one to remove." : "Removed from the live Museum Room for 30 minutes.");
+    } catch (error) {
+      toast.error(error instanceof AdminApiError ? error.message : "The live server didn't answer.");
+    } finally {
+      setRemoving(false);
+      setToRemove(null);
+    }
+  }
 
   async function setStatus(message: Message, status: Message["status"], quiet = false) {
     const previous = message.status;
@@ -127,9 +149,13 @@ export function MessagesInbox({ initialMessages, openId }: { initialMessages: Me
               <header className="flex flex-wrap items-start justify-between gap-4 border-b pb-5">
                 <div>
                   <h2 className="text-lg font-semibold">{selected.name}</h2>
-                  <a href={`mailto:${selected.email}`} className="text-sm text-accent-text hover:underline">
-                    {selected.email}
-                  </a>
+                  {selected.email ? (
+                    <a href={`mailto:${selected.email}`} className="text-sm text-accent-text hover:underline">
+                      {selected.email}
+                    </a>
+                  ) : (
+                    <p className="text-sm text-muted">From the Museum Room&apos;s chat: no address to reply to.</p>
+                  )}
                   <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 font-mono text-xs text-subtle">
                     {selected.company ? <div><dt className="inline">company </dt><dd className="inline text-muted">{selected.company}</dd></div> : null}
                     {selected.topic ? <div><dt className="inline">topic </dt><dd className="inline text-muted">{selected.topic}</dd></div> : null}
@@ -138,12 +164,19 @@ export function MessagesInbox({ initialMessages, openId }: { initialMessages: Me
                   </dl>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <a
-                    href={`mailto:${selected.email}?subject=${encodeURIComponent(`Re: ${selected.topic ?? "your message"}`)}`}
-                    className="inline-flex h-8 items-center gap-2 rounded-lg bg-fg px-3 text-sm font-medium text-bg hover:bg-fg/85"
-                  >
-                    <Mail size={14} /> Reply
-                  </a>
+                  {selected.email ? (
+                    <a
+                      href={`mailto:${selected.email}?subject=${encodeURIComponent(`Re: ${selected.topic ?? "your message"}`)}`}
+                      className="inline-flex h-8 items-center gap-2 rounded-lg bg-fg px-3 text-sm font-medium text-bg hover:bg-fg/85"
+                    >
+                      <Mail size={14} /> Reply
+                    </a>
+                  ) : null}
+                  {reported ? (
+                    <Button size="sm" variant="secondary" onClick={() => setToRemove(reported)} className="text-down">
+                      <UserX size={14} /> Remove this visitor
+                    </Button>
+                  ) : null}
                   {selected.status === "ARCHIVED" ? (
                     <Button size="sm" variant="secondary" onClick={() => setStatus(selected, "READ")}>
                       <ArchiveRestore size={14} /> Unarchive
@@ -176,6 +209,15 @@ export function MessagesInbox({ initialMessages, openId }: { initialMessages: Me
         confirmLabel="Move to Trash"
         onConfirm={remove}
         onCancel={() => setToDelete(null)}
+      />
+      <AdminConfirmModal
+        open={toRemove !== null}
+        loading={removing}
+        title="Remove this visitor from the live Museum Room?"
+        description="They leave the live room at once (if they're still there), their messages disappear from everyone's chat, and they can't rejoin for 30 minutes. They can still walk the room on their own."
+        confirmLabel="Remove"
+        onConfirm={removeVisitor}
+        onCancel={() => setToRemove(null)}
       />
     </div>
   );

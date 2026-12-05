@@ -41,7 +41,8 @@ const arr = (value: unknown) => (Array.isArray(value) ? (value as unknown[]) : [
 
 // ─── Small inputs ─────────────────────────────────────────────────────────────
 
-function Switch({ id, checked, onChange, disabled, label }: { id: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean; label: string }) {
+/** The on/off switch every admin form uses (also Admin → Multiplayer). */
+export function Switch({ id, checked, onChange, disabled, label }: { id: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean; label: string }) {
   return (
     <button
       id={id}

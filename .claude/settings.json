@@ -5,7 +5,21 @@
       "WebFetch(domain:bryllim.com)",
       "Bash(xargs -0 perl -pi -e 's/AskRyanLauncher/AskRyeLauncher/g; s/AskRyanPanel/AskRyePanel/g; s/AskRyanTrigger/AskRyeTrigger/g; s/OPEN_ASK_RYAN/OPEN_ASK_RYE/g; s/open-ask-ryan/open-ask-rye/g; s/ask-ryan/ask-rye/g; s/askRyan/askRye/g; s/Ask Ryan/Ask Rye/g; s/Senior Full-Stack AI Engineer/Software Full-Stack AI Engineer/g; s/senior full-stack AI engineer/software full-stack AI engineer/g')",
       "Bash(npx vitest *)",
-      "Bash(perl -i -ne 'if \\($. == 56\\) { $held = $_; next } print; if \\($. == 57\\) { print $held }' Docs/Horyezon_Portfolio_Plan.md)"
+      "Bash(perl -i -ne 'if \\($. == 56\\) { $held = $_; next } print; if \\($. == 57\\) { print $held }' Docs/Horyezon_Portfolio_Plan.md)",
+      "Bash(perl -i -pe 's/^\\\\/\\\\*\\\\* The one room.s name, as Admin → Multiplayer lists where visitors are. \\\\*\\\\/\\\\n//; s/^export const ROOM_NAME = \"Museum Room\";\\\\n//' components/museum/live/LiveLayer.tsx)",
+      "Bash(perl -i -pe 's/rn: ROOM_NAME,/rn: LIVE_ROOM_NAME,/' components/museum/live/LiveLayer.tsx)",
+      "Bash(perl -i -pe 's|^import type \\\\{ AvatarLook \\\\} from \"\\\\@/lib/museum/live/profile\";|import { LIVE_ROOM_NAME } from \"\\\\@/lib/museum/live/config\";\\\\nimport type { AvatarLook } from \"\\\\@/lib/museum/live/profile\";|' components/museum/live/LiveLayer.tsx)",
+      "Bash(perl -i -pe 's/^function Switch\\\\\\(\\\\{ id, checked, onChange, disabled, label \\\\}/\\\\/** The on\\\\/off switch every admin form uses \\(also Admin → Multiplayer\\). *\\\\/\\\\nexport function Switch\\({ id, checked, onChange, disabled, label }/' components/admin/FieldInput.tsx)",
+      "Bash(docker info *)",
+      "Bash(docker volume *)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:3123/museum)",
+      "Bash(node pw-scripts/debug-admin.mjs)",
+      "Bash(perl -i -pe 's|await Promise.all\\\\\\(\\\\[admin.waitForURL\\\\\\(/\\\\\\\\/admin\\\\\\(\\\\\\\\\\\\?\\\\|\\\\$\\\\|\\\\\\\\/\\\\\\)/, \\\\{ timeout: 20000 \\\\}\\\\\\), admin.click\\\\\\(.button\\\\[type=\"submit\"\\\\].\\\\\\)\\\\]\\\\\\);|await admin.click\\(\\\\x27button[type=\"submit\"]\\\\x27\\);\\\\n  await admin.waitForURL\\(`\\\\${BASE}/admin`, { timeout: 20000 }\\);|' pw-scripts/live-e2e.mjs)",
+      "Bash(node pw-scripts/live-e2e.mjs)",
+      "Bash(node /private/tmp/claude-502/-Users-jbriz-Documents-GitHub-0-Horyezon-Indie-Solutions-horyezon-dev/cab694cf-07bb-4100-b10c-4989dbef42ff/scratchpad/pw-scripts/live-e2e.mjs)",
+      "Bash(grep -i \"lighthouse\\\\|98\\\\|| \\\\`/museum\")",
+      "Bash(perl -e 'open\\(F,\"<\",$ARGV[0]\\) or die; my @l=<F>; close F; my $s=316-1; my $t=335-1; my @multi=@l[$s..$t-1]; my @trash=@l[$t..$#l]; $trash[-1] .= \"\\\\n\" unless $trash[-1] =~ /\\\\n$/; my @out=\\(@l[0..$s-1], @trash, \"\\\\n\", @multi\\); my $txt=join\\(\"\",@out\\); $txt =~ s/\\\\n{3,}/\\\\n\\\\n/g; $txt =~ s/\\\\n+$/\\\\n/; open\\(F,\">\",$ARGV[0]\\) or die; print F $txt; close F;' Docs/User_Training.md)",
+      "Bash(git merge *)"
     ]
   }
 }

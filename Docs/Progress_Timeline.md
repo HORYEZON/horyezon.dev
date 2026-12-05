@@ -20,10 +20,43 @@
 - v0.16 → Merch (Phase 15)
 - v1.0 → Polish & launch (Phase 16)
 - v1.1 → Names: Ask Rye, and Software Full-Stack AI Engineer
+- v1.2 → Museum Room: multiplayer, chat, "My character", and landscape on phones
 
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-12-05 — v1.2 Museum Room: multiplayer, chat, "My character", and landscape on phones
+
+The owner, 12/05/26: "sa Enter Museum add ka ng button na pwede gawing landscape mode sa mobile phone at implement mo dito yung Multiplayer sa loob ng museum na pwede sila mag chat at customise yung character. check mo codebase ng kalamari.arts alam ko may ready made na doon i-reuse mo na lang siya". The owner's picks (D25): a Worker of its own, reports into Messages.
+
+**What landed (visitors)**
+
+- **Other visitors as characters** with name tags, smoothed between updates (the nearest 24, 8 on an older phone). With Multiplayer on, each visitor starts at a random spot 0.6–1.5 m from the centre, so two never stand inside each other.
+- **My character** (👥 menu, or **Me** while Multiplayer is off): name, name-tag colour (the logo's sky first), skin, hair, face, top, bottom, shoes, one extra; a turning preview; **Surprise me**. Saved on the device.
+- **Third person** (C, or the switch): the camera ~3 m behind, never through the round wall, floor or ceiling; first person again while a door opens.
+- **Chat** (T, or Chat on a phone): speech bubbles, Mute, Report; blocked words and links as `#`s; the closed chat's last lines float for a few seconds; 16px on phones.
+- **Landscape** on phones: **Enter in landscape**, and ⟳ in the room. Android: full screen + `screen.orientation.lock`. iPhone: the frame covers the screen and turns 90° with CSS while upright (kalamari's centred turn), the canvas sizes from its own layout box, and the joystick and drag-to-look are turned into the room's axes.
+- **Fixed:** on a computer, the room's top bar (Full screen, Leave, and now 👥 and Chat) sat under "Click to look around" and couldn't be clicked until the pointer was locked. It's above it now.
+
+**What landed (owner and code)**
+
+- **Admin → Multiplayer** (under Visitors): Right now (count of the cap, removed, visitors with Remove, the live chat with Remove, Clear chat, Disconnect everyone, Let removed visitors back; every 15 s, pausing after 10 minutes), the setup steps until the server exists, and the settings with **Try it**. Saved as the `live` section of the site settings and pushed to the Worker.
+- **Reports in Messages:** "Report: <name>", topic "Museum chat report · <reason>", one message per reported line; the inbox hides Reply (no address) and offers **Remove this visitor**.
+- **The live server:** `workers/horyezon-live` (its own package.json, excluded from the site's tsc and tests), kalamari's museum-live with one site, `horyezon`, and one room, `museum`. **Not deployed yet**: the owner's `wrangler deploy` and secret, then `MUSEUM_LIVE_URL` + `MUSEUM_LIVE_SECRET` in Vercel (its README, Admin → Multiplayer and Admin → System say so).
+- **Shared code** `lib/museum/live/` (from kalamari: protocol, profile, config, filter + word list, token, client; this site's: server, player cookie, reports) and `components/museum/live/` (LiveLayer, MuseumAvatar with three's own RoundedBoxGeometry, NameTag in Space Grotesk, LiveHud, ChatPanel and CharacterPanel without framer-motion, useMuseumLive).
+- **Routes:** `POST /api/museum-live/token`, `POST /api/museum-live/report`, `GET|PATCH /api/admin/multiplayer`, `GET /api/admin/multiplayer/status`, `POST /api/admin/multiplayer/moderate` (OpenAPI: "Museum Room", "Admin · Multiplayer").
+- **CSP:** `connect-src` gains the live server's `wss://` origin, from `MUSEUM_LIVE_URL` at build time. **Env:** `MUSEUM_LIVE_URL`, `MUSEUM_LIVE_SECRET` (`features.live`), in `.env.example` and Admin → System.
+- **No database change:** the settings ride in `SiteSettings.data`, reports in `Message`.
+
+**Verified**
+
+- **27 new unit tests** (247 in all): the word filter (English, Filipino, stretched, look-alikes, spaced letters, links, the owner's lists), the settings (ranges, word lists, what visitors may see), names and looks, the chat text, every signature (token, admin call, chat line, player cookie), the report's round trip through Messages, landscape's turn maths and both ways in (with stand-ins for full screen and the lock), and the CSP's socket origin.
+- **End to end, 23/23**, against a local production build, the local Docker database and the Worker under `wrangler dev`: the admin switches it on (pushed to the Worker); a desktop and a phone visitor see each other; My character saved; chat with `#`s; a signed report in Messages and a forged one refused; Remove this visitor (gone for the other, lines removed); C to third person; landscape locked full screen on an Android-like phone and turned by CSS on an iPhone-like one, the stick following the turn and walking to a door; Multiplayer off closes it; no console errors or CSP violations.
+- **Lighthouse 12, mobile, `/museum`**: 98 and 96 / 100 / 100 / 100, CLS 0 (`/about` beside it: 97, 97). A first version showed "Enter in landscape" only after hydration and shifted the buttons (CLS 0.022); it's shown by CSS now.
+- tsc, ESLint, the production build, and the Worker's own tsc.
 
 ---
 

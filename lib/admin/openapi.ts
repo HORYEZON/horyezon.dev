@@ -159,7 +159,7 @@ const otherPaths: OpenAPIV3.PathsObject = {
       tags: ["Admin · Settings"],
       summary: "Save some sections of the site settings",
       description:
-        "Top-level sections only (`brand`, `person`, `availability`, `socials`, `seo`, `home`, `features`, `assistant`, `logo`, `entrance`, `hero`). An object section is merged field by field with the stored one, so send only the fields to change (`{ person: { title } }` keeps the rest of `person`); a list (`socials`) is replaced whole. Sections not sent stay as they are. The merged document is validated like PUT.",
+        "Top-level sections only (`brand`, `person`, `availability`, `socials`, `seo`, `home`, `features`, `assistant`, `logo`, `entrance`, `hero`, `live`). An object section is merged field by field with the stored one, so send only the fields to change (`{ person: { title } }` keeps the rest of `person`); a list (`socials`) is replaced whole. Sections not sent stay as they are. The merged document is validated like PUT.",
       requestBody: { required: true, content: json({ type: "object", additionalProperties: true, example: { person: { title: "Software Full-Stack AI Engineer" }, hero: { effect: "retype", letterMs: 80 } } }) },
       responses: { "200": { description: "{ settings }" }, "400": errorResponse("Invalid settings or an unknown section"), "503": errorResponse("The database isn't connected yet") },
     },
@@ -200,6 +200,58 @@ const otherPaths: OpenAPIV3.PathsObject = {
         },
         "401": errorResponse("Not signed in"),
         "503": errorResponse("The database isn't connected yet"),
+      },
+    },
+  },
+  "/admin/multiplayer": {
+    get: {
+      security: adminSecurity,
+      tags: ["Admin · Multiplayer"],
+      summary: "The Museum Room's multiplayer settings, and whether its live server is set up",
+      responses: { "200": { description: "{ config, serverReady }" }, "401": errorResponse("Not signed in") },
+    },
+    patch: {
+      security: adminSecurity,
+      tags: ["Admin · Multiplayer"],
+      summary: "Save the multiplayer settings and push them to the live server",
+      description:
+        "Any of: `enabled`, `chat`, `bubbles`, `thirdPerson`, `cap` (2–100), `slowModeSeconds` (1–30), `useDefaultWords`, `blockedWords`, `allowedWords` (up to 500 each, 40 characters a word), `hideLinks`. Out-of-range numbers are brought into range and word lists are cleaned. Saved as the `live` section of the site settings, then pushed: chat on/off and the word lists apply at once, and turning Multiplayer off disconnects everyone. `pushed: false` (with `pushError`) when the live server couldn't be reached; it gets the settings again on the next status read.",
+      requestBody: { required: true, content: json({ type: "object", additionalProperties: true, example: { enabled: true, chat: true, blockedWords: ["pangit ka"] } }) },
+      responses: {
+        "200": { description: "{ config, serverReady, pushed, pushError }" },
+        "400": errorResponse("Not an object"),
+        "401": errorResponse("Not signed in"),
+        "503": errorResponse("The database isn't connected yet"),
+      },
+    },
+  },
+  "/admin/multiplayer/status": {
+    get: {
+      security: adminSecurity,
+      tags: ["Admin · Multiplayer"],
+      summary: "Who is in the Museum Room now, and the last chat lines",
+      description: "Read from the live server. If it holds older settings than the site, they're pushed again first (`resynced`).",
+      responses: { "200": { description: "{ serverReady, reachable, resynced?, error?, status: { enabled, count, visitors, chat, kicked } | null }" }, "401": errorResponse("Not signed in") },
+    },
+  },
+  "/admin/multiplayer/moderate": {
+    post: {
+      security: adminSecurity,
+      tags: ["Admin · Multiplayer"],
+      summary: "Remove a visitor, disconnect everyone, clear the chat, or let removed visitors back",
+      requestBody: {
+        required: true,
+        content: json({
+          type: "object",
+          required: ["action"],
+          properties: { action: { type: "string", enum: ["kick", "kickAll", "clearChat", "clearBans"] }, id: { type: "string", description: "The visitor's connection id (kick only)" } },
+        }),
+      },
+      responses: {
+        "200": { description: "{ ok, found }" },
+        "400": errorResponse("Unknown action, or no visitor id"),
+        "401": errorResponse("Not signed in"),
+        "502": errorResponse("The live server didn't answer"),
       },
     },
   },

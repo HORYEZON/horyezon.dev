@@ -20,6 +20,15 @@ import { z } from "zod";
 import { HERO_CURSORS, HERO_EFFECTS } from "@/lib/hero";
 import { builtInSite, renamedDefaults } from "@/content/site";
 import { ICON_NAMES } from "@/lib/icons";
+import {
+  LIVE_CAP_MAX,
+  LIVE_CAP_MIN,
+  LIVE_SLOW_MAX,
+  LIVE_SLOW_MIN,
+  LIVE_WORDS_MAX,
+  LIVE_WORD_MAX_LENGTH,
+  type LiveConfig,
+} from "@/lib/museum/live/config";
 
 const url = z.string().trim().url("Must be a full URL, starting with https://");
 const optionalUrl = url.nullable().or(z.literal("").transform(() => null));
@@ -192,6 +201,27 @@ const heroSchema = z.object({
   onAbout: z.boolean(),
 });
 
+/**
+ * Multiplayer in the Museum Room (Admin → Multiplayer). The shape, limits and
+ * defaults are lib/museum/live/config.ts's LiveConfig, which the live server
+ * shares; the admin route cleans word lists with sanitizeLiveConfig() first,
+ * so this only has to hold the line on what's stored.
+ */
+const wordListSchema = z.array(z.string().trim().min(1).max(LIVE_WORD_MAX_LENGTH)).max(LIVE_WORDS_MAX);
+const liveSchema: z.ZodType<LiveConfig> = z.object({
+  enabled: z.boolean(),
+  chat: z.boolean(),
+  bubbles: z.boolean(),
+  thirdPerson: z.boolean(),
+  cap: z.number().int().min(LIVE_CAP_MIN).max(LIVE_CAP_MAX),
+  slowModeSeconds: z.number().int().min(LIVE_SLOW_MIN).max(LIVE_SLOW_MAX),
+  useDefaultWords: z.boolean(),
+  blockedWords: wordListSchema,
+  allowedWords: wordListSchema,
+  hideLinks: z.boolean(),
+  version: z.number().int().min(0),
+});
+
 const sections = {
   brand: brandSchema,
   person: personSchema,
@@ -204,6 +234,7 @@ const sections = {
   logo: logoSchema,
   entrance: entranceSchema,
   hero: heroSchema,
+  live: liveSchema,
 } as const;
 
 /**

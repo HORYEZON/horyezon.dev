@@ -9,6 +9,7 @@
  */
 import { DEFAULT_LOGO } from "@/lib/brand";
 import type { SiteSettings } from "@/lib/content/site";
+import { DEFAULT_LIVE_CONFIG } from "@/lib/museum/live/config";
 
 export const builtInSite: SiteSettings = {
   brand: {
@@ -134,6 +135,10 @@ export const builtInSite: SiteSettings = {
     cursor: "bar",
     onAbout: true,
   },
+
+  // Admin → Multiplayer. Off until the live server is deployed and the owner
+  // switches it on; "My character" and third person work without it.
+  live: DEFAULT_LIVE_CONFIG,
 };
 
 /**

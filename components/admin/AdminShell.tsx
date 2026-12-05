@@ -7,7 +7,7 @@
  */
 "use client";
 
-import { Activity, Aperture, Briefcase, DoorOpen, ExternalLink, FileCode2, FolderKanban, Gamepad2, Inbox, Laptop, Layers, LayoutDashboard, LogOut, Megaphone, Menu, Quote, Rocket, Settings2, Shirt, Sparkles, Trash2, Type, Wrench, X, type LucideIcon } from "lucide-react";
+import { Activity, Aperture, Briefcase, DoorOpen, ExternalLink, FileCode2, FolderKanban, Gamepad2, Inbox, Laptop, Layers, LayoutDashboard, LogOut, Megaphone, Menu, Quote, Rocket, Settings2, Shirt, Sparkles, Trash2, Type, Users, Wrench, X, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -41,6 +41,7 @@ function navGroups(newMessages: number): Array<[string, NavItem[]]> {
         { href: "/admin/messages", label: "Messages", icon: Inbox, badge: newMessages },
         { href: "/admin/scores", label: "Arcade scores", icon: Gamepad2 },
         { href: "/admin/assistant", label: "Ask Rye", icon: Sparkles },
+        { href: "/admin/multiplayer", label: "Multiplayer", icon: Users },
       ],
     ],
     [
