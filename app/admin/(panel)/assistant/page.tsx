@@ -1,5 +1,5 @@
 /**
- * /admin/assistant — Ask Ryan, the site's AI assistant.
+ * /admin/assistant — Ask Rye, the site's AI assistant.
  *
  * Top to bottom: whether it's connected and showing, its settings (the
  * "assistant" section of the site settings), the last 14 days of use, and
@@ -12,7 +12,7 @@ import { AssistantForm } from "@/components/admin/AssistantForm";
 import { assistantOverview } from "@/lib/admin/assistant";
 import { readSettings } from "@/lib/admin/settings";
 
-export const metadata: Metadata = { title: "Ask Ryan" };
+export const metadata: Metadata = { title: "Ask Rye" };
 
 const manilaTime = new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium", timeStyle: "short" });
 const count = (n: number) => n.toLocaleString("en-US");
@@ -27,7 +27,7 @@ export default async function AssistantPage() {
   return (
     <>
       <AdminPageHeader
-        title="Ask Ryan"
+        title="Ask Rye"
         description="The assistant on every page. It answers from the site's own content (projects, ship log, services, About), redacts emails and phone numbers, and stays on the topic of your work."
       />
       {source === "built-in" ? <ReadOnlyNotice /> : null}

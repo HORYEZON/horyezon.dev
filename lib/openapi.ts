@@ -85,10 +85,10 @@ const publicPaths: OpenAPIV3.PathsObject = {
   },
   "/assistant": {
     post: {
-      tags: ["Ask Ryan"],
+      tags: ["Ask Rye"],
       summary: "Ask one question; the answer streams back as plain text",
       description:
-        "Send the conversation so far, ending with the visitor's question (≤ 500 characters). The answer comes from the site's own content. Same-origin only. Rate limits: 10 questions per 10 minutes and 60 a day per visitor, and a daily cap for everyone together (Admin → Ask Ryan).",
+        "Send the conversation so far, ending with the visitor's question (≤ 500 characters). The answer comes from the site's own content. Same-origin only. Rate limits: 10 questions per 10 minutes and 60 a day per visitor, and a daily cap for everyone together (Admin → Ask Rye).",
       requestBody: {
         required: true,
         content: {
@@ -195,7 +195,7 @@ const opsPaths: OpenAPIV3.PathsObject = {
       security: [{ cronSecret: [] }],
       summary: "Run the scheduled jobs",
       description:
-        "Vercel Cron (daily) and GitHub Actions (every 30 minutes) call this. Jobs: `status` checks every product and this site and records the results, `history` deletes checks older than 90 days, `assistant` deletes Ask Ryan conversations past their retention, `releases` copies the products' new and changed release notes into the ship log (a product that can't be reached is listed in `unreachable`, not a failure). Each runs on its own; the answer reports each, and is 500 if any failed.",
+        "Vercel Cron (daily) and GitHub Actions (every 30 minutes) call this. Jobs: `status` checks every product and this site and records the results, `history` deletes checks older than 90 days, `assistant` deletes Ask Rye conversations past their retention, `releases` copies the products' new and changed release notes into the ship log (a product that can't be reached is listed in `unreachable`, not a failure). Each runs on its own; the answer reports each, and is 500 if any failed.",
       responses: {
         "200": { description: "{ ranAt, results: { status, history, assistant, releases } }" },
         "401": errorResponse("Missing or wrong Bearer token"),

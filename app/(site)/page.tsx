@@ -9,7 +9,7 @@
 import { ArrowRight, DoorOpen, MapPin, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
-import { AskRyanTrigger } from "@/components/assistant/AskRyanLauncher";
+import { AskRyeTrigger } from "@/components/assistant/AskRyeLauncher";
 import { ExperienceTimeline } from "@/components/experience/ExperienceTimeline";
 import { ContactBand, ServiceGrid, SkillGroups, TestimonialGrid } from "@/components/home/HomeBlocks";
 import { StatusTerminal } from "@/components/home/StatusTerminal";
@@ -57,7 +57,7 @@ export default async function HomePage() {
   ]);
   const { person, brand, home, features } = settings;
   const work = experience.filter((item) => item.kind === "WORK");
-  const askRyan = assistantWidget(settings);
+  const askRye = assistantWidget(settings);
 
   // Numbered in the order they appear, skipping hidden sections.
   let n = 0;
@@ -130,10 +130,10 @@ export default async function HomePage() {
                   <DoorOpen size={15} aria-hidden="true" /> Enter the Museum Room
                 </ButtonLink>
               ) : null}
-              {askRyan ? (
-                <AskRyanTrigger className={buttonClass("ghost")}>
-                  <Sparkles size={15} className="text-accent-text" aria-hidden="true" /> {askRyan.name}
-                </AskRyanTrigger>
+              {askRye ? (
+                <AskRyeTrigger className={buttonClass("ghost")}>
+                  <Sparkles size={15} className="text-accent-text" aria-hidden="true" /> {askRye.name}
+                </AskRyeTrigger>
               ) : null}
             </div>
           </div>

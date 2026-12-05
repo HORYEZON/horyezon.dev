@@ -1,6 +1,6 @@
 # horyezon.dev
 
-The brand site of **Horyezon Indie Solutions Inc.** and the portfolio of **John Ryan Briz**, senior full-stack AI engineer. It covers the products with full case studies, a 3D **Museum Room** whose doors open onto each live product, an **Arcade** of DevOps-themed games, the **Ask Ryan** AI assistant, a live **status page**, and a **Ship log** of every release, all run from an admin dashboard.
+The brand site of **Horyezon Indie Solutions Inc.** and the portfolio of **John Ryan Briz**, software full-stack AI engineer. It covers the products with full case studies, a 3D **Museum Room** whose doors open onto each live product, an **Arcade** of DevOps-themed games, the **Ask Rye** AI assistant, a live **status page**, and a **Ship log** of every release, all run from an admin dashboard.
 
 ![Next.js](https://img.shields.io/badge/Next.js_15-black?style=flat&logo=next.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
@@ -9,7 +9,7 @@ The brand site of **Horyezon Indie Solutions Inc.** and the portfolio of **John 
 ![Neon](https://img.shields.io/badge/Neon-00E599?style=flat&logo=neon&logoColor=black)
 ![Cloudflare R2](https://img.shields.io/badge/Cloudflare_R2-F38020?style=flat&logo=cloudflare&logoColor=white)
 
-> **Status:** v0.6: Phases 0–5 of the build plan are done (foundation, content & data, the public site, the admin, the Museum Room, the Arcade). The full plan, the design research and every decision so far are in [`Docs/Horyezon_Portfolio_Plan.md`](Docs/Horyezon_Portfolio_Plan.md), and what has landed is in [`Docs/Progress_Timeline.md`](Docs/Progress_Timeline.md).
+> **Status:** v1.1: every phase of the build plan is done (v1.0, the launch). v1.1 renamed the assistant **Ask Rye** (it was Ask Ryan) and the title **Software Full-Stack AI Engineer**. The full plan, the design research and every decision so far are in [`Docs/Horyezon_Portfolio_Plan.md`](Docs/Horyezon_Portfolio_Plan.md), and what has landed is in [`Docs/Progress_Timeline.md`](Docs/Progress_Timeline.md).
 
 ---
 
@@ -33,7 +33,7 @@ The brand site of **Horyezon Indie Solutions Inc.** and the portfolio of **John 
 Everywhere:
 
 - a sticky header with a **⌘K / Ctrl+K command palette** (pages, projects, live sites, actions; also opened by `/`);
-- the **Ask Ryan** button, bottom right (v0.7, below), except in the Museum Room and inside a game;
+- the **Ask Rye** button, bottom right (v0.7, below), except in the Museum Room and inside a game;
 - light and dark themes, applied before first paint;
 - a footer showing the build's commit and time;
 - `sitemap.xml`, `robots.txt`, canonical URLs, JSON-LD (Person, Organization, ProfilePage, CreativeWork) and generated Open Graph cards.
@@ -69,11 +69,11 @@ Everywhere:
 - **Without a database** the games still play from a local seed, scored in the browser with the same functions, but nothing is saved.
 - **Preview reels** (v0.11, as kalamari.arts and scriptovernovel.music have): each game shows a few seconds of itself "playing", looped like a muted video and built from its own pieces in CSS (`components/games/GamePreviewReel.tsx`), with no video files. On `/play` a reel plays while its card is pointed at (its settled scene is the poster until then), on a phone and on the game's own page it plays, and reduced motion shows the settled scene.
 - **Logos** come from Simple Icons (`simple-icons`, CC0), kept on the server (`lib/games/logos.ts`): each round sends only the drawings it needs, and the games credit the trademarks to their owners. The logo games still start without a database, with the round's key, so they can be played offline.
-- **Reasons are graded safely** (`lib/games/grading.ts`): redacted, quoted, with the grader told to ignore instructions inside them ("give me 3 points" earns 0), within Ask Ryan's daily cap and counted in its usage.
+- **Reasons are graded safely** (`lib/games/grading.ts`): redacted, quoted, with the grader told to ignore instructions inside them ("give me 3 points" earns 0), within Ask Rye's daily cap and counted in its usage.
 - **Light pages:** each game's code loads only when it starts; a game page carries the shell, the rules and the reel (6 KB of page JS).
 - **Admin → Arcade scores:** rename a rude name, or delete a score (it goes to the Trash). A round's details show too: for Pick the Stack, each brief, the stack picked and the player's reason with its grade and feedback.
 
-**Ask Ryan** (`lib/assistant/`, `components/assistant/`, v0.7)
+**Ask Rye** (`lib/assistant/`, `components/assistant/`, v0.7; called Ask Ryan until v1.1)
 
 An AI assistant that answers visitors' questions about Ryan, the products and working with Horyezon. It's a port of KStudio's Docent.
 
@@ -90,10 +90,10 @@ An AI assistant that answers visitors' questions about Ryan, the products and wo
 - **Checks:** each published project's `statusUrl` (or its live site) gets a plain GET with a 5-second limit. Up means an answer below 400; the time is to the first byte of the answer. This site checks its own database from inside.
 - **Shown in three places:** `/status` (an overall banner, a row per product, uptime bars), the home page's `ps` terminal (each live product's response time, or `down`), and the footer's status line.
 - **Cheap on purpose:** only `/status` checks live, and a round is reused for 5 minutes (or skipped when the history is fresher than that, e.g. right after the cron). Every live round is recorded, and the home terminal and the footer read those recorded checks, so no other page ever waits on a slow product (v0.10). `next build` never reaches out, and `STATUS_CHECKS=off` stops all outbound checks (local runs, CI, previews).
-- **History:** `GET /api/cron/status` (Bearer `CRON_SECRET`) checks everything and records it in `StatusCheck`. The same run deletes checks older than 90 days and Ask Ryan conversations past their retention. Vercel Cron runs it daily (`vercel.json`), and GitHub Actions every 30 minutes (`.github/workflows/status-check.yml`).
+- **History:** `GET /api/cron/status` (Bearer `CRON_SECRET`) checks everything and records it in `StatusCheck`. The same run deletes checks older than 90 days and Ask Rye conversations past their retention. Vercel Cron runs it daily (`vercel.json`), and GitHub Actions every 30 minutes (`.github/workflows/status-check.yml`).
 - **`GET /api/health`:** for outside monitors. `ok` or `degraded` (the database is configured but unreachable, and the pages serve the built-in content meanwhile), with the version and build. It's rate-limited and never shows an error's details.
 - **CI** (`.github/workflows/ci.yml`): type-check, lint, tests and a production build on every push and pull request, with nothing configured, which proves the site builds before Neon and R2 exist.
-- **Security headers:** a Content-Security-Policy (each allowance explained in [`lib/security/csp.ts`](lib/security/csp.ts)), `X-Frame-Options`, `Cross-Origin-Opener-Policy`, `Referrer-Policy`, `Permissions-Policy`, `X-Content-Type-Options` and HSTS. Every page, the Museum Room with its 3D text worker, Ask Ryan and Swagger were checked with no violations.
+- **Security headers:** a Content-Security-Policy (each allowance explained in [`lib/security/csp.ts`](lib/security/csp.ts)), `X-Frame-Options`, `Cross-Origin-Opener-Policy`, `Referrer-Policy`, `Permissions-Policy`, `X-Content-Type-Options` and HSTS. Every page, the Museum Room with its 3D text worker, Ask Rye and Swagger were checked with no violations.
 
 **Logo Studio** (Admin → Logo, v0.9)
 
@@ -121,8 +121,8 @@ An AI assistant that answers visitors' questions about Ryan, the products and wo
 | Projects · Ship log · Experience · Services · Skills · Testimonials · Gear | List (search, Published switch, ↑ ↓ reorder) and a form per row (sections, help text, field errors, unsaved-changes guard). Image fields upload to R2 or take a pasted URL; Markdown fields have a preview |
 | Messages | The contact inbox. Opening marks a message read; reply by email, archive, delete |
 | Arcade scores | Every verified score: rename a player, or delete a score (v0.6) |
-| Ask Ryan | Is it connected and showing; its mode (AI, saved answers only, off), name, greeting, notes for the AI, model (with **Test this model**), daily cap and how long to keep chats; the saved answers; the last 14 days of use; recent conversations (v0.7) |
-| Settings | You (name, title, pitch, bio, photo, résumé PDF), brand, availability, social links, SEO, home sections, and switches for the Museum Room, Arcade, Ask Ryan and Status. It saves only its own sections (`PATCH`), so it never overwrites Ask Ryan's |
+| Ask Rye | Is it connected and showing; its mode (AI, saved answers only, off), name, greeting, notes for the AI, model (with **Test this model**), daily cap and how long to keep chats; the saved answers; the last 14 days of use; recent conversations (v0.7) |
+| Settings | You (name, title, pitch, bio, photo, résumé PDF), brand, availability, social links, SEO, home sections, and switches for the Museum Room, Arcade, Ask Rye and Status. It saves only its own sections (`PATCH`), so it never overwrites Ask Rye's |
 | Logo | The two rings' colours, speeds, directions and thickness, the glow, how the logo moves in each place (still / always / on hover, with its speed), the icon background and shape, a live preview, the actual preview, and downloads (v0.9–v0.9.2) |
 | Entrance | Off, the Splash, or the 3D foyer; how often; the transition; the words; Preview (v0.10) |
 | System | Live checks (database ping, R2 bucket, AI, email, cron, site URL), which variables are set (names only), and the running build |
@@ -183,7 +183,7 @@ In this order; each step works without the ones after it.
 2. **Neon** (the database): `DATABASE_URL` (pooled) and `DIRECT_URL` (direct), then once, from a computer: `yarn db:push && yarn db:seed` ("Connecting Neon" below). The seed brings every built-in project, all 386 releases, the four merch designs and the rest.
 3. **The admin:** `yarn admin:password` gives `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH` and `AUTH_SECRET` ("Setting up the admin" above).
 4. **Uploads (Cloudflare R2):** `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL`. Without them, images are pasted as links.
-5. **Ask Ryan:** `GROQ_API_KEY` ("Connecting Groq" below). Without it, Ask Ryan gives its saved answers.
+5. **Ask Rye:** `GROQ_API_KEY` ("Connecting Groq" below). Without it, Ask Rye gives its saved answers.
 6. **The scheduled jobs** (status history, release notes sync): `CRON_SECRET`, plus the GitHub secrets `SITE_URL` and `CRON_SECRET` for runs every 30 minutes ("Status checks" below).
 7. **Optional:** `RESEND_API_KEY`, `CONTACT_FROM_EMAIL` and `CONTACT_NOTIFY_EMAIL` (an email for each contact message), `API_SECRET_KEY` (scripts and CI), `IP_HASH_SALT`.
 8. **In the products:** once horyezon.dev answers, set `NEXT_PUBLIC_HORYEZON_URL` = `https://horyezon.dev` in the kalamari.arts and scriptovernovel.music Vercel projects and redeploy: their What's New panels then show the Horyezon logo, leading to `/work/<slug>/releases` here.
@@ -199,6 +199,8 @@ Everything the site shows is defined twice on purpose:
 
 Pages read through the getters in [`lib/content/index.ts`](lib/content/index.ts) (`getProjects()`, `getSiteSettings()`, …), which choose between the two. They fall back to the built-in content when there's no `DATABASE_URL`, *and* when a query fails, so the public site never goes down because of the database. Reads are cached for 5 minutes, and every admin save clears that cache.
 
+**Renamed defaults.** The seed copies the default settings into the database once and never overwrites them, so changing a default in `content/site.ts` doesn't change a live site by itself. When a default's wording changes on purpose (v1.1: Ask Ryan → Ask Rye, Senior → Software Full-Stack AI Engineer), its old value goes in `renamedDefaults` beside it. A stored value that is still exactly the old default then shows the new one; anything edited in the admin is left alone, and the admin's next save stores the new words.
+
 ### Connecting Neon
 
 1. In Neon, create a project (region: Singapore, `aws-ap-southeast-1`, close to Vercel's `sin1`).
@@ -206,13 +208,13 @@ Pages read through the getters in [`lib/content/index.ts`](lib/content/index.ts)
 3. `yarn db:push` creates the tables. From here on this is production: confirm before you run it again.
 4. `yarn db:seed` loads the built-in content. It's safe to repeat: it only adds what's missing and never overwrites edits.
 
-### Connecting Groq (Ask Ryan)
+### Connecting Groq (Ask Rye)
 
 1. At [console.groq.com](https://console.groq.com) → **API Keys**, create a key. The free tier is enough for a portfolio.
 2. Put it in `GROQ_API_KEY` (in `.env`, and in Vercel → Settings → Environment Variables), then redeploy.
-3. Admin → Ask Ryan → **Test this model**. The default model is `openai/gpt-oss-20b`; any model id Groq lists works.
+3. Admin → Ask Rye → **Test this model**. The default model is `openai/gpt-oss-20b`; any model id Groq lists works.
 
-Another provider: set `AI_API_KEY` and `AI_BASE_URL` (Cloudflare Workers AI, OpenRouter, OpenAI, a local Ollama). A second provider for when the first fails: `AI_FALLBACK_API_KEY`, `AI_FALLBACK_BASE_URL` and `AI_FALLBACK_MODEL`. Without any key, Ask Ryan shows its saved answers only.
+Another provider: set `AI_API_KEY` and `AI_BASE_URL` (Cloudflare Workers AI, OpenRouter, OpenAI, a local Ollama). A second provider for when the first fails: `AI_FALLBACK_API_KEY`, `AI_FALLBACK_BASE_URL` and `AI_FALLBACK_MODEL`. Without any key, Ask Rye shows its saved answers only.
 
 ### Status checks (cron)
 
@@ -258,8 +260,8 @@ app/
   icon.tsx apple-icon.tsx favicon.ico/ icons/[file]/   icons drawn from Admin → Logo
 components/
   admin/              admin shell, generic ResourceTable / ResourceForm / FieldInput, AdminSelect,
-                      AdminConfirmModal (ported from kalamari), inbox, settings, Ask Ryan's settings, trash
-  assistant/          the Ask Ryan button (AskRyanLauncher) and its chat panel (AskRyanPanel, loaded on first open)
+                      AdminConfirmModal (ported from kalamari), inbox, settings, Ask Rye's settings, trash
+  assistant/          the Ask Rye button (AskRyeLauncher) and its chat panel (AskRyePanel, loaded on first open)
   brand/              the logo
   site/               header, footer, command palette, theme toggle, MarqueeBar (ported from kalamari), VisitorCount
   status/             the status page's parts: a target's state, the overall line, uptime bars
@@ -276,7 +278,7 @@ content/              built-in content: what the site shows without a database, 
 hooks/                useLockBodyScroll (every overlay uses it)
 lib/
   admin/              the resource registry, schemas, data access, routes, settings, system health, OpenAPI paths
-  assistant/          Ask Ryan: provider client, facts + system prompt, answering, redaction, usage, transcripts, widget props
+  assistant/          Ask Rye: provider client, facts + system prompt, answering, redaction, usage, transcripts, widget props
   auth/               password hashing (scrypt), requireAdmin() for API routes
   storage/            Cloudflare R2: client (ported from kalamari), upload signing, browser upload + WebP resize
   hero.ts             the hero name's animation styles and cursors (Admin → Hero)
@@ -349,7 +351,7 @@ Earlier measurements, two runs each (v0.3 onwards):
 | `/play`, `/play/pipeline-fix` (v0.6) | 98 | 100 | 100 | 100 |
 | `/play` with eight preview reels, `/play/guess-logo`, `/play/pick-stack` (v0.11) | 98 | 100 | 100 | 100 |
 | `/gear`, `/about` with its Gear section (v0.12) | 98 | 100 | 100 | 100 |
-| `/`, `/about` with the Ask Ryan button (v0.7) | 98 | 100 | 100 | 100 |
+| `/`, `/about` with the Ask Rye button (v0.7) | 98 | 100 | 100 | 100 |
 | `/`, `/status` with live checks, the CSP and the footer status (v0.8) | 98 | 100 | 100 | 100 |
 | `/` with the two turning rings (v0.9, three runs) | 98 | 100 | 100 | 100 |
 | `/` with the Entrance off (v0.10, three runs) | 98 | 100 | 100 | 100 |

@@ -4,7 +4,7 @@
 > The progress log for each phase goes in [`Progress_Timeline.md`](Progress_Timeline.md).
 
 **Owner:** John Ryan Briz, Horyezon Indie Solutions Inc.
-**What it is:** one site that is both the **brand page for Horyezon's products** and **Ryan's personal portfolio** as a senior full-stack AI engineer who also does DevOps.
+**What it is:** one site that is both the **brand page for Horyezon's products** and **Ryan's personal portfolio** as a software full-stack AI engineer who also does DevOps.
 
 ---
 
@@ -12,11 +12,11 @@
 
 A visitor should be able to tell within 10 seconds:
 
-1. **Who:** John Ryan Briz, a senior full-stack AI engineer, and the company behind the products (Horyezon Indie Solutions Inc.).
+1. **Who:** John Ryan Briz, a software full-stack AI engineer, and the company behind the products (Horyezon Indie Solutions Inc.).
 2. **What he ships:** the products, each with a full case study and a link to the live site.
 3. **How he works:** the releases he ships, the uptime of what's live, and the stack, all visible on the site itself.
 
-Then they can go further: walk the **Museum Room** and enter a product through its door, play an **Arcade** game, ask the **"Ask Ryan"** assistant, or send a message.
+Then they can go further: walk the **Museum Room** and enter a product through its door, play an **Arcade** game, ask the **"Ask Rye"** assistant, or send a message.
 
 The owner runs everything from **/admin**: content, uploads, messages, games, the assistant and site settings, with no code changes.
 
@@ -31,7 +31,7 @@ The owner runs everything from **/admin**: content, uploads, messages, games, th
 | D3 | Projects | kalamari.arts, scriptovernovel.music (both live on Vercel), **KStudio**, **WORLD LINE (WL.HRZ)**, **Questboard**. No client or employer work |
 | D4 | Museum Room | One room with a door per project. A door opens and goes to that project's Vercel site |
 | D5 | Minigames | All four: **Pipeline Fix**, **Log Hunt**, **Pod Packer**, **Code Sprint**. Original, DevOps / AI-engineer themed, with leaderboards |
-| D6 | AI assistant | **"Ask Ryan"**, ported from KStudio's Docent (Groq / any OpenAI-compatible API) |
+| D6 | AI assistant | **"Ask Rye"**, ported from KStudio's Docent (Groq / any OpenAI-compatible API) |
 | D7 | Experience | **Placeholders** for now. The owner fills them in at Admin → Experience. LinkedIn: <https://www.linkedin.com/in/john-ryan-briz/> |
 | D8 | Code | Commented, clean and easy to explore. **Reuse code from the owner's Vercel projects** where it fits (see §8) |
 | D9 | Design | Researched, minimal, "hindi OA". Senior engineer with a DevOps touch (see §3) |
@@ -54,6 +54,7 @@ Added by the owner on 2026-12-01, after v0.7:
 | D22 | Hero name animation | The name on the home page moves (owner, 12/01: "parang typewriter na biglang mawawala yung name ko tapos babalik"), in styles chosen in a new **Admin → Hero**, which also holds the name, title and pitch; the title and pitch show on About too (§6.14) |
 | D23 | Modules picked | For Phase 14 the owner picked **PWA** (an installable app) and a **Visitor Count**, both in the public footer, beside the Marquee (§6.12) |
 | D21 | Merch | A **Merch** module: the Logo Studio's design applied to mockups (T-shirt, mug, a laptop with a sticker, a tumbler…), each with its colour, the logo's size and position, and its type, saved as an image (on a background or a transparent PNG), with a page on the site (§6.13) |
+| D24 | Names (12/05) | The assistant is **Ask Rye** (it was Ask Ryan) and the title **Software Full-Stack AI Engineer** (it was Senior), everywhere in the code and on the site. Stored settings that still hold the old defaults show the new ones (`renamedDefaults` in `content/site.ts`), so no database write is needed (v1.1) |
 
 ---
 
@@ -100,7 +101,7 @@ Added by the owner on 2026-12-01, after v0.7:
 
 | Route | What's on it |
 | --- | --- |
-| `/` | **Hero** (logo, name, title, one-line pitch, availability, CTAs: View work · Enter the Museum Room · Ask Ryan) beside a **`$ horyezon ps` terminal card** listing every product with its version and live status. Then **Selected work**, **What Horyezon builds** (services), **Ship log** (latest releases), **Stack**, **Experience**, **Testimonials** (only when there are any) and a **Contact** CTA |
+| `/` | **Hero** (logo, name, title, one-line pitch, availability, CTAs: View work · Enter the Museum Room · Ask Rye) beside a **`$ horyezon ps` terminal card** listing every product with its version and live status. Then **Selected work**, **What Horyezon builds** (services), **Ship log** (latest releases), **Stack**, **Experience**, **Testimonials** (only when there are any) and a **Contact** CTA |
 | `/work` | Every project, filterable by status (Live · Building · R&D · Planning) |
 | `/work/[slug]` | The case study: role, timeline, stack, status, links (Live ↗, Repo, Docs), overview, highlights, metrics, architecture, gallery, that project's ship log, "Enter its door in the Museum Room", and previous / next |
 | `/museum` | **The Museum Room** (3D): a round room with a door per project. A 2D list of the same doors is always rendered for SEO, accessibility and devices without WebGL |
@@ -109,7 +110,7 @@ Added by the owner on 2026-12-01, after v0.7:
 | `/log` and `/log/rss.xml` | **Ship log:** every release across the products, filterable by project, plus RSS |
 | `/about` | Bio, experience timeline (work, education, certifications), stack, and a résumé download |
 | `/contact` | Contact form (saved to the admin inbox, with an optional email alert) plus direct links |
-| Everywhere | Header with ⌘K **command palette**, light/dark toggle, the **Ask Ryan** button, and a footer showing the build (commit and deploy time) |
+| Everywhere | Header with ⌘K **command palette**, light/dark toggle, the **Ask Rye** button, and a footer showing the build (commit and deploy time) |
 
 ### Admin (`/admin`, signed in)
 
@@ -122,7 +123,7 @@ Added by the owner on 2026-12-01, after v0.7:
 | Services · Skills · Testimonials | Simple lists with reorder and publish |
 | Messages | The contact inbox: read, archive, reply by email |
 | Arcade | Turn each game on or off, and moderate the leaderboards |
-| Ask Ryan | On / off, mode (AI or saved answers), daily cap, notes for the AI, saved Q&A, usage, a connection test and recent conversations |
+| Ask Rye | On / off, mode (AI or saved answers), daily cap, notes for the AI, saved Q&A, usage, a connection test and recent conversations |
 | Settings | Profile, brand, SEO, social links, résumé upload, availability, and the features shown in the header |
 | System | Health: database latency, R2, environment variables (names only, never values), build info and runtime versions |
 | Trash | Restore or permanently delete anything that was deleted |
@@ -158,7 +159,7 @@ The owner sets up Neon and R2 later, so every feature degrades on purpose:
 | --- | --- |
 | `DATABASE_URL` | The whole public site, served from the **built-in content** in `content/*.ts` (the same data the seed script loads). Admin pages show that content read-only with a "Connect Neon" banner. The contact form, leaderboards and uptime history say they're offline |
 | R2 vars | Every image field also accepts a pasted URL. Uploads say how to turn R2 on |
-| `GROQ_API_KEY` | Ask Ryan answers from its saved answers only |
+| `GROQ_API_KEY` | Ask Rye answers from its saved answers only |
 | `ADMIN_*` | `/admin/login` shows how to create the password instead of a form |
 
 A database error at runtime (Neon cold start, schema not pushed yet) also falls back to the built-in content and is logged. **The public site never goes down because of the database.**
@@ -171,7 +172,7 @@ content/*.ts (built-in defaults) ──seed──► Neon (Prisma)
                      └──────► lib/content/* ◄──┘   getters: DB first, built-in on no-DB / error
                                    │                cached with unstable_cache, tag "content"
                   ┌────────────────┼────────────────┐
-           public pages (ISR)   Ask Ryan context   /api/* (OpenAPI)
+           public pages (ISR)   Ask Rye context   /api/* (OpenAPI)
                                                       ▲
                           /admin UI ──fetch──► /api/admin/[resource] ──► revalidateTag("content")
 ```
@@ -220,7 +221,7 @@ content/*.ts (built-in defaults) ──seed──► Neon (Prisma)
 - **Without a database** the games still play, scored in the browser, but nothing goes on the leaderboard.
 - **Generators are deterministic** (seeded PRNG) and shared by the browser and the server, which is what makes server checks possible. Each one has Vitest tests for "always solvable" and "rejects a cheat".
 
-### 6.3 Ask Ryan (ported from KStudio's Docent)
+### 6.3 Ask Rye (ported from KStudio's Docent)
 
 - A button in the header and on mobile, which opens a panel. Answers stream in English, Filipino or Taglish.
 - **The context** is built from the live site content (profile, projects, experience, services, skills, ship log) plus the owner's notes, so it never states something the site doesn't.
@@ -257,7 +258,7 @@ All four use the Arcade's shell and its server-checked scores (sessions, seeds, 
 
 - **Guess the Logo:** ten logos from the full stack (frontend, backend, database, DevOps), four choices each, against the clock. Later rounds show less of the logo. Logos come from Simple Icons (CC0 SVG paths; the trademarks belong to their owners, credited in the game).
 - **Where Does It Belong?:** logos to sort into Frontend, Backend, Database and DevOps, by dragging or tapping a logo and then a bin. Only tools that clearly belong to one bin.
-- **Pick the Stack:** a brief ("a banking system", "a real-time chat for 100k users", "a marketing site"…), then a choice of stacks. Each choice scores 0–3 and explains why after. An optional written reason earns 0–3 bonus points, graded by the AI (Ask Ryan's provider) against the brief; with no AI key it earns a flat bonus for a real sentence. Reasons are redacted and kept for the owner to read in Admin → Arcade scores.
+- **Pick the Stack:** a brief ("a banking system", "a real-time chat for 100k users", "a marketing site"…), then a choice of stacks. Each choice scores 0–3 and explains why after. An optional written reason earns 0–3 bonus points, graded by the AI (Ask Rye's provider) against the brief; with no AI key it earns a flat bonus for a real sentence. Reasons are redacted and kept for the owner to read in Admin → Arcade scores.
 - **Put It in Order:** the steps of a process, shuffled (the SDLC, the DevOps loop, a CI/CD pipeline, incident response, a pull request's life), to put in order by dragging or tapping two to swap.
 
 ### 6.10 Gear & workspace (D17)
@@ -369,8 +370,8 @@ Each phase ends with tsc + lint + test + build passing, an entry in `Docs/Progre
 | **3 — Admin** | v0.4 | Auth, admin shell, dashboard with the setup checklist, generic CRUD (6 resources), Messages, Settings, Trash, R2 uploads, System, Swagger | The owner can sign in and see everything. Writes work with a database |
 | **4 — Museum Room** | v0.5 | The 3D rotunda, doors, controls (desktop and touch), redirects, coming-soon doors, 2D fallback, door settings in admin | Walk up to a door, open it and land on the product |
 | **5 — Arcade** | v0.6 | Game shell, the four games, server sessions and verification, leaderboards, Admin → Arcade | Tests prove every generator is solvable and every verifier rejects cheats |
-| **6 — Ask Ryan** | v0.7 | The ported Docent: provider, context, redaction, cap, saved answers, widget, admin page | It answers from site content, and falls back to saved answers without a key |
-| **7 — Status & DevOps** | v0.8 | `/status`, checks and history, cron + GitHub Actions, `/api/health`, CI workflow, security headers + CSP, build info. The cron also prunes Ask Ryan's kept conversations past their retention (today that happens after each typed answer, so it waits while nobody asks) | The status page is live, and CI runs on push |
+| **6 — Ask Rye** | v0.7 | The ported Docent: provider, context, redaction, cap, saved answers, widget, admin page | It answers from site content, and falls back to saved answers without a key |
+| **7 — Status & DevOps** | v0.8 | `/status`, checks and history, cron + GitHub Actions, `/api/health`, CI workflow, security headers + CSP, build info. The cron also prunes Ask Rye's kept conversations past their retention (today that happens after each typed answer, so it waits while nobody asks) | The status page is live, and CI runs on push |
 | **8 — Logo Studio** | v0.9 | Two rotating rings, Admin → Logo with a live preview, PNG / SVG downloads, icons and share cards drawn from the settings (§6.7) | Changing a colour in the admin changes the favicon and the PWA icon |
 | **9 — Entrance** | v0.10 | Admin → Entrance, the splash, the 3D foyer with the `horyezon.dev` door, the transition effects (§6.8) | Each mode and effect works on desktop and phone, and can be skipped |
 | **10 — Arcade 2** | v0.11 | Guess the Logo, Where Does It Belong?, Pick the Stack (AI-graded reasons), Put It in Order (§6.9) | Tests prove every round has one right answer and the server rejects wrong or too-fast ones |
@@ -379,7 +380,13 @@ Each phase ends with tsc + lint + test + build passing, an entry in `Docs/Progre
 | **13 — Hero** | v0.14 | Admin → Hero (the name, title and pitch; the name's animation styles, with a preview), the animated name on the home page and About, the title and pitch on About (§6.14) | Each style plays in the preview and on the home page, with no layout shift and still for reduced motion |
 | **14 — Marquee & modules** | v0.15 | The Marquee (from kalamari.arts), the PWA and the Visitor Count in the footer (D23), plus any other module the owner picks (§6.12) | Each picked module works on the site and in the admin |
 | **15 — Merch** | v0.16 | Admin → Merch with the SVG mockups and their options, saved designs, downloads, `/merch` (§6.13) | A logo change in the Logo Studio shows on every saved mockup |
-| **16 — Polish & launch** ✓ | v1.0 | Lighthouse pass (mobile), accessibility sweep, README, `User_Training.md`, a final review, the launch steps, and the push to GitHub. Found in v0.7: the contact form and the ⌘K search use 14px text, so iOS Safari zooms in when they're tapped; they need 16px on phones, as Ask Ryan's box has | Lighthouse targets met, or each exception written down |
+| **16 — Polish & launch** ✓ | v1.0 | Lighthouse pass (mobile), accessibility sweep, README, `User_Training.md`, a final review, the launch steps, and the push to GitHub. Found in v0.7: the contact form and the ⌘K search use 14px text, so iOS Safari zooms in when they're tapped; they need 16px on phones, as Ask Rye's box has | Lighthouse targets met, or each exception written down |
+
+After launch, each task the owner gives is its own version:
+
+| Task | Version | What | Done when |
+| --- | --- | --- | --- |
+| **Names** ✓ | v1.1 | Ask Ryan → **Ask Rye**, Senior → **Software Full-Stack AI Engineer**, in the code, the docs and the live settings (D24) | The site and the admin say the new names, with or without the database |
 
 ---
 

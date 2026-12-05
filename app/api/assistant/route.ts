@@ -1,5 +1,5 @@
 /**
- * POST /api/assistant — Ask Ryan answers one question, streamed as plain text.
+ * POST /api/assistant — Ask Rye answers one question, streamed as plain text.
  *
  * Body: { messages: [{ role, content }…], conversationId?, page? }.
  * 200 streams the answer (with `x-assistant-conversation` when the chat is

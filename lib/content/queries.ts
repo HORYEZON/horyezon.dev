@@ -97,7 +97,7 @@ function builtInPublished(projectSlug?: string): ShipLogEntry[] {
 
 /**
  * Every release across the products, newest first: /log pages through it,
- * and the home page, the RSS feed and Ask Ryan take the newest few. One
+ * and the home page, the RSS feed and Ask Rye take the newest few. One
  * product's history alone is loadProjectReleases.
  */
 export function loadShipLog(limit = SHIP_LOG_LIMIT): Promise<ShipLogEntry[]> {

@@ -106,7 +106,7 @@ export function SiteFooter({ settings, projects, status }: { settings: SiteSetti
       </div>
 
       <div className="border-t">
-        {/* pb-20: room for the floating Ask Ryan button, so it never covers the build line. */}
+        {/* pb-20: room for the floating Ask Rye button, so it never covers the build line. */}
         <div className="container-page flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pb-20 pt-5 font-mono text-xs text-subtle">
           <span>
             © {new Date().getFullYear()} {settings.brand.company}

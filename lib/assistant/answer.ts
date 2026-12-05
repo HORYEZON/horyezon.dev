@@ -57,7 +57,7 @@ export type AssistantRequest = z.infer<typeof assistantRequestSchema>;
 export type FaqReason = "off" | "faq" | "unconfigured" | "capped" | "unavailable";
 
 const FAQ_MESSAGES: Record<FaqReason, string> = {
-  off: "Ask Ryan isn't on right now.",
+  off: "Ask Rye isn't on right now.",
   faq: "I can answer the questions below. For anything else, Ryan reads every message on the contact page.",
   unconfigured: "I can answer the questions below. For anything else, Ryan reads every message on the contact page.",
   capped: "I'm resting until tomorrow. The questions below still have answers, and Ryan reads every message on the contact page.",

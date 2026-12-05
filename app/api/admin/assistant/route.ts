@@ -1,5 +1,5 @@
 /**
- * GET /api/admin/assistant — Ask Ryan's connection, usage and conversations.
+ * GET /api/admin/assistant — Ask Rye's connection, usage and conversations.
  *
  * Its settings live in the site settings ("assistant" section): read them
  * with GET /api/admin/settings, save them with PATCH.

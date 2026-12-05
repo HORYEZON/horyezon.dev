@@ -14,7 +14,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Horyezon Indie Solutions Inc. — John Ryan Briz",
     short_name: "Horyezon",
-    description: "John Ryan Briz, senior full-stack AI engineer, and the products of Horyezon Indie Solutions Inc.",
+    description: "John Ryan Briz, software full-stack AI engineer, and the products of Horyezon Indie Solutions Inc.",
     // The app's identity: installs from any page are the same app.
     id: "/",
     start_url: "/",

@@ -1,5 +1,5 @@
 /**
- * lib/assistant/knowledge.ts — what Ask Ryan knows, and how it must answer.
+ * lib/assistant/knowledge.ts — what Ask Rye knows, and how it must answer.
  *
  * Ported from KStudio's Docent (lib/chatbot/knowledge.ts). The facts are built
  * from the SAME content the site shows (lib/content getters: settings,
@@ -95,7 +95,7 @@ function manilaToday(now: Date): string {
 export function systemPrompt(settings: AssistantSettings, facts: string, owner: string, now: Date = new Date()): string {
   const notes = settings.notes.trim();
   return [
-    `You are "${settings.name}", the assistant on the website of ${owner} ("Ryan"), a senior full-stack AI engineer, and his company. You help visitors learn about Ryan, his products and working with him.`,
+    `You are "${settings.name}", the assistant on the website of ${owner} ("Ryan"), a software full-stack AI engineer, and his company. You help visitors learn about Ryan, his products and working with him.`,
     `Today is ${manilaToday(now)} (Philippine time).`,
     "",
     "How you answer:",

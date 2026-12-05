@@ -8,7 +8,7 @@
 - v0.4 → Admin (Phase 3)
 - v0.5 → Museum Room (Phase 4)
 - v0.6 → Arcade (Phase 5)
-- v0.7 → Ask Ryan (Phase 6)
+- v0.7 → Ask Ryan, now Ask Rye (Phase 6)
 - v0.8 → Status & DevOps (Phase 7)
 - v0.9 → Logo Studio (Phase 8); v0.9.1 movement by place and thickness; v0.9.2 actual preview
 - v0.10 → Entrance (Phase 9)
@@ -19,10 +19,30 @@
 - v0.15 → Marquee, PWA and Visitor Count (Phase 14)
 - v0.16 → Merch (Phase 15)
 - v1.0 → Polish & launch (Phase 16)
+- v1.1 → Names: Ask Rye, and Software Full-Stack AI Engineer
 
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-12-05 — v1.1 Names: Ask Rye, and Software Full-Stack AI Engineer
+
+The owner, 12/05/26: "Rename ako ng 'Ask Ryan' to 'Ask Rye' sa buong codebase at sa site page at yung may 'Senior Full-Stack AI Engineer' rename mo naman ng Software Full-Stack AI Engineer".
+
+**What landed**
+
+- **Ask Rye** everywhere Ask Ryan was: the button, the home page and ⌘K, the chat, Admin → Ask Rye, the OpenAPI tags, the System page, comments and docs.
+  - In the code: `components/assistant/AskRyeLauncher.tsx` and `AskRyePanel.tsx` (`AskRyeTrigger`, the `open-ask-rye` event, the `ask-rye` sessionStorage key).
+  - The older entries below keep the name the feature had when they shipped.
+- **Software Full-Stack AI Engineer** wherever the title was Senior: the default title, the SEO title and description, the Entrance subtitle, the saved answer "What does Ryan do?", the app manifest and the assistant's instructions. The Experience placeholder "Senior Full-Stack Engineer" is a sample job title, not the headline, so it stays.
+- **The live site follows without a database write.** The seed copied the old defaults into Neon, and it never overwrites. `renamedDefaults` in `content/site.ts` lists each old default with its replacement, and `parseSiteSettings()` shows the new one wherever the stored value is still exactly the old one. Anything edited in the admin is kept, and the admin's next save stores the new words. Neon couldn't be reached from this machine's network (port 5432 timed out), so nothing was read from it or written to it.
+
+**Verified**
+
+- 3 new unit tests: old defaults become the new ones, also inside a reordered list of saved answers; edited values that mention the old words stay; the stored document isn't changed.
+- The full check: tsc, ESLint, the unit tests and the production build.
 
 ---
 

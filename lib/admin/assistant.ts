@@ -1,5 +1,5 @@
 /**
- * lib/admin/assistant.ts — what Admin → Ask Ryan shows besides its settings.
+ * lib/admin/assistant.ts — what Admin → Ask Rye shows besides its settings.
  *
  * Shared by the page (app/admin/(panel)/assistant) and the API
  * (GET /api/admin/assistant), so both report the same thing. Provider names

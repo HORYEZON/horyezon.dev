@@ -1,5 +1,5 @@
 /**
- * lib/assistant/widget.ts — what the site's layout hands the Ask Ryan widget.
+ * lib/assistant/widget.ts — what the site's layout hands the Ask Rye widget.
  *
  * Ported from KStudio (lib/chatbot/widget.ts): whether it shows at all,
  * whether it takes typed questions, and the saved answers it always gives

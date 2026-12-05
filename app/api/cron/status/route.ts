@@ -10,7 +10,7 @@
  * doesn't stop the rest, and the answer reports each):
  *   - status:    check every product's URL and this site, and record the results;
  *   - history:   delete recorded checks older than 90 days;
- *   - assistant: delete Ask Ryan conversations older than their retention;
+ *   - assistant: delete Ask Rye conversations older than their retention;
  *   - releases:  copy the products' new release notes into the ship log
  *                (lib/releases/sync.ts).
  * It answers 500 if any job failed, so a scheduler that watches status codes

@@ -4,7 +4,7 @@
  * The public site reads settings through the cached getter
  * (lib/content → getSiteSettings). The admin reads them fresh, and saves
  * either the whole document (PUT) or some of it (PATCH). Each admin page
- * sends only what it edits (Settings, Ask Ryan, Logo, Entrance, Hero), and
+ * sends only what it edits (Settings, Ask Rye, Logo, Entrance, Hero), and
  * PATCH merges an object section field by field, so one page never puts back
  * another's older values: Admin → Hero sends `person: { name, title, pitch }`
  * and the rest of `person` stays as stored. Either way the result is

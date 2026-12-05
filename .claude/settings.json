@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd \"/Users/jbriz/Documents/GitHub/0 Horyezon Indie Solutions/horyezon.dev\" && sed -E 's/=.*/=<set>/' .env; echo ---; cat docker-compose.yml; echo ---; cat package.json)",
+      "WebFetch(domain:bryllim.com)",
+      "Bash(xargs -0 perl -pi -e 's/AskRyanLauncher/AskRyeLauncher/g; s/AskRyanPanel/AskRyePanel/g; s/AskRyanTrigger/AskRyeTrigger/g; s/OPEN_ASK_RYAN/OPEN_ASK_RYE/g; s/open-ask-ryan/open-ask-rye/g; s/ask-ryan/ask-rye/g; s/askRyan/askRye/g; s/Ask Ryan/Ask Rye/g; s/Senior Full-Stack AI Engineer/Software Full-Stack AI Engineer/g; s/senior full-stack AI engineer/software full-stack AI engineer/g')",
+      "Bash(npx vitest *)",
+      "Bash(perl -i -ne 'if \\($. == 56\\) { $held = $_; next } print; if \\($. == 57\\) { print $held }' Docs/Horyezon_Portfolio_Plan.md)"
+    ]
+  }
+}

@@ -1,5 +1,5 @@
 /**
- * components/admin/AssistantForm.tsx — Admin → Ask Ryan's settings.
+ * components/admin/AssistantForm.tsx — Admin → Ask Rye's settings.
  *
  * Edits the "assistant" section of the site settings (lib/content/site.ts)
  * and saves only that section (PATCH /api/admin/settings), so it never
@@ -117,7 +117,7 @@ export function AssistantForm({ initial, readOnly, connected }: AssistantFormPro
     try {
       const assistant: AssistantSettings = { ...values, dailyCap: Number(values.dailyCap), retentionDays: Number(values.retentionDays) };
       await adminApi("/api/admin/settings", { method: "PATCH", body: { assistant } });
-      toast.success("Saved. Ask Ryan uses it from the next question.");
+      toast.success("Saved. Ask Rye uses it from the next question.");
       setDirty(false);
       router.refresh();
     } catch (error) {
@@ -126,7 +126,7 @@ export function AssistantForm({ initial, readOnly, connected }: AssistantFormPro
         setErrors(Object.fromEntries(Object.entries(error.fieldErrors).map(([key, list]) => [key.replace(/^assistant\./, ""), list?.[0]])));
         toast.error(error.message);
       } else {
-        toast.error("Couldn't save Ask Ryan's settings.");
+        toast.error("Couldn't save Ask Rye's settings.");
       }
     } finally {
       setSaving(false);
