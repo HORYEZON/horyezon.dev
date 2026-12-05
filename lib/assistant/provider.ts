@@ -2,7 +2,7 @@
  * lib/assistant/provider.ts — one client for any OpenAI-compatible Chat
  * Completions API, written with fetch (no SDK pins the site to a provider).
  *
- * Ported from KStudio (lib/chatbot/provider.ts), trimmed to what Ask Ryan
+ * Ported from KStudio (lib/chatbot/provider.ts), trimmed to what Ask Rye
  * uses. Groq is the default; AI_BASE_URL points it at Cloudflare Workers AI,
  * OpenRouter, OpenAI or a local Ollama instead.
  *
@@ -264,7 +264,7 @@ export async function* streamChat(request: ChatRequest, providers: ChatProvider[
   throw lastError;
 }
 
-/** Admin → Ask Ryan's "Test the connection": a tiny real request, timed. */
+/** Admin → Ask Rye's "Test the connection": a tiny real request, timed. */
 export async function testConnection(model: string): Promise<{ ok: boolean; ms: number; provider?: string; reply?: string; error?: string }> {
   const started = Date.now();
   try {

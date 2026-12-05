@@ -281,10 +281,10 @@ model StatusCheck {
   @@index([target, checkedAt])
 }
 
-// ─── Ask Ryan ────────────────────────────────────────────────────────────────
+// ─── Ask Rye ─────────────────────────────────────────────────────────────────
 
-/// What Ask Ryan used per day (Manila): the daily cap reads it, Admin → Ask
-/// Ryan shows it. (Ported from KStudio's ChatbotUsageDaily.)
+/// What Ask Rye used per day (Manila): the daily cap reads it, Admin → Ask
+/// Rye shows it. (Ported from KStudio's ChatbotUsageDaily.)
 model AssistantUsage {
   /// The Manila calendar day, "2026-11-30".
   day              String @id

@@ -1,8 +1,8 @@
 /**
- * lib/assistant/usage.ts — what Ask Ryan used, per Manila day.
+ * lib/assistant/usage.ts — what Ask Rye used, per Manila day.
  *
  * Ported from KStudio (lib/chatbot/usage.ts). The daily cap reads it, and
- * Admin → Ask Ryan shows it, so the owner can see when the provider's free
+ * Admin → Ask Rye shows it, so the owner can see when the provider's free
  * plan stops being enough. Without a database the counts are kept in memory
  * (per server instance): the cap still works, roughly.
  */

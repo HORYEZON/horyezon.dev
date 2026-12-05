@@ -1,7 +1,7 @@
 /**
  * lib/content/types.ts — the shapes the site works with.
  *
- * These are the "domain" types: what pages, the admin, Ask Ryan and the API
+ * These are the "domain" types: what pages, the admin, Ask Rye and the API
  * see. They're deliberately separate from Prisma's generated types:
  *   - the built-in content (content/*.ts) is written in these shapes, so it
  *     needs no database fields it doesn't care about;

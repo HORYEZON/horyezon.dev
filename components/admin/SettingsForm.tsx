@@ -7,7 +7,7 @@
  * Saved with PATCH /api/admin/settings, sending only what this page edits
  * (OWN_SECTIONS, and of `person` everything but the name, title and pitch,
  * which Admin → Hero edits). The server merges each section field by field,
- * so a save here never puts back older values from Ask Ryan, Logo, Entrance
+ * so a save here never puts back older values from Ask Rye, Logo, Entrance
  * or Hero.
  */
 "use client";
@@ -96,7 +96,7 @@ const SECTIONS: Array<{ heading: string; description?: string; fields: PathField
     fields: [
       f("features.museum", "Museum Room", "boolean"),
       f("features.arcade", "Arcade", "boolean"),
-      f("features.assistant", "Ask Ryan", "boolean"),
+      f("features.assistant", "Ask Rye", "boolean"),
       f("features.status", "Status page", "boolean"),
       f("features.gear", "Gear & workspace", "boolean"),
       f("features.marquee", "Marquee", "boolean", { help: "The strip of Admin → Marquee's lines under the header." }),

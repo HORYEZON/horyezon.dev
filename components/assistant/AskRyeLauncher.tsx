@@ -1,13 +1,13 @@
 /**
- * components/assistant/AskRyanLauncher.tsx — the "Ask Ryan" button on every page.
+ * components/assistant/AskRyeLauncher.tsx — the "Ask Rye" button on every page.
  *
- * Tiny on purpose: the chat panel itself (AskRyanPanel) is downloaded only
+ * Tiny on purpose: the chat panel itself (AskRyePanel) is downloaded only
  * when it's first opened, so the assistant costs every page almost nothing
  * (Lighthouse rule).
  *
  * Opens from the floating button, or from anywhere with
- * `window.dispatchEvent(new Event("open-ask-ryan"))`: the ⌘K palette and the
- * home page's button (AskRyanTrigger below) do that.
+ * `window.dispatchEvent(new Event("open-ask-rye"))`: the ⌘K palette and the
+ * home page's button (AskRyeTrigger below) do that.
  *
  * The floating button stays off the Museum Room and the games, where it
  * would sit on the controls; the palette still opens the chat there.
@@ -20,14 +20,14 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import type { AssistantWidget } from "@/lib/assistant/widget";
 
-const AskRyanPanel = dynamic(() => import("./AskRyanPanel"), { ssr: false });
+const AskRyePanel = dynamic(() => import("./AskRyePanel"), { ssr: false });
 
-export const OPEN_ASK_RYAN = "open-ask-ryan";
+export const OPEN_ASK_RYE = "open-ask-rye";
 
 /** Pages that fill the screen with their own controls. */
 const IMMERSIVE = /^\/(museum|play\/[^/]+)(\/|$)/;
 
-export function AskRyanLauncher({ widget }: { widget: AssistantWidget }) {
+export function AskRyeLauncher({ widget }: { widget: AssistantWidget }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   // Once opened, the panel stays mounted (hidden) so the chat isn't lost.
@@ -40,8 +40,8 @@ export function AskRyanLauncher({ widget }: { widget: AssistantWidget }) {
   const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
-    window.addEventListener(OPEN_ASK_RYAN, show);
-    return () => window.removeEventListener(OPEN_ASK_RYAN, show);
+    window.addEventListener(OPEN_ASK_RYE, show);
+    return () => window.removeEventListener(OPEN_ASK_RYE, show);
   }, [show]);
 
   return (
@@ -57,15 +57,15 @@ export function AskRyanLauncher({ widget }: { widget: AssistantWidget }) {
           {widget.name}
         </button>
       ) : null}
-      {loaded ? <AskRyanPanel widget={widget} open={open} onClose={close} /> : null}
+      {loaded ? <AskRyePanel widget={widget} open={open} onClose={close} /> : null}
     </>
   );
 }
 
-/** A button anywhere on the site that opens Ask Ryan. */
-export function AskRyanTrigger({ children, className }: { children: React.ReactNode; className?: string }) {
+/** A button anywhere on the site that opens Ask Rye. */
+export function AskRyeTrigger({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <button type="button" className={className} onClick={() => window.dispatchEvent(new Event(OPEN_ASK_RYAN))}>
+    <button type="button" className={className} onClick={() => window.dispatchEvent(new Event(OPEN_ASK_RYE))}>
       {children}
     </button>
   );

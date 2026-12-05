@@ -2,7 +2,7 @@
 
 A click-by-click guide to the site and its admin, written for people with no coding knowledge. It grows with each build phase.
 
-> **Status:** v1.0. Everything in this guide works: the public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Ryan, the live status page, the Logo Studio, the Entrance, the Gear page, the Release Notes hub (with pages and dates), the Hero, the Marquee, the visitor count, the installable app and Merch. What's left to set up is listed in the README ("Going live").
+> **Status:** v1.1 (the assistant is now **Ask Rye**, and your title **Software Full-Stack AI Engineer**). Everything in this guide works: the public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Rye, the live status page, the Logo Studio, the Entrance, the Gear page, the Release Notes hub (with pages and dates), the Hero, the Marquee, the visitor count, the installable app and Merch. What's left to set up is listed in the README ("Going live").
 
 ---
 
@@ -83,9 +83,9 @@ Your score, your place on the board and your best score show at the end. Scores 
 
 **For the owner:** Admin → **Arcade scores** lists every score. Open one to change a rude name, or delete it (it goes to the Trash). Opening a score also shows what the server checked; for **Pick the Stack** that's each brief, the stack picked, and the player's reason with its grade and feedback (emails and phone numbers already removed).
 
-### 1.7 Ask Ryan
+### 1.7 Ask Rye
 
-The **✦ Ask Ryan** button sits at the bottom right of every page, except in the Museum Room and inside a game. The home page has one under the name too, and ⌘K → **Ask Ryan** opens it anywhere.
+The **✦ Ask Rye** button sits at the bottom right of every page, except in the Museum Room and inside a game. The home page has one under the name too, and ⌘K → **Ask Rye** opens it anywhere.
 
 - **Tap a question** under the greeting for an instant answer.
 - **Or type your own** and press Enter (Shift+Enter for a new line). The answer appears as it's written. Links in it go to pages on this site.
@@ -218,20 +218,20 @@ When Resend is set up (see Admin → System), you also get an email for each new
 
 ### 2.5 Settings
 
-Settings holds who you are (short name, location, bio, photo, résumé PDF, public email; your full name, title and pitch are in **Hero**, 2.8), your availability (green, amber or grey, plus its words) and your social links, which you can reorder. It also holds the search-engine title and description, which home sections show, and the feature switches: Museum Room, Arcade, Ask Ryan, Status and Gear (off hides the page and every link to it), plus **Marquee** (the strip under the header), **Visitor count** (the footer's number), **Merch** (the /merch page) and **Install the app** (the footer's button, and pages that open offline).
+Settings holds who you are (short name, location, bio, photo, résumé PDF, public email; your full name, title and pitch are in **Hero**, 2.8), your availability (green, amber or grey, plus its words) and your social links, which you can reorder. It also holds the search-engine title and description, which home sections show, and the feature switches: Museum Room, Arcade, Ask Rye, Status and Gear (off hides the page and every link to it), plus **Marquee** (the strip under the header), **Visitor count** (the footer's number), **Merch** (the /merch page) and **Install the app** (the footer's button, and pages that open offline).
 
 Press **Save settings** at the bottom.
 
-### 2.6 Ask Ryan
+### 2.6 Ask Rye
 
-Admin → **Ask Ryan** (under Visitors).
+Admin → **Ask Rye** (under Visitors).
 
 **At the top:** whether the AI is connected, whether the button shows on the site, and today's typed answers against the day's limit.
 
 **Settings** (press **Save** at the bottom):
 
 - **Mode:** *AI answers typed questions*, *Saved answers only*, or *Off* (no button). In AI mode it switches to the saved answers by itself when it has to (no key, the day's limit, the AI service down).
-- **Name** and **Greeting:** what the button and the first message say.
+- **Name** and **Greeting:** what the button and the first message say. (Since v1.1 the name is **Ask Rye**. If you never changed it, the site already says Ask Rye; your next **Save** here stores it.)
 - **Notes for the AI:** facts it should know beyond the site's pages, or how to answer. For example: "Booked until March 2027." Changes apply from the next question.
 - **Model:** the AI model's id. **Test this model** asks it for a one-word reply and shows how long it took, or the error. You can test a new model before saving it.
 - **Typed answers a day:** for all visitors together, counted in Manila days. 0 means saved answers only.
@@ -243,7 +243,7 @@ Admin → **Ask Ryan** (under Visitors).
 
 **Recent conversations:** the newest 30. Click one to read it. Emails and phone numbers already show as `[email]` and `[phone]`.
 
-**Setting it up:** Ask Ryan needs an AI key to answer typed questions. Create a free key at console.groq.com → **API Keys**, put it in Vercel → Settings → Environment Variables as `GROQ_API_KEY`, and redeploy. Then press **Test this model**.
+**Setting it up:** Ask Rye needs an AI key to answer typed questions. Create a free key at console.groq.com → **API Keys**, put it in Vercel → Settings → Environment Variables as `GROQ_API_KEY`, and redeploy. Then press **Test this model**.
 
 ### 2.7 Logo
 
@@ -262,7 +262,7 @@ Admin → **Logo** (under Site). The ring is two rings, and each can turn on its
 
 Admin → **Hero** (under Site): the first thing on the home page.
 
-1. **Words:** your **Full name** (the headline, and your name everywhere else: About, search results, share cards), your **Title** (the line under it) and your **Pitch** (a sentence or two under that). About shows all three too.
+1. **Words:** your **Full name** (the headline, and your name everywhere else: About, search results, share cards), your **Title** (the line under it; since v1.1, **Software Full-Stack AI Engineer**) and your **Pitch** (a sentence or two under that). About shows all three too.
 2. **How the name moves:** pick a style. The preview at the top plays it with what's on the form; **Replay** starts it again.
    - **Typewriter:** deletes your name letter by letter, then types it again.
    - **Retype:** your name is suddenly gone, then typed again letter by letter.

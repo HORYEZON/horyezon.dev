@@ -18,7 +18,7 @@
  */
 import { z } from "zod";
 import { HERO_CURSORS, HERO_EFFECTS } from "@/lib/hero";
-import { builtInSite } from "@/content/site";
+import { builtInSite, renamedDefaults } from "@/content/site";
 import { ICON_NAMES } from "@/lib/icons";
 
 const url = z.string().trim().url("Must be a full URL, starting with https://");
@@ -98,7 +98,7 @@ const featuresSchema = z.object({
 });
 
 /**
- * Ask Ryan (the assistant, ported from KStudio's Docent settings).
+ * Ask Rye (the assistant, ported from KStudio's Docent settings).
  * The provider's keys live in the environment, never here.
  */
 const assistantSchema = z.object({
@@ -223,12 +223,39 @@ export type HeroSettings = z.infer<typeof heroSchema>;
 type SectionName = keyof typeof sections;
 
 /**
+ * A copy of `stored` in which every value that is still an old built-in
+ * default (`renamedDefaults` in content/site.ts) shows the current default
+ * instead. `stored` itself is never changed.
+ */
+export function followRenamedDefaults(
+  stored: Record<string, unknown>,
+  renames: ReadonlyArray<{ path: string; was: string; now: string }> = renamedDefaults
+): Record<string, unknown> {
+  const copy = structuredClone(stored);
+  for (const { path, was, now } of renames) replaceAt(copy, path.split("."), was, now);
+  return copy;
+}
+
+/** Walks `keys` down from `node` ("*" = every item of a list) and swaps a leaf equal to `was` for `now`. */
+function replaceAt(node: unknown, keys: string[], was: string, now: string): void {
+  if (!node || typeof node !== "object") return;
+  const container = node as Record<string, unknown>;
+  const [key, ...rest] = keys;
+  const children = key === "*" ? (Array.isArray(node) ? node.map((_, index) => String(index)) : []) : [key];
+  for (const child of children) {
+    if (rest.length > 0) replaceAt(container[child], rest, was, now);
+    else if (container[child] === was) container[child] = now;
+  }
+}
+
+/**
  * Reads stored settings without ever throwing: each section is validated on
  * its own, merged over its defaults, and replaced by the defaults if it
- * doesn't validate.
+ * doesn't validate. Old defaults that were renamed since the seed follow the
+ * new ones (followRenamedDefaults above).
  */
 export function parseSiteSettings(stored: unknown): SiteSettings {
-  const input = stored && typeof stored === "object" ? (stored as Record<string, unknown>) : {};
+  const input = stored && typeof stored === "object" && !Array.isArray(stored) ? followRenamedDefaults(stored as Record<string, unknown>) : {};
   const result = {} as Record<SectionName, unknown>;
 
   for (const name of Object.keys(sections) as SectionName[]) {

@@ -1,13 +1,13 @@
 /**
  * app/(site)/layout.tsx — the public site's frame: header, the marquee,
- * page, footer, the Ask Ryan button (when the assistant is on), and the
+ * page, footer, the Ask Rye button (when the assistant is on), and the
  * service worker that makes it an installable app.
  *
  * "(site)" is a route group: it shares this layout without adding "/site"
  * to the URL. The admin (app/admin) has its own layout instead.
  */
 import { Analytics } from "@vercel/analytics/next";
-import { AskRyanLauncher } from "@/components/assistant/AskRyanLauncher";
+import { AskRyeLauncher } from "@/components/assistant/AskRyeLauncher";
 import { EntranceSlot } from "@/components/entrance/EntranceSlot";
 import { PwaRegister } from "@/components/pwa/PwaRegister";
 import { MarqueeBar } from "@/components/site/MarqueeBar";
@@ -22,7 +22,7 @@ import { manilaDay } from "@/lib/utils";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [settings, projects, status, marquee] = await Promise.all([getSiteSettings(), getProjects(), getStatus(), getMarquee()]);
-  const askRyan = assistantWidget(settings);
+  const askRye = assistantWidget(settings);
   // Admin → Marquee: today's lines (pages are redrawn every few minutes, so a
   // line's last day ends close to midnight, Manila time).
   const today = manilaDay();
@@ -38,11 +38,11 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       >
         Skip to content
       </a>
-      <SiteHeader settings={settings} projects={projects} assistantName={askRyan?.name ?? null} />
+      <SiteHeader settings={settings} projects={projects} assistantName={askRye?.name ?? null} />
       <MarqueeBar items={marqueeLines} />
       <main id="main">{children}</main>
       <SiteFooter settings={settings} projects={projects} status={status} />
-      {askRyan ? <AskRyanLauncher widget={askRyan} /> : null}
+      {askRye ? <AskRyeLauncher widget={askRye} /> : null}
       {/* Settings → Features → Install the app: the offline-ready service worker. */}
       {settings.features.installApp ? <PwaRegister /> : null}
       {/* Page views only (no cookies). Only on Vercel: elsewhere its script

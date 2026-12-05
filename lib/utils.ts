@@ -3,7 +3,7 @@
  */
 
 /**
- * "2026-11-30": the calendar day in Manila. Daily counts (Ask Ryan's usage,
+ * "2026-11-30": the calendar day in Manila. Daily counts (Ask Rye's usage,
  * uptime) use Manila days, the owner's own day, not UTC's.
  */
 export function manilaDay(date: Date = new Date()): string {

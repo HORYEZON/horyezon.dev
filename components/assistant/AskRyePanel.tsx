@@ -1,5 +1,5 @@
 /**
- * components/assistant/AskRyanPanel.tsx — the chat itself.
+ * components/assistant/AskRyePanel.tsx — the chat itself.
  *
  * Ported in spirit from KStudio's Docent widget (components/marketing/
  * FaqChatbox.tsx):
@@ -12,7 +12,7 @@
  *   - answers render as text with Markdown, and only this site's paths become
  *     links (components/ui/Markdown, chat mode).
  *
- * Loaded only in the browser (AskRyanLauncher imports it with ssr: false), so
+ * Loaded only in the browser (AskRyeLauncher imports it with ssr: false), so
  * reading sessionStorage and matchMedia while setting up state is safe.
  *
  * A floating panel on wide screens; full screen (and the page locked behind
@@ -32,7 +32,7 @@ import { cn } from "@/lib/utils";
 type Message = { role: "user" | "assistant"; content: string; notice?: boolean };
 type Stored = { messages: Message[]; conversationId: string | null; mode: "ai" | "faq" };
 
-const STORAGE_KEY = "ask-ryan";
+const STORAGE_KEY = "ask-rye";
 // Same limit as the server (ASSISTANT_LIMITS.questionChars).
 const MAX_QUESTION = 500;
 
@@ -47,7 +47,7 @@ function loadStored(): Stored | null {
 
 type PanelProps = { widget: AssistantWidget; open: boolean; onClose: () => void };
 
-export default function AskRyanPanel({ widget, open, onClose }: PanelProps) {
+export default function AskRyePanel({ widget, open, onClose }: PanelProps) {
   // Pick up where this tab left off (another page, or a reload).
   const [stored] = useState(loadStored);
   const [messages, setMessages] = useState<Message[]>(stored?.messages ?? []);
@@ -263,11 +263,11 @@ export default function AskRyanPanel({ widget, open, onClose }: PanelProps) {
             <p className="mb-2 text-[11px] leading-snug text-subtle">{widget.keepNotice}</p>
           ) : null}
           <div className="flex items-end gap-2">
-            <label htmlFor="ask-ryan-input" className="sr-only">
+            <label htmlFor="ask-rye-input" className="sr-only">
               Your question
             </label>
             <textarea
-              id="ask-ryan-input"
+              id="ask-rye-input"
               ref={inputRef}
               rows={1}
               value={input}

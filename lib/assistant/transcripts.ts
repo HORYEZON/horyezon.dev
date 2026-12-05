@@ -1,5 +1,5 @@
 /**
- * lib/assistant/transcripts.ts — kept conversations (when Admin → Ask Ryan
+ * lib/assistant/transcripts.ts — kept conversations (when Admin → Ask Rye
  * keeps them), so the owner can see what visitors ask and improve the notes
  * and saved answers. Ported in spirit from KStudio's transcripts.
  *

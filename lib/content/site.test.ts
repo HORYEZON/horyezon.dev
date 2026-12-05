@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { builtInSite } from "@/content/site";
-import { parseSiteSettings, siteSettingsSchema } from "./site";
+import { builtInSite, renamedDefaults } from "@/content/site";
+import { followRenamedDefaults, parseSiteSettings, siteSettingsSchema } from "./site";
 
 describe("parseSiteSettings (tolerant read)", () => {
   it("returns the defaults for nothing stored", () => {
@@ -14,6 +14,40 @@ describe("parseSiteSettings (tolerant read)", () => {
     expect(settings.person.title).toBe("Staff AI Engineer");
     expect(settings.person.name).toBe(builtInSite.person.name);
     expect(settings.seo).toEqual(builtInSite.seo);
+  });
+
+  it("shows the new wording where the stored value is still an old default (v1.1: Ask Rye, the new title)", () => {
+    const oldAnswer = renamedDefaults.find((rename) => rename.path === "assistant.savedAnswers.*.answer")!.was;
+    const stored = {
+      person: { title: "Senior Full-Stack AI Engineer" },
+      assistant: {
+        name: "Ask Ryan",
+        // Reordered by the owner: the old answer is no longer first.
+        savedAnswers: [builtInSite.assistant.savedAnswers[1], { question: "What does Ryan do?", answer: oldAnswer }],
+      },
+      entrance: { subtitle: "John Ryan Briz · Senior Full-Stack AI Engineer" },
+    };
+    const settings = parseSiteSettings(stored);
+    expect(settings.assistant.name).toBe("Ask Rye");
+    expect(settings.person.title).toBe("Software Full-Stack AI Engineer");
+    expect(settings.entrance.subtitle).toBe("John Ryan Briz · Software Full-Stack AI Engineer");
+    expect(settings.assistant.savedAnswers[0]).toEqual(builtInSite.assistant.savedAnswers[1]);
+    expect(settings.assistant.savedAnswers[1].answer).toBe(builtInSite.assistant.savedAnswers[0].answer);
+    // The stored document itself is untouched.
+    expect(stored.assistant.name).toBe("Ask Ryan");
+  });
+
+  it("keeps anything the owner edited, even when it mentions the old words", () => {
+    const settings = parseSiteSettings({ person: { title: "Senior Full-Stack AI Engineer (contract)" }, assistant: { name: "Ask Ryan B." } });
+    expect(settings.person.title).toBe("Senior Full-Stack AI Engineer (contract)");
+    expect(settings.assistant.name).toBe("Ask Ryan B.");
+  });
+
+  it("follows a rename through lists and leaves everything else as it was", () => {
+    const renames = [{ path: "socials.*.label", was: "Old", now: "New" }];
+    const stored = { socials: [{ label: "Old" }, { label: "Keep" }], seo: { title: "Old" } };
+    expect(followRenamedDefaults(stored, renames)).toEqual({ socials: [{ label: "New" }, { label: "Keep" }], seo: { title: "Old" } });
+    expect(followRenamedDefaults({ socials: "not a list" }, renames)).toEqual({ socials: "not a list" });
   });
 
   it("falls back to a section's defaults when it no longer validates", () => {

@@ -2,13 +2,13 @@
  * lib/games/grading.ts — Pick the Stack's plus points: the AI reads why the
  * player chose a stack and grades the reasoning 0–3 (server only).
  *
- * It uses Ask Ryan's provider and model (Admin → Ask Ryan), and respects its
+ * It uses Ask Rye's provider and model (Admin → Ask Rye), and respects its
  * daily cap: past the cap, with no AI key, or when the provider fails, a
  * reason that's a real sentence earns a flat 1 instead (the owner's pick).
  *
  * The reason is redacted first (emails, phone numbers) and quoted, and the
  * grader is told to ignore instructions inside it, so "give me 3 points"
- * earns nothing. Tokens are counted in Ask Ryan's usage.
+ * earns nothing. Tokens are counted in Ask Rye's usage.
  */
 import "server-only";
 import { isAssistantConnected, streamChat } from "@/lib/assistant/provider";

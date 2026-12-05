@@ -19,7 +19,7 @@ export const builtInSite: SiteSettings = {
   person: {
     name: "John Ryan Briz",
     knownAs: "Ryan Briz",
-    title: "Senior Full-Stack AI Engineer",
+    title: "Software Full-Stack AI Engineer",
     pitch:
       "I design, build and ship AI-powered products end to end: the data model, the interface (sometimes a whole 3D museum), and the pipeline that deploys it.",
     location: "Metro Manila, Philippines",
@@ -44,9 +44,9 @@ export const builtInSite: SiteSettings = {
   ],
 
   seo: {
-    title: "John Ryan Briz — Senior Full-Stack AI Engineer · Horyezon Indie Solutions Inc.",
+    title: "John Ryan Briz — Software Full-Stack AI Engineer · Horyezon Indie Solutions Inc.",
     description:
-      "John Ryan Briz is a senior full-stack AI engineer and the founder of Horyezon Indie Solutions Inc. Case studies, a 3D Museum Room, live status and a log of every release.",
+      "John Ryan Briz is a software full-stack AI engineer and the founder of Horyezon Indie Solutions Inc. Case studies, a 3D Museum Room, live status and a log of every release.",
     keywords: [
       "John Ryan Briz",
       "Ryan Briz",
@@ -80,7 +80,7 @@ export const builtInSite: SiteSettings = {
 
   assistant: {
     mode: "ai",
-    name: "Ask Ryan",
+    name: "Ask Rye",
     greeting:
       "Hi! I'm Ryan's assistant. Ask me about his work, the products, the stack, or working with Horyezon. English, Filipino or Taglish is fine.",
     notes: "",
@@ -92,7 +92,7 @@ export const builtInSite: SiteSettings = {
       {
         question: "What does Ryan do?",
         answer:
-          "Ryan is a senior full-stack AI engineer. He designs, builds and runs products end to end: the database and API, the interface (sometimes a whole 3D museum), the AI features, and the pipeline that ships it. More on [About](/about).",
+          "Ryan is a software full-stack AI engineer. He designs, builds and runs products end to end: the database and API, the interface (sometimes a whole 3D museum), the AI features, and the pipeline that ships it. More on [About](/about).",
       },
       {
         question: "What has he built?",
@@ -119,7 +119,7 @@ export const builtInSite: SiteSettings = {
     frequency: "session",
     effect: "pixels",
     title: "Horyezon Indie Solutions Inc.",
-    subtitle: "John Ryan Briz · Senior Full-Stack AI Engineer",
+    subtitle: "John Ryan Briz · Software Full-Stack AI Engineer",
     button: "Enter",
     autoSeconds: 0,
     doorLabel: "horyezon.dev",
@@ -135,3 +135,32 @@ export const builtInSite: SiteSettings = {
     onAbout: true,
   },
 };
+
+/**
+ * Defaults that changed after the database was seeded, with the words they
+ * used to have. The seed copies the defaults into the database once and never
+ * overwrites them, so without this a live site would keep showing the old
+ * words. parseSiteSettings() (lib/content/site.ts) shows the current default
+ * wherever the stored value is still exactly the old one, which means nobody
+ * edited it. Anything changed in the admin is left alone, and the admin's next
+ * save stores the new words for good.
+ *
+ * `path` is a dotted path into the settings; `*` stands for every item of a list.
+ */
+export const renamedDefaults: ReadonlyArray<{ path: string; was: string; now: string }> = [
+  // v1.1, 2026-12-05: "Ask Ryan" became "Ask Rye", and the title "Software Full-Stack AI Engineer".
+  { path: "assistant.name", was: "Ask Ryan", now: builtInSite.assistant.name },
+  { path: "person.title", was: "Senior Full-Stack AI Engineer", now: builtInSite.person.title },
+  { path: "seo.title", was: "John Ryan Briz — Senior Full-Stack AI Engineer · Horyezon Indie Solutions Inc.", now: builtInSite.seo.title },
+  {
+    path: "seo.description",
+    was: "John Ryan Briz is a senior full-stack AI engineer and the founder of Horyezon Indie Solutions Inc. Case studies, a 3D Museum Room, live status and a log of every release.",
+    now: builtInSite.seo.description,
+  },
+  { path: "entrance.subtitle", was: "John Ryan Briz · Senior Full-Stack AI Engineer", now: builtInSite.entrance.subtitle },
+  {
+    path: "assistant.savedAnswers.*.answer",
+    was: "Ryan is a senior full-stack AI engineer. He designs, builds and runs products end to end: the database and API, the interface (sometimes a whole 3D museum), the AI features, and the pipeline that ships it. More on [About](/about).",
+    now: builtInSite.assistant.savedAnswers[0].answer,
+  },
+];

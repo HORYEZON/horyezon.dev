@@ -62,7 +62,7 @@ function paletteItems(settings: SiteSettings, projects: Project[], assistantName
       group: "Actions",
       label: assistantName,
       hint: "Questions about the work, answered",
-      action: "ask-ryan",
+      action: "ask-rye",
       keywords: "ai chat assistant question help",
     });
   }

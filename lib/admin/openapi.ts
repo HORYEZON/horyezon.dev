@@ -160,15 +160,15 @@ const otherPaths: OpenAPIV3.PathsObject = {
       summary: "Save some sections of the site settings",
       description:
         "Top-level sections only (`brand`, `person`, `availability`, `socials`, `seo`, `home`, `features`, `assistant`, `logo`, `entrance`, `hero`). An object section is merged field by field with the stored one, so send only the fields to change (`{ person: { title } }` keeps the rest of `person`); a list (`socials`) is replaced whole. Sections not sent stay as they are. The merged document is validated like PUT.",
-      requestBody: { required: true, content: json({ type: "object", additionalProperties: true, example: { person: { title: "Senior Full-Stack AI Engineer" }, hero: { effect: "retype", letterMs: 80 } } }) },
+      requestBody: { required: true, content: json({ type: "object", additionalProperties: true, example: { person: { title: "Software Full-Stack AI Engineer" }, hero: { effect: "retype", letterMs: 80 } } }) },
       responses: { "200": { description: "{ settings }" }, "400": errorResponse("Invalid settings or an unknown section"), "503": errorResponse("The database isn't connected yet") },
     },
   },
   "/admin/assistant": {
     get: {
       security: adminSecurity,
-      tags: ["Admin · Ask Ryan"],
-      summary: "Ask Ryan: connection, the last 14 days of usage and recent conversations",
+      tags: ["Admin · Ask Rye"],
+      summary: "Ask Rye: connection, the last 14 days of usage and recent conversations",
       description: "Its settings are the `assistant` section of /admin/settings.",
       responses: { "200": { description: "{ connected, providers, usage, conversations }" }, "401": errorResponse("Not signed in") },
     },
@@ -176,7 +176,7 @@ const otherPaths: OpenAPIV3.PathsObject = {
   "/admin/assistant/test": {
     post: {
       security: adminSecurity,
-      tags: ["Admin · Ask Ryan"],
+      tags: ["Admin · Ask Rye"],
       summary: "Ask the AI provider for a one-word reply",
       description: "Tests the key and the model. `model` defaults to the saved one, so a new model can be tried before saving it.",
       requestBody: { content: json({ type: "object", properties: { model: { type: "string", example: "openai/gpt-oss-20b" } } }) },
