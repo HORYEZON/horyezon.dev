@@ -25,10 +25,11 @@ import * as THREE from "three";
 import type { LiveClient, LiveSnapshot, RemotePeer } from "@/lib/museum/live/client";
 import { LIVE_ROOM_NAME } from "@/lib/museum/live/config";
 import type { AvatarLook } from "@/lib/museum/live/profile";
-import { ANIM_IDLE, ANIM_WALK, type Cm3 } from "@/lib/museum/live/protocol";
-import type { RoomSize } from "@/lib/museum/layout";
+import { ANIM_IDLE, ANIM_JUMP, ANIM_WALK, type Cm3 } from "@/lib/museum/live/protocol";
+import { ROOM, type RoomSize } from "@/lib/museum/layout";
 import { AVATAR_HEIGHT, MuseumAvatar, type AvatarMotion } from "./MuseumAvatar";
 import { NameTag } from "./NameTag";
+import { renderCameraRef } from "../hud/renderCamera";
 
 
 const TAG_RANGE = 20;
@@ -79,13 +80,15 @@ function SelfTracker({ client, motion }: { client: LiveClient | null; motion: Mu
       m.yaw = Math.atan2(-dir.x, -dir.z);
     }
     m.speed += (step / dt - m.speed) * Math.min(1, dt * 10);
+    // The floor is flat: the feet are only off it mid-jump (PlayerRig lifts the camera).
+    const feet = Math.max(0, camera.position.y - ROOM.eyeHeight);
     m.x = x;
-    m.y = 0; // the floor is flat, and there's no jumping here
+    m.y = feet;
     m.z = z;
-    m.anim = m.speed > 0.4 ? ANIM_WALK : ANIM_IDLE;
+    m.anim = feet > 0.08 ? ANIM_JUMP : m.speed > 0.4 ? ANIM_WALK : ANIM_IDLE;
 
     if (client) {
-      const p: Cm3 = [Math.round(x * 100), 0, Math.round(z * 100)];
+      const p: Cm3 = [Math.round(x * 100), Math.round(feet * 100), Math.round(z * 100)];
       client.reportSelf({ r: 0, rn: LIVE_ROOM_NAME, p, y: Math.round(m.yaw * RAD), a: m.anim });
     }
   });
@@ -111,6 +114,14 @@ function ThirdPersonCamera({ size, boomRef }: { size: RoomSize; boomRef: Mutable
   const dir = useMemo(() => new THREE.Vector3(), []);
   const back = useMemo(() => new THREE.Vector3(), []);
   const quat = useMemo(() => new THREE.Quaternion(), []);
+
+  // A saved photo and a 360° photo are taken from this camera while it draws.
+  useEffect(() => {
+    renderCameraRef.current = view;
+    return () => {
+      if (renderCameraRef.current === view) renderCameraRef.current = null;
+    };
+  }, [view]);
 
   // Priority 1: this runs after everything else each frame, and R3F stops
   // drawing on its own while a callback with a priority exists. This draws.

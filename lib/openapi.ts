@@ -189,6 +189,19 @@ const opsPaths: OpenAPIV3.PathsObject = {
       },
     },
   },
+  "/museum/map": {
+    get: {
+      tags: ["Museum Room"],
+      summary: "The M map: kalamari.arts' and scriptovernovel.music's open rooms",
+      description:
+        "Read from each site's own GET /api/digital-museum/map (cached 5 minutes here and at the CDN). Each room's `href` lands a visitor in it (`/gallery/museum?roomId=<id>`). A site that doesn't answer is `state: \"unreachable\"` with no rooms; a closed museum is `\"closed\"`.",
+      responses: {
+        "200": {
+          description: "{ museums: [{ slug, name, accentColor, href, state, rooms: [{ id, name, roomType, floor, href }] }] }",
+        },
+      },
+    },
+  },
   "/museum-live/token": {
     post: {
       tags: ["Museum Room"],

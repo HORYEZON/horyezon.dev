@@ -9,7 +9,7 @@ The brand site of **Horyezon Indie Solutions Inc.** and the portfolio of **John 
 ![Neon](https://img.shields.io/badge/Neon-00E599?style=flat&logo=neon&logoColor=black)
 ![Cloudflare R2](https://img.shields.io/badge/Cloudflare_R2-F38020?style=flat&logo=cloudflare&logoColor=white)
 
-> **Status:** v1.2: every phase of the build plan is done (v1.0, the launch). v1.1 renamed the assistant **Ask Rye** (it was Ask Ryan) and the title **Software Full-Stack AI Engineer**; v1.2 brought multiplayer, chat and "My character" into the Museum Room, and a landscape mode for phones. The full plan, the design research and every decision so far are in [`Docs/Horyezon_Portfolio_Plan.md`](Docs/Horyezon_Portfolio_Plan.md), and what has landed is in [`Docs/Progress_Timeline.md`](Docs/Progress_Timeline.md).
+> **Status:** v1.2: every phase of the build plan is done (v1.0, the launch). v1.1 renamed the assistant **Ask Rye** (it was Ask Ryan) and the title **Software Full-Stack AI Engineer**; v1.2 brought multiplayer, chat and "My character" into the Museum Room, and a landscape mode for phones; v1.3 its visitor tools (kalamari.arts' and scriptovernovel.music's) and an **M** map into their museums. The full plan, the design research and every decision so far are in [`Docs/Horyezon_Portfolio_Plan.md`](Docs/Horyezon_Portfolio_Plan.md), and what has landed is in [`Docs/Progress_Timeline.md`](Docs/Progress_Timeline.md).
 
 ---
 
@@ -58,6 +58,13 @@ Everywhere:
 - **The live server** is its own Cloudflare Worker with one Durable Object (WebSocket Hibernation, Workers Free plan), a copy of kalamari's museum-live trimmed to this site; kalamari's stays untouched. It checks a site-signed one-hour token (from an anonymous `hz_player` cookie), caps tabs per network, filters and slows chat, and signs every line. Setup: `workers/horyezon-live/README.md`, then `MUSEUM_LIVE_URL` and `MUSEUM_LIVE_SECRET` in Vercel.
 - **Admin → Multiplayer:** who's in the room and the live chat (every 15 s, pausing after 10 minutes), Remove / Clear chat / Disconnect everyone, and the settings (on/off, visitors at once, My character, chat, bubbles, slow mode, filter words with **Try it**). Stored as the `live` section of the site settings: no new table.
 - **Off until it's set up:** without the live server, visitors still get My character and third person; nothing else changes. Everything loads only after **Enter the room**.
+
+**Visitor tools and the M map** (`components/museum/hud/`, v1.3; from kalamari.arts and scriptovernovel.music)
+
+- **In the room:** jump (Space, or a button on a phone; kalamari's 0.8 m hop), **Filter Vision** (Q: Noir, Sepia, Night Vision, Infrared, Dreamscape and the owner's own colours, a CSS filter on the canvas), **Light / Dim / Dark** (L), **Save photo** (R: a PNG with the ring and "horyezon.dev" in the corner, `lib/museum/watermark.ts`; the share sheet on a phone), a **360° photo** tagged for Facebook and Google Photos (`lib/museum/panorama360.ts`, kalamari's), the **minimap** in the corner (the wall, the doors, the one aimed at, other visitors, you), **tilt to look** on phones, a **gamepad** (`lib/museum/gamepad.ts`, kalamari's), a right-hand look joystick in landscape, and the key guide (H). The tools sit in one **Tools** menu in the top bar.
+- **The M map:** kalamari.arts' and scriptovernovel.music's museums side by side, every open room a link that lands the visitor in it (`/gallery/museum?roomId=<id>`). Read from each site's own `GET /api/digital-museum/map` (added in kalamari v7.14 and S/N v6.30) through `GET /api/museum/map`, cached 5 minutes; a site that doesn't answer says so.
+- **Admin → Museum Room** (General Settings, under Site): each tool on or off, the light a first visit walks into, the photo's words, Filter Vision's looks (built-ins and up to five of your own), and the minimap (size, colours, the room's name on it) with a live preview, kalamari's Minimap HUD layout. Stored as the `museum` section of the site settings.
+- **The footer** (every page): the word **portfolio** opens the admin, as kalamari's "Calamares" does, and the © line opens Horyezon's Facebook page.
 
 **The Arcade** (`lib/games/`, `components/games/`, v0.6; four more in v0.11)
 
@@ -285,6 +292,8 @@ components/
   pwa/                the installable app: PwaRegister (the service worker) and InstallAppButton (the footer's
                       button, with the iPhone steps), ported from kalamari
   museum/             the Museum Room: the stage (landscape mode), the scene, the player, the doors, touch controls
+  museum/hud/         the room's tools: ToolsMenu, MiniMap (+ drawMinimap, also the admin's preview), ScreenshotCapture,
+                      Room360Capture + Share360Modal, MuseumMapModal (the M map), KeyGuide
   museum/live/        multiplayer (ported from kalamari): LiveLayer (characters, third person), MuseumAvatar,
                       NameTag, LiveHud, ChatPanel, CharacterPanel, useMuseumLive
   home/ projects/ shiplog/ experience/ contact/ gear/ seo/   page parts by area (home/AnimatedName: the
@@ -296,7 +305,8 @@ lib/
   assistant/          Ask Rye: provider client, facts + system prompt, answering, redaction, usage, transcripts, widget props
   auth/               password hashing (scrypt), requireAdmin() for API routes
   storage/            Cloudflare R2: client (ported from kalamari), upload signing, browser upload + WebP resize
-  museum/             the Museum Room's math (layout.ts) and landscape mode (landscape.ts)
+  museum/             the Museum Room's math (layout.ts), landscape mode (landscape.ts), its tools' settings
+                      (settings.ts), the M map's feeds (map.ts), and kalamari's gamepad, Filter Vision and 360° code
   museum/live/        multiplayer, shared with the Worker: protocol, profile, config, word filter, signatures,
                       the client; plus the site's side (server.ts, player.ts) and reports into Messages
   hero.ts             the hero name's animation styles and cursors (Admin → Hero)
@@ -369,6 +379,7 @@ Earlier measurements, two runs each (v0.3 onwards):
 | `/log` | 98 | 100 | 100 | 100 |
 | `/museum` (v0.5, before entering) | 98 | 100 | 100 | 100 |
 | `/museum` with multiplayer on and "Enter in landscape" (v1.2, before entering; `/about` beside it 97 / 97) | 96–98 | 100 | 100 | 100 |
+| `/` and `/museum` with the footer's new links and the room's tools (v1.3) | 96–97 | 100 | 100 | 100 |
 | `/play`, `/play/pipeline-fix` (v0.6) | 98 | 100 | 100 | 100 |
 | `/play` with eight preview reels, `/play/guess-logo`, `/play/pick-stack` (v0.11) | 98 | 100 | 100 | 100 |
 | `/gear`, `/about` with its Gear section (v0.12) | 98 | 100 | 100 | 100 |

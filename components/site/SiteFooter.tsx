@@ -6,6 +6,10 @@
  * commit and time of the build (from Vercel's git variables, or `git
  * rev-parse` locally; see next.config.ts): a small DevOps tell, and handy for
  * checking which deploy you're looking at.
+ *
+ * Two quiet links (v1.3, the owner's ask, like kalamari.arts' footer): the
+ * word "portfolio" opens the admin (its sign-in page for anyone else), and
+ * the © line opens the company's Facebook page.
  */
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
@@ -19,6 +23,9 @@ import type { StatusReport } from "@/lib/status/types";
 import { ALL_PAGES, visibleNav } from "@/lib/site-nav";
 import { AvailabilityBadge } from "./AvailabilityBadge";
 import { VisitorCount } from "./VisitorCount";
+
+/** Horyezon Indie Solutions Inc.'s Facebook page (the same link as kalamari.arts' footer). */
+const HORYEZON_FACEBOOK = "https://www.facebook.com/horyezon.dev/";
 
 function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -45,7 +52,14 @@ export function SiteFooter({ settings, projects, status }: { settings: SiteSetti
             <span className="font-semibold tracking-tight">{settings.brand.company}</span>
           </Link>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">
-            Products by {settings.brand.shortName}, and the portfolio of {settings.person.name}: {settings.person.title}.
+            Products by {settings.brand.shortName}, and the{" "}
+            {/* The owner's quiet way into the admin, as kalamari.arts' "Calamares" and
+                scriptovernovel.music's "ambience" are (v1.3). Not prefetched: it would
+                fetch the admin's code on every public page. */}
+            <Link href="/admin" prefetch={false} className="transition-colors hover:text-fg hover:underline">
+              portfolio
+            </Link>{" "}
+            of {settings.person.name}: {settings.person.title}.
           </p>
           <AvailabilityBadge availability={settings.availability} className="mt-5" />
           {/* Settings → Features: the visitor count (it needs the database) and "Install the app". */}
@@ -108,9 +122,10 @@ export function SiteFooter({ settings, projects, status }: { settings: SiteSetti
       <div className="border-t">
         {/* pb-20: room for the floating Ask Rye button, so it never covers the build line. */}
         <div className="container-page flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pb-20 pt-5 font-mono text-xs text-subtle">
-          <span>
+          {/* The company's Facebook page, as kalamari.arts' and scriptovernovel.music's footers link it (v1.3). */}
+          <a href={HORYEZON_FACEBOOK} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-fg">
             © {new Date().getFullYear()} {settings.brand.company}
-          </span>
+          </a>
           {status && status.overall !== "unknown" ? (
             <Link href="/status" className="transition-colors hover:text-fg">
               <OverallLine state={status.overall} />

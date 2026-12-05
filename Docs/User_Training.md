@@ -2,7 +2,7 @@
 
 A click-by-click guide to the site and its admin, written for people with no coding knowledge. It grows with each build phase.
 
-> **Status:** v1.2 (the Museum Room has other visitors, chat, "My character" and a landscape mode for phones; v1.1 made the assistant **Ask Rye** and your title **Software Full-Stack AI Engineer**). Everything in this guide works: the public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Rye, the live status page, the Logo Studio, the Entrance, the Gear page, the Release Notes hub (with pages and dates), the Hero, the Marquee, the visitor count, the installable app and Merch. What's left to set up is listed in the README ("Going live").
+> **Status:** v1.3 (the Museum Room has its tools: a map into kalamari.arts' and scriptovernovel.music's museums, filters, light, photos, jump and more; v1.2 brought other visitors, chat, "My character" and a landscape mode for phones; v1.1 made the assistant **Ask Rye** and your title **Software Full-Stack AI Engineer**). Everything in this guide works: the public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Rye, the live status page, the Logo Studio, the Entrance, the Gear page, the Release Notes hub (with pages and dates), the Hero, the Marquee, the visitor count, the installable app and Merch. What's left to set up is listed in the README ("Going live").
 
 ---
 
@@ -67,6 +67,20 @@ If a field needs fixing, the form says which one, in red under it. If the form s
 The square button at the top right makes the room full screen, and **Leave** returns to the page. Below the room, **The doors** lists the same doors as plain links, for anyone who'd rather not walk. A case study's **Enter its door** button opens the room facing that product's door.
 
 **Landscape on a phone** (since v1.2): press **Enter in landscape** instead of Enter the room, or the **⟳** button at the top once inside. On Android the room goes full screen and turns sideways. On an iPhone (which can't lock the screen's turn) the room fills the screen and turns sideways by itself while you hold the phone upright: just turn the phone. The joystick and dragging follow the turn. Press **⟳** again to go back.
+
+**Tools** (since v1.3; the **Tools** menu at the top, or the keys on a computer):
+
+- **Map** (**M**, or the map button): kalamari.arts' and scriptovernovel.music's museums with every room that's open. Pick one and you land right in that room on that site.
+- **Filter Vision** (**Q**): Noir, Sepia, Night Vision, Infrared, Dreamscape (and any the owner adds), then Normal again.
+- **Light** (**L**): Dark, Dim or Light. Your pick is remembered.
+- **Save photo** (**R**): a picture of what you see, with the Horyezon ring and "horyezon.dev" in the corner. On a phone it opens the share sheet, so it can go straight to Photos.
+- **360° photo**: the whole room, all the way round. Share or download it; posted as a photo on Facebook (or opened in Google Photos) you can drag around it.
+- **Jump**: **Space**, or the arrow button at the bottom right on a phone.
+- **Minimap**: the small round map in the corner: the doors (the one you're facing glows), other visitors, and you.
+- **Tilt to look** (phones): turn the phone to look around. An iPhone asks for permission first.
+- **Landscape on a phone**: a second joystick on the right turns the view.
+- **Gamepad**: left stick walks, right stick looks, **A** opens a door, **Y** jumps.
+- **All the keys** (**H**).
 
 **Other visitors and your character** (since v1.2, when the owner has Multiplayer on):
 
@@ -337,3 +351,15 @@ Admin → **Multiplayer** (under Visitors), since v1.2: visitors in the Museum R
 - **My character and third person**: works even with Multiplayer off.
 - **Chat**, **Speech bubbles**, and **Slow mode** (the least time between two messages from one person).
 - **Filter words:** the **Built-in list** (English, Filipino and Bisaya; **Show the list**), **Your blocked words** (type and press Enter, or paste a list), **Always allow** (words never hidden), and **Hide links**. **Try it** shows what visitors would see, with your unsaved changes.
+
+### 2.13 Museum Room
+
+Admin → **Museum Room** (under Site), since v1.3: the room's General Settings. Press **Save** at the bottom; visitors get it the next time they walk in.
+
+- **Visitor tools:** switch each one on or off (the map, Filter Vision, Light, Save photo, 360° photo, Jump, Gyroscope, Gamepad). Also **the light a first visit walks into** (each visitor's own pick is remembered after that) and **the words beside the logo on saved photos**.
+- **Filter Vision:** the five built-in looks on or off, each with a sample, and **Add a look** for up to five of your own: a name, a colour, its strength and brightness.
+- **Minimap:** on or off, with a live **preview** that is the room's own drawing (a visitor walking round, other visitors, the door being faced). Its width and height, the colours (you, the doors, the door being faced, other visitors, the wall), and the room's name on it: the words, font, style, where, colour, capitals, size and spacing. **Back to the defaults** resets it.
+
+The map's rooms come from kalamari.arts and scriptovernovel.music themselves: a room their owner opens or closes shows up or disappears here within about five minutes.
+
+**The footer's hidden door:** the word **portfolio** in the site's footer opens the admin (the sign-in page for anyone else), as "Calamares" does on kalamari.arts. The **© 2026 Horyezon Indie Solutions Inc.** line opens the Facebook page.

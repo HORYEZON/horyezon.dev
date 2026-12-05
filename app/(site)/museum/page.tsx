@@ -45,7 +45,7 @@ export default async function MuseumPage() {
       </header>
 
       <div className="container-page">
-        <MuseumStage doors={doors} logo={settings.logo} live={live} />
+        <MuseumStage doors={doors} logo={settings.logo} live={live} museum={settings.museum} />
       </div>
 
       <section id="doors" aria-labelledby="doors-heading" className="container-page scroll-mt-24 py-16">
