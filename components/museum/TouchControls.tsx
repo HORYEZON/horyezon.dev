@@ -8,28 +8,35 @@
  *   - bottom-left joystick → moveRef (x = strafe, y = forward, −1…1);
  *   - drag anywhere else → lookRef (pixels, accumulated per frame).
  * Touches are tracked by identifier, so one thumb can walk while the other looks.
+ *
+ * In landscape mode's CSS turn (lib/museum/landscape.ts) the whole room is
+ * turned 90°: `rotated` turns each finger movement into the room's own axes,
+ * so pushing the stick "up" as the visitor sees it still walks forward.
  */
 "use client";
 
 import { useRef, useState } from "react";
+import { toContentSpace } from "@/lib/museum/landscape";
 
 const JOYSTICK_RADIUS = 46; // px, as kalamari
 
 type TouchControlsProps = {
   moveRef: React.RefObject<{ x: number; y: number }>;
   lookRef: React.RefObject<{ x: number; y: number }>;
+  /** The room is turned 90° with CSS (landscape mode on an upright phone). */
+  rotated?: boolean;
 };
 
-export function TouchControls({ moveRef, lookRef }: TouchControlsProps) {
+export function TouchControls({ moveRef, lookRef, rotated = false }: TouchControlsProps) {
   const base = useRef<HTMLDivElement>(null);
   const stickId = useRef<number | null>(null);
   const lookIds = useRef(new Map<number, { x: number; y: number }>());
   const [knob, setKnob] = useState({ x: 0, y: 0 });
 
   function stickFrom(touch: React.Touch) {
+    // The centre is right as measured (turning a box keeps its middle); the offset needs the room's axes.
     const rect = base.current!.getBoundingClientRect();
-    const dx = touch.clientX - (rect.left + rect.width / 2);
-    const dy = touch.clientY - (rect.top + rect.height / 2);
+    const { x: dx, y: dy } = toContentSpace(touch.clientX - (rect.left + rect.width / 2), touch.clientY - (rect.top + rect.height / 2), rotated);
     const distance = Math.min(Math.hypot(dx, dy), JOYSTICK_RADIUS);
     const angle = Math.atan2(dy, dx);
     const px = { x: Math.cos(angle) * distance, y: Math.sin(angle) * distance };
@@ -60,7 +67,8 @@ export function TouchControls({ moveRef, lookRef }: TouchControlsProps) {
       }
       const last = lookIds.current.get(touch.identifier);
       if (!last) continue;
-      lookRef.current = { x: lookRef.current.x + touch.clientX - last.x, y: lookRef.current.y + touch.clientY - last.y };
+      const drag = toContentSpace(touch.clientX - last.x, touch.clientY - last.y, rotated);
+      lookRef.current = { x: lookRef.current.x + drag.x, y: lookRef.current.y + drag.y };
       lookIds.current.set(touch.identifier, { x: touch.clientX, y: touch.clientY });
     }
   }

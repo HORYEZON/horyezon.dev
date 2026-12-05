@@ -47,6 +47,7 @@ const securityHeaders = [
       development: process.env.NODE_ENV !== "production",
       r2AccountId: process.env.R2_ACCOUNT_ID?.trim() || undefined,
       preview: process.env.VERCEL_ENV === "preview",
+      museumLiveUrl: process.env.MUSEUM_LIVE_URL?.trim() || undefined,
     }),
   },
 ];

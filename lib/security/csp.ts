@@ -13,6 +13,10 @@
  *   img-src https:              image fields accept any pasted https URL.
  *   connect-src R2              the admin's uploads go straight to the bucket
  *                               (a presigned PUT), not through this site.
+ *   connect-src wss://<live>    the Museum Room's multiplayer socket to its
+ *                               live server (MUSEUM_LIVE_URL, a Cloudflare
+ *                               Worker). Read at build time, like R2's, so a
+ *                               new address needs a redeploy.
  *   worker-src blob:            the Museum Room's 3D text (troika) runs in a
  *   script-src blob:            worker made from a blob, which then loads
  *                               more blob scripts with importScripts().
@@ -25,11 +29,26 @@ export type CspOptions = {
   r2AccountId?: string;
   /** VERCEL_ENV === "preview". */
   preview: boolean;
+  /** MUSEUM_LIVE_URL: the multiplayer server, e.g. https://horyezon-live.<account>.workers.dev. */
+  museumLiveUrl?: string;
 };
 
-export function contentSecurityPolicy({ development, r2AccountId, preview }: CspOptions): string {
+/** The WebSocket origin of the multiplayer server ("wss://host[:port]"), or null without a valid address. */
+export function liveSocketOrigin(museumLiveUrl: string | undefined): string | null {
+  if (!museumLiveUrl) return null;
+  try {
+    const url = new URL(museumLiveUrl);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    return `${url.protocol === "https:" ? "wss:" : "ws:"}//${url.host}`;
+  } catch {
+    return null;
+  }
+}
+
+export function contentSecurityPolicy({ development, r2AccountId, preview, museumLiveUrl }: CspOptions): string {
   const r2 = r2AccountId ? `https://${r2AccountId}.r2.cloudflarestorage.com` : null;
   const live = preview ? "https://vercel.live" : null;
+  const museumSocket = liveSocketOrigin(museumLiveUrl);
 
   const directives: Record<string, Array<string | null | false>> = {
     "default-src": ["'self'"],
@@ -37,7 +56,7 @@ export function contentSecurityPolicy({ development, r2AccountId, preview }: Csp
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "data:", "blob:", "https:"],
     "font-src": ["'self'", "data:"],
-    "connect-src": ["'self'", r2, live, preview && "wss://ws-us3.pusher.com"],
+    "connect-src": ["'self'", r2, museumSocket, live, preview && "wss://ws-us3.pusher.com"],
     "worker-src": ["'self'", "blob:"],
     "frame-src": [live ?? "'none'"],
     "frame-ancestors": ["'none'"],

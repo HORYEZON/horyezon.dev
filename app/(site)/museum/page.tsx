@@ -8,6 +8,9 @@
  *
  * /museum?door=<slug> starts the visitor facing that door (case studies link
  * here). It's read in the browser, so this page stays static.
+ *
+ * Multiplayer's switches (Admin → Multiplayer) reach the room through
+ * getPublicLiveConfig(): only on/off, never the word lists.
  */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -15,6 +18,7 @@ import { DoorList } from "@/components/museum/DoorList";
 import { MuseumStage } from "@/components/museum/MuseumStage";
 import { getProjects, getSiteSettings } from "@/lib/content";
 import { doorsFromProjects } from "@/lib/museum/doors";
+import { getPublicLiveConfig } from "@/lib/museum/live/server";
 
 export const revalidate = 300;
 
@@ -25,7 +29,7 @@ export const metadata: Metadata = {
 };
 
 export default async function MuseumPage() {
-  const [settings, projects] = await Promise.all([getSiteSettings(), getProjects()]);
+  const [settings, projects, live] = await Promise.all([getSiteSettings(), getProjects(), getPublicLiveConfig()]);
   if (!settings.features.museum) notFound();
   const doors = doorsFromProjects(projects);
 
@@ -41,7 +45,7 @@ export default async function MuseumPage() {
       </header>
 
       <div className="container-page">
-        <MuseumStage doors={doors} logo={settings.logo} />
+        <MuseumStage doors={doors} logo={settings.logo} live={live} />
       </div>
 
       <section id="doors" aria-labelledby="doors-heading" className="container-page scroll-mt-24 py-16">

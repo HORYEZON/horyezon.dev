@@ -1,0 +1,3 @@
+# Copy to .dev.vars for `npm run dev` (never commit .dev.vars).
+# Must equal the app's MUSEUM_LIVE_SECRET while testing locally (16+ characters).
+SECRET_HORYEZON=local-horyezon-secret-0001

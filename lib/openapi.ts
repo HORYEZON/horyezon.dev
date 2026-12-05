@@ -189,6 +189,69 @@ const opsPaths: OpenAPIV3.PathsObject = {
       },
     },
   },
+  "/museum-live/token": {
+    post: {
+      tags: ["Museum Room"],
+      summary: "A ticket into the live Museum Room (multiplayer)",
+      description:
+        "Called by the Museum Room a moment after a visitor walks in with Multiplayer on (Admin → Multiplayer). Reads or sets the visitor's anonymous `hz_player` cookie (HttpOnly, signed, a year) and answers with the live server's WebSocket address, a one-hour signed token inside it. `{ enabled: false }` while Multiplayer is off or the live server isn't set up. Nothing is stored. Same site only; 30 a minute per visitor.",
+      responses: {
+        "200": {
+          description: "{ enabled, url?, expiresAt? }",
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  enabled: { type: "boolean" },
+                  url: { type: "string", example: "wss://horyezon-live.example.workers.dev/ws/horyezon/museum?t=…" },
+                  expiresAt: { type: "integer", description: "Unix milliseconds" },
+                },
+              },
+            },
+          },
+        },
+        "403": errorResponse("Not from this site"),
+        "429": errorResponse("Too many requests"),
+      },
+    },
+  },
+  "/museum-live/report": {
+    post: {
+      tags: ["Museum Room"],
+      summary: "Report a line in the Museum Room's chat",
+      description:
+        "The line must be exactly as the live server sent it, with its signature, so a report can only quote what was really said. It arrives in Admin → Messages as a \"Museum chat report\" (with the email alert when set up); the same line reported again stays one message. Lines older than 6 hours can't be reported. Same site only; 10 per 10 minutes per visitor.",
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              required: ["line"],
+              properties: {
+                line: {
+                  type: "object",
+                  required: ["mid", "id", "name", "text", "at", "sig"],
+                  properties: { mid: { type: "string" }, id: { type: "string" }, name: { type: "string" }, text: { type: "string" }, at: { type: "integer" }, sig: { type: "string" } },
+                },
+                reason: { type: "string", enum: ["rude", "inappropriate", "spam", "other"] },
+                room: { type: "string", example: "Museum Room" },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        "200": okResponse,
+        "400": errorResponse("Not a line the live server sent, or too old"),
+        "403": errorResponse("Not from this site"),
+        "404": errorResponse("Multiplayer isn't set up"),
+        "429": errorResponse("Too many requests"),
+        "503": errorResponse("No database"),
+      },
+    },
+  },
   "/cron/status": {
     get: {
       tags: ["Ops"],

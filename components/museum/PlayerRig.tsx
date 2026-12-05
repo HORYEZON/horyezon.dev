@@ -33,9 +33,11 @@ type PlayerRigProps = {
   onTarget: (index: number | null) => void;
   /** How far from the centre the visitor may walk (the foyer is smaller). */
   walkRadius?: number;
+  /** Where the visitor starts (the centre unless given; with Multiplayer on, a spot near it, so two visitors don't stand inside each other). */
+  initialPosition?: Vec2;
 };
 
-export function PlayerRig({ doors, keys, moveRef, lookRef, initialYaw, autopilot, onTarget, walkRadius = ROOM.walkRadius }: PlayerRigProps) {
+export function PlayerRig({ doors, keys, moveRef, lookRef, initialYaw, autopilot, onTarget, walkRadius = ROOM.walkRadius, initialPosition }: PlayerRigProps) {
   const camera = useThree((state) => state.camera);
   const canvas = useThree((state) => state.gl.domElement);
   const size = useThree((state) => state.size);
@@ -49,7 +51,7 @@ export function PlayerRig({ doors, keys, moveRef, lookRef, initialYaw, autopilot
   }, [camera, size.width, size.height]);
   const yaw = useRef(initialYaw);
   const pitch = useRef(0);
-  const position = useRef<Vec2>({ x: 0, z: 0 });
+  const position = useRef<Vec2>(initialPosition ?? { x: 0, z: 0 });
   const lastTarget = useRef<number | null>(null);
 
   // Mouse look, only while the pointer is locked to the canvas.

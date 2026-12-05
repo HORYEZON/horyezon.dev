@@ -50,6 +50,14 @@ export async function healthChecks(): Promise<Check[]> {
     features.ai
       ? { name: "Ask Rye (AI)", state: "ok", detail: `Key set for ${new URL(env.ai.baseUrl).host}. Test the connection in Admin → Ask Rye.` }
       : { name: "Ask Rye (AI)", state: "off", detail: "Answers from saved answers only.", fix: "Set GROQ_API_KEY (free tier at console.groq.com)." },
+    features.live
+      ? { name: "Museum multiplayer (live server)", state: "ok", detail: `Set for ${new URL(env.live.url!).host}. Who's in the room shows in Admin → Multiplayer.` }
+      : {
+          name: "Museum multiplayer (live server)",
+          state: "off",
+          detail: "Visitors explore alone; “My character” still works.",
+          fix: "Deploy workers/horyezon-live (its README), then set MUSEUM_LIVE_URL and MUSEUM_LIVE_SECRET.",
+        },
     features.emailAlerts
       ? { name: "Email alerts (Resend)", state: "ok", detail: `New messages are emailed to ${env.email.notifyTo}` }
       : { name: "Email alerts (Resend)", state: "off", detail: "Messages are saved, not emailed.", fix: "Set RESEND_API_KEY, CONTACT_FROM_EMAIL and CONTACT_NOTIFY_EMAIL." },

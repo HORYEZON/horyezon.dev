@@ -2,7 +2,7 @@
 
 A click-by-click guide to the site and its admin, written for people with no coding knowledge. It grows with each build phase.
 
-> **Status:** v1.1 (the assistant is now **Ask Rye**, and your title **Software Full-Stack AI Engineer**). Everything in this guide works: the public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Rye, the live status page, the Logo Studio, the Entrance, the Gear page, the Release Notes hub (with pages and dates), the Hero, the Marquee, the visitor count, the installable app and Merch. What's left to set up is listed in the README ("Going live").
+> **Status:** v1.2 (the Museum Room has other visitors, chat, "My character" and a landscape mode for phones; v1.1 made the assistant **Ask Rye** and your title **Software Full-Stack AI Engineer**). Everything in this guide works: the public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Rye, the live status page, the Logo Studio, the Entrance, the Gear page, the Release Notes hub (with pages and dates), the Hero, the Marquee, the visitor count, the installable app and Merch. What's left to set up is listed in the README ("Going live").
 
 ---
 
@@ -65,6 +65,15 @@ If a field needs fixing, the form says which one, in red under it. If the form s
 5. A door marked **COMING SOON** belongs to a product that isn't live yet. Opening it offers the product's case study instead.
 
 The square button at the top right makes the room full screen, and **Leave** returns to the page. Below the room, **The doors** lists the same doors as plain links, for anyone who'd rather not walk. A case study's **Enter its door** button opens the room facing that product's door.
+
+**Landscape on a phone** (since v1.2): press **Enter in landscape** instead of Enter the room, or the **⟳** button at the top once inside. On Android the room goes full screen and turns sideways. On an iPhone (which can't lock the screen's turn) the room fills the screen and turns sideways by itself while you hold the phone upright: just turn the phone. The joystick and dragging follow the turn. Press **⟳** again to go back.
+
+**Other visitors and your character** (since v1.2, when the owner has Multiplayer on):
+
+- Anyone else in the room at the same time walks around as a character with their name over their head. The **👥** button at the top shows how many are in, and who.
+- **My character** (in the 👥 menu, or **Me** when Multiplayer is off): your name, name-tag colour, skin, hair, face, clothes, shoes and one extra like a crown or headphones. **Surprise me** picks a look. It's saved on your own device; there's no account.
+- **Third person:** press **C** (or the switch in the 👥 menu) to see your own character from behind. Press it again for your own eyes.
+- **Chat:** press **T** (or tap **Chat** on a phone), type, and press **Enter**. Everyone in the room sees it, and it floats over your head for a few seconds. **Esc** closes it. Rude words and links show as **#####**. Each message has **Mute** (hides that person's messages for you, this visit) and **Report** (sends it to the owner). Chat isn't saved.
 
 ### 1.6 Arcade
 
@@ -216,6 +225,8 @@ Each contact-form message lands here. Opening one marks it read.
 
 When Resend is set up (see Admin → System), you also get an email for each new message.
 
+**Museum chat reports** (since v1.2) land here too, named **Report: <their name>** with the topic "Museum chat report". They show what was said, by whom and when (the live server signs every line, so a report can't be made up). There's no one to reply to; instead, **Remove this visitor** takes them out of the live Museum Room for 30 minutes and removes their messages from everyone's chat.
+
 ### 2.5 Settings
 
 Settings holds who you are (short name, location, bio, photo, résumé PDF, public email; your full name, title and pitch are in **Hero**, 2.8), your availability (green, amber or grey, plus its words) and your social links, which you can reorder. It also holds the search-engine title and description, which home sections show, and the feature switches: Museum Room, Arcade, Ask Rye, Status and Gear (off hides the page and every link to it), plus **Marquee** (the strip under the header), **Visitor count** (the footer's number), **Merch** (the /merch page) and **Install the app** (the footer's button, and pages that open offline).
@@ -307,3 +318,22 @@ The same scheduled run also copies the products' new release notes into the Ship
 - **Trash:** everything deleted. **Restore** puts it back exactly as it was. **Delete for good** can't be undone.
 - **System:** each service's live state, the build that's running, and which settings variables are present. It shows whether each is set, never its value.
 - **API docs:** every API route, with **Try it out**. Scripts and CI can use the same API with an `x-api-key` header once `API_SECRET_KEY` is set.
+
+### 2.12 Multiplayer
+
+Admin → **Multiplayer** (under Visitors), since v1.2: visitors in the Museum Room at the same time see each other and can chat.
+
+**Setting it up (once):** it runs on a small free Cloudflare server. Until it's set up, the page shows the four steps (the same as `workers/horyezon-live/README.md`): deploy it with `npx wrangler deploy`, give it a secret with `npx wrangler secret put SECRET_HORYEZON`, add `MUSEUM_LIVE_URL` and `MUSEUM_LIVE_SECRET` in Vercel and redeploy, then switch Multiplayer on here. Before that, visitors still get **My character** and third person.
+
+**Right now:** how many are in the room, who (with how long they've been in), and the last chat lines. It refreshes every 15 seconds while you're watching, and pauses after 10 minutes (press **Refresh** to keep going).
+
+- **Remove** (beside a visitor or a chat line): out of the live room for 30 minutes, and their messages leave everyone's chat. They can still walk the room alone.
+- **Clear chat**, **Disconnect everyone** (they can rejoin), **Let removed visitors back**.
+
+**Settings** (press **Save** at the bottom; it reaches visitors in the room at once):
+
+- **Multiplayer** on or off. Off disconnects everyone.
+- **Visitors at once** (2–100, 50 by default). A newcomer past it explores alone and is told the room is full.
+- **My character and third person**: works even with Multiplayer off.
+- **Chat**, **Speech bubbles**, and **Slow mode** (the least time between two messages from one person).
+- **Filter words:** the **Built-in list** (English, Filipino and Bisaya; **Show the list**), **Your blocked words** (type and press Enter, or paste a list), **Always allow** (words never hidden), and **Hide links**. **Try it** shows what visitors would see, with your unsaved changes.

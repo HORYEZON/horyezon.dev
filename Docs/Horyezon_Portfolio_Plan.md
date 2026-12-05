@@ -55,6 +55,7 @@ Added by the owner on 2026-12-01, after v0.7:
 | D23 | Modules picked | For Phase 14 the owner picked **PWA** (an installable app) and a **Visitor Count**, both in the public footer, beside the Marquee (§6.12) |
 | D21 | Merch | A **Merch** module: the Logo Studio's design applied to mockups (T-shirt, mug, a laptop with a sticker, a tumbler…), each with its colour, the logo's size and position, and its type, saved as an image (on a background or a transparent PNG), with a page on the site (§6.13) |
 | D24 | Names (12/05) | The assistant is **Ask Rye** (it was Ask Ryan) and the title **Software Full-Stack AI Engineer** (it was Senior), everywhere in the code and on the site. Stored settings that still hold the old defaults show the new ones (`renamedDefaults` in `content/site.ts`), so no database write is needed (v1.1) |
+| D25 | Museum Room multiplayer and landscape (12/05) | The owner: "sa Enter Museum add ka ng button na pwede gawing landscape mode sa mobile phone at implement mo dito yung Multiplayer … pwede sila mag chat at customise yung character", reusing kalamari.arts'. Owner's picks: **its own Worker** (`workers/horyezon-live`, a copy of kalamari's museum-live; kalamari stays untouched), **chat reports into Admin → Messages** (no new table), and the settings as the `live` section of the site settings. Landscape: a real full-screen orientation lock where the browser allows it (Android), the CSS turn otherwise (iPhone) (§6.1, v1.2) |
 
 ---
 
@@ -207,6 +208,13 @@ content/*.ts (built-in defaults) ──seed──► Neon (Prisma)
 - **Entering:** the door swings open, the camera walks through it, the screen fades, then `location.assign(project.door.url)`. Ctrl / ⌘ opens it in a new tab instead. A project that isn't live has a **"Coming soon"** door that opens its case study.
 - **Performance:** the scene loads only after "Enter the room" (`dynamic(..., { ssr: false })`). It's built from simple geometry with emissive materials and few lights. No models or post-processing.
 - **Fallback:** without WebGL, or by choice ("Skip 3D"), the same doors show as a 2D grid of real links.
+- **As built (v1.2, D25): multiplayer and landscape.**
+  - *Multiplayer* is kalamari.arts' (its Museum Multiplayer plan), fitted to one round room: characters with name tags, "My character" (on the device, no account), third person (C), chat (T) with speech bubbles, the server-side word filter, Mute and Report. The room is `horyezon:museum` on this site's own Worker; every visitor is in room 0, so every move reaches everyone (the Worker's room fan-out stays, unchanged, so a fix in kalamari's can be copied line for line).
+  - *Identity:* an anonymous `hz_player` cookie, signed with MUSEUM_LIVE_SECRET, hashed again into the pid the Worker sees; one-hour tokens from `POST /api/museum-live/token`.
+  - *Reports* become messages in Admin → Messages ("Museum chat report · <reason>"), one per reported line, with **Remove this visitor** (the line's signature proves it was said).
+  - *Admin → Multiplayer:* Right now (visitors, chat, remove, clear, disconnect), and the settings; saving pushes them to the Worker. Kalamari's Overview / Settings / Reports tabs folded into one page.
+  - *Landscape:* `lib/museum/landscape.ts`. "Enter in landscape" (phones, shown by CSS so nothing shifts) and a ⟳ button in the room. Full screen + `screen.orientation.lock("landscape")` first; if that's refused (iPhones), the frame covers the screen and turns 90° with CSS while the phone is upright, the canvas measures its own layout box (`resize.offsetSize`), and touch movements are turned into the room's axes.
+  - *Fixed on the way:* the top bar sits above "Click to look around" (z-[35]); before, its buttons (Leave included) couldn't be clicked until the pointer was locked.
 
 ### 6.2 Arcade (`/play`): four original games
 
@@ -387,6 +395,7 @@ After launch, each task the owner gives is its own version:
 | Task | Version | What | Done when |
 | --- | --- | --- | --- |
 | **Names** ✓ | v1.1 | Ask Ryan → **Ask Rye**, Senior → **Software Full-Stack AI Engineer**, in the code, the docs and the live settings (D24) | The site and the admin say the new names, with or without the database |
+| **Multiplayer & landscape** ✓ | v1.2 | The Museum Room's live visitors, chat and "My character" on its own Worker, Admin → Multiplayer, reports into Messages, and landscape mode on phones (D25, §6.1) | Two browsers see each other, chat (filtered), report and remove; a phone turns the room sideways; tested locally against `wrangler dev` |
 
 ---
 
@@ -401,6 +410,7 @@ Step-by-step versions of each go in the README's Setup section.
 5. **Groq:** set `GROQ_API_KEY` (free tier) to turn on AI answers.
 6. **Vercel:** import the repo and add every env var. `CRON_SECRET` turns on history. Point the domain.
 7. **GitHub Actions secrets:** `SITE_URL` and `CRON_SECRET` for the 30-minute status checks.
+8. **Museum Room multiplayer (v1.2, optional, free):** deploy `workers/horyezon-live` (`npx wrangler login`, `npx wrangler deploy`, `npx wrangler secret put SECRET_HORYEZON`), set `MUSEUM_LIVE_URL` and `MUSEUM_LIVE_SECRET` in Vercel, redeploy, and switch it on in Admin → Multiplayer.
 
 ---
 
@@ -409,5 +419,5 @@ Step-by-step versions of each go in the README's Setup section.
 - Pull experience from a LinkedIn data export (CSV) instead of typing it in.
 - A blog / notes section (MDX).
 - Sync the ship log from GitHub releases or the projects' `Progress_Timeline.md`.
-- Multiplayer in the Museum Room, reusing the kalamari Worker.
+- ~~Multiplayer in the Museum Room, reusing the kalamari Worker.~~ Done in v1.2, on a Worker of its own (D25).
 - Case-study screenshots captured automatically.

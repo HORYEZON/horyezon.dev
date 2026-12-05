@@ -71,6 +71,16 @@ export const env = {
     },
   },
 
+  /**
+   * The Museum Room's live server (workers/horyezon-live, a Cloudflare Worker):
+   * its address and the secret it shares with this site (its SECRET_HORYEZON).
+   * Both server-side only; without them Multiplayer stays off for visitors.
+   */
+  live: {
+    url: read("MUSEUM_LIVE_URL")?.replace(/\/+$/, ""),
+    secret: read("MUSEUM_LIVE_SECRET"),
+  },
+
   /** Contact form email alerts through Resend (optional: messages are always saved). */
   email: {
     resendApiKey: read("RESEND_API_KEY"),
@@ -120,6 +130,8 @@ export const features = {
   emailAlerts: Boolean(env.email.resendApiKey && env.email.from && env.email.notifyTo),
   cron: Boolean(env.cronSecret),
   apiKey: Boolean(env.apiSecretKey && env.apiSecretKey.length >= 24),
+  /** The live server is set up: an http(s) address and a secret of 16+ characters (the Worker refuses shorter). */
+  live: Boolean(env.live.url && /^https?:\/\//.test(env.live.url) && env.live.secret && env.live.secret.length >= 16),
 } as const;
 
 export type FeatureName = keyof typeof features;
@@ -131,6 +143,7 @@ const KNOWN_VARIABLES: Array<[group: string, names: string[]]> = [
   ["Admin", ["AUTH_SECRET", "ADMIN_EMAIL", "ADMIN_PASSWORD_HASH", "API_SECRET_KEY"]],
   ["Media (R2)", ["R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET", "R2_PUBLIC_URL"]],
   ["Ask Rye", ["GROQ_API_KEY", "AI_API_KEY", "AI_BASE_URL", "AI_FALLBACK_API_KEY", "AI_FALLBACK_BASE_URL", "AI_FALLBACK_MODEL"]],
+  ["Museum multiplayer", ["MUSEUM_LIVE_URL", "MUSEUM_LIVE_SECRET"]],
   ["Email alerts", ["RESEND_API_KEY", "CONTACT_FROM_EMAIL", "CONTACT_NOTIFY_EMAIL"]],
   ["Ops", ["CRON_SECRET", "IP_HASH_SALT", "STATUS_CHECKS"]],
 ];

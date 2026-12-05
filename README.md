@@ -9,7 +9,7 @@ The brand site of **Horyezon Indie Solutions Inc.** and the portfolio of **John 
 ![Neon](https://img.shields.io/badge/Neon-00E599?style=flat&logo=neon&logoColor=black)
 ![Cloudflare R2](https://img.shields.io/badge/Cloudflare_R2-F38020?style=flat&logo=cloudflare&logoColor=white)
 
-> **Status:** v1.1: every phase of the build plan is done (v1.0, the launch). v1.1 renamed the assistant **Ask Rye** (it was Ask Ryan) and the title **Software Full-Stack AI Engineer**. The full plan, the design research and every decision so far are in [`Docs/Horyezon_Portfolio_Plan.md`](Docs/Horyezon_Portfolio_Plan.md), and what has landed is in [`Docs/Progress_Timeline.md`](Docs/Progress_Timeline.md).
+> **Status:** v1.2: every phase of the build plan is done (v1.0, the launch). v1.1 renamed the assistant **Ask Rye** (it was Ask Ryan) and the title **Software Full-Stack AI Engineer**; v1.2 brought multiplayer, chat and "My character" into the Museum Room, and a landscape mode for phones. The full plan, the design research and every decision so far are in [`Docs/Horyezon_Portfolio_Plan.md`](Docs/Horyezon_Portfolio_Plan.md), and what has landed is in [`Docs/Progress_Timeline.md`](Docs/Progress_Timeline.md).
 
 ---
 
@@ -47,6 +47,17 @@ Everywhere:
 - **The math is tested:** door placement, aim, movement and room bounds live in `lib/museum/layout.ts`, with unit tests.
 - **Ported from kalamari's museum:** the speeds, eye height and touch conventions, trimmed to one room.
 - **Setting the doors:** Admin → Projects → **Museum Room door** (on/off, where it leads). `/museum?door=<slug>` starts the visitor facing that door; the case studies link there.
+
+**Multiplayer and landscape** (`components/museum/live/`, `lib/museum/live/`, `workers/horyezon-live/`, v1.2; ported from kalamari.arts)
+
+- **Other visitors as characters:** everyone in the room at the same time walks it as a rounded, Roblox-like character with a name tag (Minecraft-style), smoothed between updates; the nearest 24 are drawn (8 on an older phone). With others in, each visitor starts at a random spot near the centre.
+- **My character:** a name (empty = "Visitor 1234"), name-tag colour, skin, hair, face, top, bottom, shoes and one extra (cap, beanie, glasses, headphones, crown, flower), with a turning 3D preview. Saved on the visitor's device (`horyezon:live-profile`); no account.
+- **Third person:** C (or the switch in the 👥 menu) shows your own character from behind; the camera never leaves the round room. Remembered on the device.
+- **Chat:** T (or Chat on a phone): everyone in the room, speech bubbles over the speaker, Mute and Report on every line. Blocked words and links arrive as one `#` per letter (the server filters; English, Filipino and Bisaya built in). Not saved anywhere. A report lands in **Admin → Messages** ("Museum chat report") with **Remove this visitor**.
+- **Landscape on phones:** **Enter in landscape**, or the ⟳ button in the room. Android: full screen + a real orientation lock. iPhone (no lock there): the room covers the screen and is turned 90° with CSS while the phone is upright; the joystick and drag-to-look follow the turn (`lib/museum/landscape.ts`).
+- **The live server** is its own Cloudflare Worker with one Durable Object (WebSocket Hibernation, Workers Free plan), a copy of kalamari's museum-live trimmed to this site; kalamari's stays untouched. It checks a site-signed one-hour token (from an anonymous `hz_player` cookie), caps tabs per network, filters and slows chat, and signs every line. Setup: `workers/horyezon-live/README.md`, then `MUSEUM_LIVE_URL` and `MUSEUM_LIVE_SECRET` in Vercel.
+- **Admin → Multiplayer:** who's in the room and the live chat (every 15 s, pausing after 10 minutes), Remove / Clear chat / Disconnect everyone, and the settings (on/off, visitors at once, My character, chat, bubbles, slow mode, filter words with **Try it**). Stored as the `live` section of the site settings: no new table.
+- **Off until it's set up:** without the live server, visitors still get My character and third person; nothing else changes. Everything loads only after **Enter the room**.
 
 **The Arcade** (`lib/games/`, `components/games/`, v0.6; four more in v0.11)
 
@@ -186,6 +197,7 @@ In this order; each step works without the ones after it.
 5. **Ask Rye:** `GROQ_API_KEY` ("Connecting Groq" below). Without it, Ask Rye gives its saved answers.
 6. **The scheduled jobs** (status history, release notes sync): `CRON_SECRET`, plus the GitHub secrets `SITE_URL` and `CRON_SECRET` for runs every 30 minutes ("Status checks" below).
 7. **Optional:** `RESEND_API_KEY`, `CONTACT_FROM_EMAIL` and `CONTACT_NOTIFY_EMAIL` (an email for each contact message), `API_SECRET_KEY` (scripts and CI), `IP_HASH_SALT`.
+7b. **Museum Room multiplayer** (optional, free): deploy `workers/horyezon-live` with `npx wrangler deploy` and give it `SECRET_HORYEZON` (its README has the six steps), then set `MUSEUM_LIVE_URL` and `MUSEUM_LIVE_SECRET` in Vercel, redeploy, and switch it on in Admin → Multiplayer.
 8. **In the products:** once horyezon.dev answers, set `NEXT_PUBLIC_HORYEZON_URL` = `https://horyezon.dev` in the kalamari.arts and scriptovernovel.music Vercel projects and redeploy: their What's New panels then show the Horyezon logo, leading to `/work/<slug>/releases` here.
 
 Admin → Dashboard's **Setup** list shows each of these as OK, Off or Error.
@@ -272,7 +284,10 @@ components/
   merch/              MerchMockup: each product drawn in SVG with the ring on it (/merch, Admin → Merch)
   pwa/                the installable app: PwaRegister (the service worker) and InstallAppButton (the footer's
                       button, with the iPhone steps), ported from kalamari
-  home/ projects/ shiplog/ experience/ contact/ museum/ gear/ seo/   page parts by area (home/AnimatedName: the
+  museum/             the Museum Room: the stage (landscape mode), the scene, the player, the doors, touch controls
+  museum/live/        multiplayer (ported from kalamari): LiveLayer (characters, third person), MuseumAvatar,
+                      NameTag, LiveHud, ChatPanel, CharacterPanel, useMuseumLive
+  home/ projects/ shiplog/ experience/ contact/ gear/ seo/   page parts by area (home/AnimatedName: the
                       hero's moving name, Admin → Hero)
 content/              built-in content: what the site shows without a database, and the seed
 hooks/                useLockBodyScroll (every overlay uses it)
@@ -281,6 +296,9 @@ lib/
   assistant/          Ask Rye: provider client, facts + system prompt, answering, redaction, usage, transcripts, widget props
   auth/               password hashing (scrypt), requireAdmin() for API routes
   storage/            Cloudflare R2: client (ported from kalamari), upload signing, browser upload + WebP resize
+  museum/             the Museum Room's math (layout.ts) and landscape mode (landscape.ts)
+  museum/live/        multiplayer, shared with the Worker: protocol, profile, config, word filter, signatures,
+                      the client; plus the site's side (server.ts, player.ts) and reports into Messages
   hero.ts             the hero name's animation styles and cursors (Admin → Hero)
   marquee.ts          the marquee's sizes, separators, speed limits and its days
   merch.ts            the merch products: types, colours, print areas, where the logo goes
@@ -308,6 +326,8 @@ lib/
 prisma/               schema.prisma and seed.ts
 scripts/              one-off tools (icon generator)
 tests/                test helpers
+workers/horyezon-live/ the Museum Room's live server (a Cloudflare Worker, its own package.json; not part of the
+                      site's build, tsc or tests)
 Docs/                 plan, progress timeline, user training
 .github/workflows/    ci.yml (checks on every push), status-check.yml (every 30 minutes)
 vercel.json           region (sin1) and the daily cron
@@ -348,6 +368,7 @@ Earlier measurements, two runs each (v0.3 onwards):
 | `/contact` | 98 | 100 | 100 | 100 |
 | `/log` | 98 | 100 | 100 | 100 |
 | `/museum` (v0.5, before entering) | 98 | 100 | 100 | 100 |
+| `/museum` with multiplayer on and "Enter in landscape" (v1.2, before entering; `/about` beside it 97 / 97) | 96–98 | 100 | 100 | 100 |
 | `/play`, `/play/pipeline-fix` (v0.6) | 98 | 100 | 100 | 100 |
 | `/play` with eight preview reels, `/play/guess-logo`, `/play/pick-stack` (v0.11) | 98 | 100 | 100 | 100 |
 | `/gear`, `/about` with its Gear section (v0.12) | 98 | 100 | 100 | 100 |

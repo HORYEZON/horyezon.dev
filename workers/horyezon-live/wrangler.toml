@@ -1,0 +1,32 @@
+# workers/horyezon-live/wrangler.toml — the Museum Room's multiplayer server.
+#
+# A copy of kalamari.arts' museum-live Worker for horyezon.dev alone (owner,
+# 12/05/26). It must keep its own name: deploying a Worker named
+# "museum-live" from here would replace kalamari's on the same account.
+# One Durable Object, "horyezon:museum".
+#
+# The secret never goes in this file: `npx wrangler secret put SECRET_HORYEZON`
+# (the same value as horyezon.dev's MUSEUM_LIVE_SECRET in Vercel). Locally it
+# comes from .dev.vars (copy .dev.vars.example).
+name = "horyezon-live"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[[durable_objects.bindings]]
+name = "MUSEUM"
+class_name = "MuseumLive"
+
+# SQLite-backed: the kind the Workers Free plan includes.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MuseumLive"]
+
+[vars]
+# Pages allowed to connect, comma-separated, e.g. "https://horyezon.dev".
+# "" = any page (the site-signed token is still required).
+ORIGINS_HORYEZON = ""
+
+# Workers Logs stay off: they're metered, and the Worker logs nothing it
+# needs kept (the owner wants this at 0 pesos, as kalamari's is).
+[observability]
+enabled = false
