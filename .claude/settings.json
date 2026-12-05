@@ -19,7 +19,17 @@
       "Bash(node /private/tmp/claude-502/-Users-jbriz-Documents-GitHub-0-Horyezon-Indie-Solutions-horyezon-dev/cab694cf-07bb-4100-b10c-4989dbef42ff/scratchpad/pw-scripts/live-e2e.mjs)",
       "Bash(grep -i \"lighthouse\\\\|98\\\\|| \\\\`/museum\")",
       "Bash(perl -e 'open\\(F,\"<\",$ARGV[0]\\) or die; my @l=<F>; close F; my $s=316-1; my $t=335-1; my @multi=@l[$s..$t-1]; my @trash=@l[$t..$#l]; $trash[-1] .= \"\\\\n\" unless $trash[-1] =~ /\\\\n$/; my @out=\\(@l[0..$s-1], @trash, \"\\\\n\", @multi\\); my $txt=join\\(\"\",@out\\); $txt =~ s/\\\\n{3,}/\\\\n\\\\n/g; $txt =~ s/\\\\n+$/\\\\n/; open\\(F,\">\",$ARGV[0]\\) or die; print F $txt; close F;' Docs/User_Training.md)",
-      "Bash(git merge *)"
+      "Bash(git merge *)",
+      "Bash(awk 'NR>=3371 && NR<=3440 && /^    \"\\\\//{print NR\": \"$0}' lib/openapi.ts)",
+      "Bash(break)",
+      "Bash(node -e 'require\\(\"dotenv/config\"\\); console.log\\(\"prisma target:\", new URL\\(process.env.DIRECT_URL\\).host\\)')",
+      "Bash(NODE_USE_SYSTEM_CA=1 npx prisma db push --skip-generate)",
+      "Bash(NODE_USE_SYSTEM_CA=1 npx prisma db push)",
+      "Bash(NODE_USE_SYSTEM_CA=1 npx prisma generate)",
+      "Bash(node -e 'require\\(\"dotenv/config\"\\); console.log\\(\"prisma target:\", new URL\\(process.env.DIRECT_URL\\).host + new URL\\(process.env.DIRECT_URL\\).pathname\\)')",
+      "Bash(perl -0pi -e 's/export interface CustomVisionFilter \\\\{\\(.*?\\)\\\\n\\\\}\\\\n/export type CustomVisionFilter = {$1\\\\n};\\\\n/s' lib/museum/visionFilters.ts)",
+      "Bash(perl -i -pe 's|^import \\\\{ ANIM_IDLE, ANIM_WALK, type Cm3 \\\\} from \"\\\\@/lib/museum/live/protocol\";|import { ANIM_IDLE, ANIM_JUMP, ANIM_WALK, type Cm3 } from \"\\\\@/lib/museum/live/protocol\";|; s|^import type \\\\{ RoomSize \\\\} from \"\\\\@/lib/museum/layout\";|import { ROOM, type RoomSize } from \"\\\\@/lib/museum/layout\";|' components/museum/live/LiveLayer.tsx)",
+      "Bash(node /private/tmp/claude-502/-Users-jbriz-Documents-GitHub-0-Horyezon-Indie-Solutions-horyezon-dev/cab694cf-07bb-4100-b10c-4989dbef42ff/scratchpad/pw-scripts/hud-e2e.mjs)"
     ]
   }
 }

@@ -10,6 +10,7 @@
 import { DEFAULT_LOGO } from "@/lib/brand";
 import type { SiteSettings } from "@/lib/content/site";
 import { DEFAULT_LIVE_CONFIG } from "@/lib/museum/live/config";
+import { DEFAULT_MUSEUM_SETTINGS } from "@/lib/museum/settings";
 
 export const builtInSite: SiteSettings = {
   brand: {
@@ -139,6 +140,9 @@ export const builtInSite: SiteSettings = {
   // Admin → Multiplayer. Off until the live server is deployed and the owner
   // switches it on; "My character" and third person work without it.
   live: DEFAULT_LIVE_CONFIG,
+
+  // Admin → Museum Room. Every visitor tool on, the room dark as it always was.
+  museum: DEFAULT_MUSEUM_SETTINGS,
 };
 
 /**

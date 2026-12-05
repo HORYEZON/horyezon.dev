@@ -10,6 +10,10 @@
  * the logo's colours and thickness, turning at the logo's speeds and
  * directions times the Museum Room's own speed (still when that place is set
  * to still, or the visitor asks for reduced motion).
+ *
+ * Light (v1.3, kalamari's Light / Dim / Dark, the L key): the background,
+ * fog, lights and the wall, floor and ceiling colours follow a preset from
+ * lib/museum/settings.ts. Dark is the room as it always was.
  */
 "use client";
 
@@ -18,6 +22,7 @@ import { useEffect, useRef, useState } from "react";
 import { BackSide, type Group } from "three";
 import { BRAND, DEFAULT_LOGO, RING, type LogoStyle, type RingStyle } from "@/lib/brand";
 import { MUSEUM_SIZE, type RoomSize } from "@/lib/museum/layout";
+import { LIGHT_PRESETS, type LightMode } from "@/lib/museum/settings";
 
 /** The logo's break as [start°, length°] arcs: the ring, then two dashes. */
 function ringArcs(): Array<[number, number]> {
@@ -87,8 +92,11 @@ function FloorRing({ radius, logo }: { radius: number; logo: LogoStyle }) {
   );
 }
 
-export function Room({ doorAngles, logo = DEFAULT_LOGO, size = MUSEUM_SIZE }: { doorAngles: number[]; logo?: LogoStyle; size?: RoomSize }) {
+export function Room({ doorAngles, logo = DEFAULT_LOGO, size = MUSEUM_SIZE, light = "dark" }: { doorAngles: number[]; logo?: LogoStyle; size?: RoomSize; light?: LightMode }) {
   const { radius, height } = size;
+  const preset = LIGHT_PRESETS[light];
+  // On a light ceiling a white outer band would vanish: it turns ink there, as the logo does in the site's light theme.
+  const ringLogo = light === "light" && logo.outer.color.toLowerCase() === BRAND.white.toLowerCase() ? { ...logo, outer: { ...logo.outer, color: "#0a0a0c" } } : logo;
   // Thin vertical light strips halfway between neighbouring doors.
   const stripAngles = doorAngles.map((angle, i) => {
     const next = doorAngles[(i + 1) % doorAngles.length] + (i === doorAngles.length - 1 ? 2 * Math.PI : 0);
@@ -97,24 +105,24 @@ export function Room({ doorAngles, logo = DEFAULT_LOGO, size = MUSEUM_SIZE }: { 
 
   return (
     <>
-      <color attach="background" args={[BRAND.black]} />
-      <fog attach="fog" args={[BRAND.black, 8, 20]} />
+      <color attach="background" args={[preset.background]} />
+      <fog attach="fog" args={[preset.background, preset.fog[0], preset.fog[1]]} />
 
-      <ambientLight intensity={0.5} />
-      <hemisphereLight args={["#cdefff", "#08070b", 0.7]} />
-      <pointLight position={[0, height - 0.4, 0]} intensity={26} distance={14} decay={1.4} color="#dff5ff" />
+      <ambientLight intensity={preset.ambient} />
+      <hemisphereLight args={[preset.sky, preset.ground, preset.hemisphere]} />
+      <pointLight position={[0, height - 0.4, 0]} intensity={preset.point} distance={14} decay={1.4} color="#dff5ff" />
 
       {/* Floor */}
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[radius, 96]} />
-        <meshStandardMaterial color="#0c0b10" roughness={0.72} metalness={0.15} />
+        <meshStandardMaterial color={preset.floor} roughness={0.72} metalness={0.15} />
       </mesh>
-      <FloorRing radius={radius * 0.28} logo={logo} />
+      <FloorRing radius={radius * 0.28} logo={ringLogo} />
 
       {/* Wall: an open cylinder seen from inside */}
       <mesh position={[0, height / 2, 0]}>
         <cylinderGeometry args={[radius, radius, height, 128, 1, true]} />
-        <meshStandardMaterial color="#15141b" roughness={0.9} side={BackSide} />
+        <meshStandardMaterial color={preset.wall} roughness={0.9} side={BackSide} />
       </mesh>
 
       {/* A soft light line where the wall meets the floor */}
@@ -126,9 +134,9 @@ export function Room({ doorAngles, logo = DEFAULT_LOGO, size = MUSEUM_SIZE }: { 
       {/* Ceiling */}
       <mesh position={[0, height, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <circleGeometry args={[radius, 96]} />
-        <meshStandardMaterial color="#09080c" roughness={1} />
+        <meshStandardMaterial color={preset.ceiling} roughness={1} />
       </mesh>
-      <CeilingRing radius={radius * 0.35} y={height - 0.35} logo={logo} />
+      <CeilingRing radius={radius * 0.35} y={height - 0.35} logo={ringLogo} />
 
       {stripAngles.map((angle) => (
         <mesh key={angle} position={[(radius - 0.03) * Math.sin(angle), 2.1, -(radius - 0.03) * Math.cos(angle)]} rotation={[0, -angle, 0]}>

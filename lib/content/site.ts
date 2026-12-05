@@ -29,6 +29,28 @@ import {
   LIVE_WORD_MAX_LENGTH,
   type LiveConfig,
 } from "@/lib/museum/live/config";
+import {
+  LIGHT_MODES,
+  MINIMAP_LABEL_POSITIONS,
+  MINIMAP_LABEL_STYLES,
+  MINIMAP_MAX_LABEL_LENGTH,
+  MINIMAP_MAX_LABEL_SIZE,
+  MINIMAP_MAX_LABEL_SPACING,
+  MINIMAP_MAX_SIZE,
+  MINIMAP_MIN_LABEL_SIZE,
+  MINIMAP_MIN_LABEL_SPACING,
+  MINIMAP_MIN_SIZE,
+  type MinimapConfig,
+  type MuseumSettings,
+} from "@/lib/museum/settings";
+import {
+  BUILT_IN_FILTER_IDS,
+  CUSTOM_BRIGHTNESS_MAX,
+  CUSTOM_BRIGHTNESS_MIN,
+  CUSTOM_FILTER_MAX,
+  CUSTOM_INTENSITY_MAX,
+  CUSTOM_INTENSITY_MIN,
+} from "@/lib/museum/visionFilters";
 
 const url = z.string().trim().url("Must be a full URL, starting with https://");
 const optionalUrl = url.nullable().or(z.literal("").transform(() => null));
@@ -222,6 +244,60 @@ const liveSchema: z.ZodType<LiveConfig> = z.object({
   version: z.number().int().min(0),
 });
 
+/**
+ * The Museum Room's visitor tools (Admin → Museum Room, v1.3). Shapes and
+ * defaults: lib/museum/settings.ts; Filter Vision's custom colours follow
+ * kalamari's limits (lib/museum/visionFilters.ts).
+ */
+const minimapSchema: z.ZodType<MinimapConfig> = z.object({
+  enabled: z.boolean(),
+  width: z.number().int().min(MINIMAP_MIN_SIZE).max(MINIMAP_MAX_SIZE),
+  height: z.number().int().min(MINIMAP_MIN_SIZE).max(MINIMAP_MAX_SIZE),
+  playerColor: hexColor,
+  doorColor: hexColor,
+  activeColor: hexColor,
+  peerColor: hexColor,
+  roomColor: hexColor,
+  labelEnabled: z.boolean(),
+  label: z.string().trim().max(MINIMAP_MAX_LABEL_LENGTH),
+  labelFont: z.enum(["sans", "mono"]),
+  labelStyle: z.enum(MINIMAP_LABEL_STYLES),
+  labelSize: z.number().int().min(MINIMAP_MIN_LABEL_SIZE).max(MINIMAP_MAX_LABEL_SIZE),
+  labelColor: hexColor,
+  labelPosition: z.enum(MINIMAP_LABEL_POSITIONS),
+  labelSpacing: z.number().int().min(MINIMAP_MIN_LABEL_SPACING).max(MINIMAP_MAX_LABEL_SPACING),
+  labelUppercase: z.boolean(),
+});
+const museumSchema: z.ZodType<MuseumSettings> = z.object({
+  tools: z.object({
+    map: z.boolean(),
+    filters: z.boolean(),
+    lightModes: z.boolean(),
+    screenshot: z.boolean(),
+    share360: z.boolean(),
+    jump: z.boolean(),
+    gyroscope: z.boolean(),
+    gamepad: z.boolean(),
+  }),
+  filters: z.object({
+    enabledBuiltIns: z.array(z.enum(BUILT_IN_FILTER_IDS as [string, ...string[]])),
+    custom: z
+      .array(
+        z.object({
+          id: z.string().regex(/^custom-[\w-]{1,40}$/),
+          label: z.string().trim().min(1).max(40),
+          color: hexColor,
+          intensity: z.number().min(CUSTOM_INTENSITY_MIN).max(CUSTOM_INTENSITY_MAX),
+          brightness: z.number().min(CUSTOM_BRIGHTNESS_MIN).max(CUSTOM_BRIGHTNESS_MAX),
+        })
+      )
+      .max(CUSTOM_FILTER_MAX),
+  }),
+  minimap: minimapSchema,
+  defaultLight: z.enum(LIGHT_MODES),
+  watermarkText: z.string().trim().max(40),
+});
+
 const sections = {
   brand: brandSchema,
   person: personSchema,
@@ -235,6 +311,7 @@ const sections = {
   entrance: entranceSchema,
   hero: heroSchema,
   live: liveSchema,
+  museum: museumSchema,
 } as const;
 
 /**
@@ -252,6 +329,16 @@ export type EntranceSettings = z.infer<typeof entranceSchema>;
 export type HeroSettings = z.infer<typeof heroSchema>;
 
 type SectionName = keyof typeof sections;
+
+const isPlainObject = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === "object" && !Array.isArray(value);
+
+/** `value` laid over `fallback`: plain objects field by field (all the way down), anything else (lists included) replaced whole. */
+export function mergeOverDefaults(fallback: unknown, value: unknown): unknown {
+  if (!isPlainObject(fallback) || !isPlainObject(value)) return value;
+  const merged: Record<string, unknown> = { ...fallback };
+  for (const [key, inner] of Object.entries(value)) merged[key] = key in fallback ? mergeOverDefaults(fallback[key], inner) : inner;
+  return merged;
+}
 
 /**
  * A copy of `stored` in which every value that is still an old built-in
@@ -292,11 +379,10 @@ export function parseSiteSettings(stored: unknown): SiteSettings {
   for (const name of Object.keys(sections) as SectionName[]) {
     const fallback = builtInSite[name];
     const value = input[name];
-    // Objects are merged over their defaults so a field added later is filled in.
-    const candidate =
-      value && typeof value === "object" && !Array.isArray(value) && !Array.isArray(fallback)
-        ? { ...(fallback as object), ...(value as object) }
-        : (value ?? fallback);
+    // Objects are merged over their defaults, nested objects too, so a field
+    // added later (a new museum tool, a new logo place) is filled in rather
+    // than failing the whole section back to its defaults.
+    const candidate = value === undefined || value === null ? fallback : mergeOverDefaults(fallback, value);
     const parsed = sections[name].safeParse(candidate);
     if (!parsed.success) {
       console.warn(`[settings] "${name}" didn't validate; using its defaults.`, parsed.error.flatten());

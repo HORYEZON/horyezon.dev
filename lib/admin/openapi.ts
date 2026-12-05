@@ -159,7 +159,7 @@ const otherPaths: OpenAPIV3.PathsObject = {
       tags: ["Admin · Settings"],
       summary: "Save some sections of the site settings",
       description:
-        "Top-level sections only (`brand`, `person`, `availability`, `socials`, `seo`, `home`, `features`, `assistant`, `logo`, `entrance`, `hero`, `live`). An object section is merged field by field with the stored one, so send only the fields to change (`{ person: { title } }` keeps the rest of `person`); a list (`socials`) is replaced whole. Sections not sent stay as they are. The merged document is validated like PUT.",
+        "Top-level sections only (`brand`, `person`, `availability`, `socials`, `seo`, `home`, `features`, `assistant`, `logo`, `entrance`, `hero`, `live`, `museum`). An object section is merged field by field with the stored one, so send only the fields to change (`{ person: { title } }` keeps the rest of `person`); a list (`socials`) is replaced whole. Sections not sent stay as they are. The merged document is validated like PUT.",
       requestBody: { required: true, content: json({ type: "object", additionalProperties: true, example: { person: { title: "Software Full-Stack AI Engineer" }, hero: { effect: "retype", letterMs: 80 } } }) },
       responses: { "200": { description: "{ settings }" }, "400": errorResponse("Invalid settings or an unknown section"), "503": errorResponse("The database isn't connected yet") },
     },

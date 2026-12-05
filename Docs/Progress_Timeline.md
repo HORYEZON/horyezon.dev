@@ -21,10 +21,43 @@
 - v1.0 → Polish & launch (Phase 16)
 - v1.1 → Names: Ask Rye, and Software Full-Stack AI Engineer
 - v1.2 → Museum Room: multiplayer, chat, "My character", and landscape on phones
+- v1.3 → Museum Room: the visitor tools, and the M map into kalamari.arts' and scriptovernovel.music's museums
 
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-12-05 — v1.3 Museum Room: the visitor tools, and the M map into kalamari.arts' and scriptovernovel.music's museums
+
+The owner, 12/05/26: "reuse mo yung mga buttons sa kalamari.arts or scriptovernovel.music … right joystick, filter, dark mode, screenshot with watermark, 360 share, jump, etc." and "lagay ka ng maps "M" … combined maps ng kalamari.arts and s/n tapos once nag click ako redirected ako sa specific room na pinindot ko dynamically". Picks (D26): a public room feed in each site; gyroscope, minimap (with admin settings laid out like kalamari's), gamepad and a key guide. Then: "portfolio" in the footer to the admin, and the © line to the Facebook page.
+
+**What landed (visitors)**
+
+- **Tools**, in one **Tools** menu at the top (and keys on a computer): Filter Vision (Q), Light / Dim / Dark (L, remembered; the door names turn dark on light walls), Save photo (R: PNG with the ring and "horyezon.dev", the share sheet on a phone), a 360° photo (share, download, copy link), tilt to look (phones; iOS asks first), the key guide (H).
+- **Jump** (Space, a button bottom-right on a phone, a gamepad's Y): kalamari's arc; other visitors see the jump.
+- **Gamepad:** walk, look, open (A or the right trigger), jump (Y), turn (shoulders).
+- **Landscape on a phone:** a right-hand look joystick, with the jump button above it; the Open button moved to the bottom centre, clear of both corners.
+- **The minimap** (bottom-left; on a phone smaller, top-right): the wall, the doors, the one being faced glowing, other visitors, you.
+- **The M map:** kalamari.arts' and scriptovernovel.music's open rooms, by floor, each a link into that room (`?roomId=`); "closed" or "can't reach it" when that's so.
+- **The footer:** **portfolio** opens the admin (its sign-in page for anyone else), like kalamari's "Calamares"; **© 2026 Horyezon Indie Solutions Inc.** opens facebook.com/horyezon.dev.
+
+**What landed (owner and code)**
+
+- **Admin → Museum Room** (General Settings, under Site): each tool on or off, the first visit's light, the photo's words, Filter Vision (the five looks on or off, up to five of your own with a sample), and the minimap (on/off, a live preview drawn by the room's own `drawMinimap`, size, five colours, the room's name with font, style, place, colour, capitals, size and spacing).
+- **Feeds:** kalamari.arts v7.14 and scriptovernovel.music v6.30 each got `GET /api/digital-museum/map` (open rooms in corridor order, through their own `getMuseumRoomDirectory()`); here `GET /api/museum/map` reads both through `lib/museum/map.ts` (5-minute cache, 5-second limit, never throws).
+- **Ported from kalamari:** `lib/museum/gamepad.ts`, `lib/museum/visionFilters.ts`, `lib/museum/panorama360.ts`, the screenshot and 360° bridges, the right joystick and gyroscope in `TouchControls`, the minimap's tracker/HUD split.
+- **New here:** `lib/museum/settings.ts` (tools, light presets, the minimap's config), `lib/museum/watermark.ts`, `components/museum/hud/` (ToolsMenu, MiniMap + drawMinimap, ScreenshotCapture, Room360Capture, Share360Modal, MuseumMapModal, KeyGuide, renderCamera: photos are taken from the third-person camera when it's drawing).
+- **Settings:** the `museum` section (no database change); stored settings now merge over the defaults all the way down (`mergeOverDefaults`), so a field added later is filled in rather than the section falling back.
+- OpenAPI: `GET /museum/map`; the settings section list gains `museum`.
+
+**Verified**
+
+- **11 new unit tests** (258 in all): the map's feed parsing (links, malformed rooms, closed museums), the `museum` section (defaults, the owner's choices kept with new fields filled in, limits), Filter Vision's cycle and colour filters, the photo's file name.
+- **In a browser, 14/14**, against a local production build and the local Docker database (the map read the live kalamari.arts and scriptovernovel.music feeds: 12 and 3 rooms): the footer's two links; Map and Tools in the top bar; the minimap drawn; Q (Noir), L (Light, remembered), R (a PNG with the watermark), H, M (rooms of both sites linking into each room), a 360° JPEG carrying the GPano tag; a phone in landscape with the jump button and both joysticks, tilt to look on; Admin → Museum Room's preview, and a tool switched off leaving the room; no console errors or CSP violations. The multiplayer run (23/23) passed again with these changes.
+- **Lighthouse 12, mobile:** `/` 96 and 97, `/museum` 96 and 97, 100 / 100 / 100 for the rest, CLS 0. `/admin/museum` kept three.js out (the minimap's drawing lives apart from its tracker: 128 kB, like the other admin pages).
+- tsc, ESLint, the production build, and the Worker's tsc.
 
 ---
 

@@ -33,9 +33,11 @@ type Door3DProps = {
   state: DoorState;
   /** The visitor is looking at it, close enough to open. */
   targeted: boolean;
+  /** The room's light (v1.3): on light walls the name plate turns dark to stay readable. */
+  lightWalls?: boolean;
 };
 
-export function Door3D({ door, position, rotationY, state, targeted }: Door3DProps) {
+export function Door3D({ door, position, rotationY, state, targeted, lightWalls = false }: Door3DProps) {
   const hinge = useRef<Group>(null);
   const glow = useRef<MeshBasicMaterial>(null);
   const rattleStart = useRef<number | null>(null);
@@ -117,10 +119,10 @@ export function Door3D({ door, position, rotationY, state, targeted }: Door3DPro
       </group>
 
       {/* Name plate and status */}
-      <Text font={FONT_BOLD} position={[0, height + 0.5, 0.12]} fontSize={0.2} maxWidth={2.6} color="#f4f4f6" anchorX="center" anchorY="middle" textAlign="center">
+      <Text font={FONT_BOLD} position={[0, height + 0.5, 0.12]} fontSize={0.2} maxWidth={2.6} color={lightWalls ? "#0a0a0c" : "#f4f4f6"} anchorX="center" anchorY="middle" textAlign="center">
         {door.name}
       </Text>
-      <Text font={FONT_MEDIUM} position={[0.06, height + 0.25, 0.12]} fontSize={0.085} letterSpacing={0.12} color="#a3a3ad" anchorX="center" anchorY="middle">
+      <Text font={FONT_MEDIUM} position={[0.06, height + 0.25, 0.12]} fontSize={0.085} letterSpacing={0.12} color={lightWalls ? "#3f3f46" : "#a3a3ad"} anchorX="center" anchorY="middle">
         {`${PROJECT_STATUS_META[door.status].label.toUpperCase()}${door.version ? ` · ${door.version}` : ""}`}
       </Text>
       <mesh position={[-0.62, height + 0.25, 0.12]}>

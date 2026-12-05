@@ -56,6 +56,7 @@ Added by the owner on 2026-12-01, after v0.7:
 | D21 | Merch | A **Merch** module: the Logo Studio's design applied to mockups (T-shirt, mug, a laptop with a sticker, a tumbler…), each with its colour, the logo's size and position, and its type, saved as an image (on a background or a transparent PNG), with a page on the site (§6.13) |
 | D24 | Names (12/05) | The assistant is **Ask Rye** (it was Ask Ryan) and the title **Software Full-Stack AI Engineer** (it was Senior), everywhere in the code and on the site. Stored settings that still hold the old defaults show the new ones (`renamedDefaults` in `content/site.ts`), so no database write is needed (v1.1) |
 | D25 | Museum Room multiplayer and landscape (12/05) | The owner: "sa Enter Museum add ka ng button na pwede gawing landscape mode sa mobile phone at implement mo dito yung Multiplayer … pwede sila mag chat at customise yung character", reusing kalamari.arts'. Owner's picks: **its own Worker** (`workers/horyezon-live`, a copy of kalamari's museum-live; kalamari stays untouched), **chat reports into Admin → Messages** (no new table), and the settings as the `live` section of the site settings. Landscape: a real full-screen orientation lock where the browser allows it (Android), the CSS turn otherwise (iPhone) (§6.1, v1.2) |
+| D26 | Museum Room tools and the M map (12/05) | The owner: reuse kalamari.arts' / scriptovernovel.music's museum buttons (right joystick, filter, dark mode, screenshot with watermark, 360 share, jump, "etc.") and "maps M … combined maps ng kalamari.arts and s/n" that land the visitor in the room clicked. Owner's picks: **a public room feed in each site** (kalamari v7.14, S/N v6.30) over a hand-kept list; extras **gyroscope, minimap, gamepad, key guide (H)**; the minimap's settings in an admin General Settings page laid out like kalamari's. Also the footer's quiet admin link ("portfolio") and the © line to the Facebook page (v1.3) |
 
 ---
 
@@ -215,6 +216,10 @@ content/*.ts (built-in defaults) ──seed──► Neon (Prisma)
   - *Admin → Multiplayer:* Right now (visitors, chat, remove, clear, disconnect), and the settings; saving pushes them to the Worker. Kalamari's Overview / Settings / Reports tabs folded into one page.
   - *Landscape:* `lib/museum/landscape.ts`. "Enter in landscape" (phones, shown by CSS so nothing shifts) and a ⟳ button in the room. Full screen + `screen.orientation.lock("landscape")` first; if that's refused (iPhones), the frame covers the screen and turns 90° with CSS while the phone is upright, the canvas measures its own layout box (`resize.offsetSize`), and touch movements are turned into the room's axes.
   - *Fixed on the way:* the top bar sits above "Click to look around" (z-[35]); before, its buttons (Leave included) couldn't be clicked until the pointer was locked.
+- **As built (v1.3, D26): the visitor tools and the M map.**
+  - *Ported from kalamari:* the jump arc, `lib/museum/gamepad.ts`, `lib/museum/visionFilters.ts` (Filter Vision, as a CSS filter that a 2D canvas reproduces for photos), `lib/museum/panorama360.ts` (360° JPEG with the GPano tag), the right-hand look joystick and the gyroscope's tilt maths (TouchControls), the screenshot bridge, and the minimap's tracker/HUD split with its admin preview.
+  - *This site's own:* Light / Dim / Dark presets for the rotunda (`lib/museum/settings.ts`, the door names darken on light walls), the photo watermark (the ring from Admin → Logo plus words, `lib/museum/watermark.ts`), one Tools menu in the top bar, the M map (`lib/museum/map.ts` reading kalamari's and S/N's `/api/digital-museum/map`, `GET /api/museum/map`), and Admin → Museum Room (the `museum` settings section).
+  - *Settings read deeper:* stored settings are now merged over the defaults all the way down (`mergeOverDefaults`), so a tool or field added later is filled in instead of failing its whole section.
 
 ### 6.2 Arcade (`/play`): four original games
 
@@ -395,6 +400,7 @@ After launch, each task the owner gives is its own version:
 | Task | Version | What | Done when |
 | --- | --- | --- | --- |
 | **Names** ✓ | v1.1 | Ask Ryan → **Ask Rye**, Senior → **Software Full-Stack AI Engineer**, in the code, the docs and the live settings (D24) | The site and the admin say the new names, with or without the database |
+| **Tools & M map** ✓ | v1.3 | The Museum Room's visitor tools from kalamari / S/N, the M map into their museums (feeds added to both), Admin → Museum Room with the minimap's preview, the footer's two links (D26, §6.1) | Every tool works on a computer and a phone, the map lands in the right room, a tool switched off leaves the room |
 | **Multiplayer & landscape** ✓ | v1.2 | The Museum Room's live visitors, chat and "My character" on its own Worker, Admin → Multiplayer, reports into Messages, and landscape mode on phones (D25, §6.1) | Two browsers see each other, chat (filtered), report and remove; a phone turns the room sideways; tested locally against `wrangler dev` |
 
 ---

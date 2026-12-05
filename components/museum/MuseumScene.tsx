@@ -23,6 +23,14 @@
  * Landscape (v1.2, phones): MuseumStage owns it; this draws its button and
  * tells the joystick when the room is turned 90° with CSS.
  *
+ * Visitor tools (v1.3, from kalamari.arts and scriptovernovel.music; each
+ * switchable in Admin → Museum Room, `museum`): jump (Space, or a button on a
+ * phone), Filter Vision (Q), Light / Dim / Dark (L), Save photo with the
+ * watermark (R), a 360° photo to share, the minimap in the corner, the M map
+ * of the other museums, tilt to look (phones), a gamepad, the right-hand look
+ * joystick in landscape, and the key guide (H). The tools sit in one menu in
+ * the top bar (components/museum/hud/ToolsMenu), the map beside it.
+ *
  * The Entrance's foyer (components/entrance) is this same scene with one
  * door, a smaller room (`size`), `onEnter` instead of leaving the page, and
  * no `live` or `landscape`.
@@ -30,7 +38,7 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
-import { ArrowUpRight, Expand, Lock, LogOut, RotateCw, Shrink } from "lucide-react";
+import { ArrowUpRight, Expand, Lock, LogOut, Map as MapIcon, RotateCw, Shrink } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -40,8 +48,18 @@ import type { Door } from "@/lib/museum/doors";
 import type { LandscapeMode } from "@/lib/museum/landscape";
 import { MUSEUM_SIZE, ROOM, doorPlacement, yawToward, type RoomSize } from "@/lib/museum/layout";
 import { LIVE_ROOM_NAME, NO_LIVE, type LivePublicConfig } from "@/lib/museum/live/config";
+import { DEFAULT_MUSEUM_SETTINGS, LIGHT_MODES, LIGHT_STORAGE_KEY, type LightMode, type MuseumSettings } from "@/lib/museum/settings";
+import { VISION_FILTER_STORAGE_KEY, resolveVisionFilters, sanitizeVisionFilterConfig } from "@/lib/museum/visionFilters";
+import type { Panorama360Result } from "@/lib/museum/panorama360";
 import { cn } from "@/lib/utils";
 import { Door3D, type DoorState } from "./Door3D";
+import { KeyGuide } from "./hud/KeyGuide";
+import { MiniMapHud, MiniMapTracker, type MiniMapFrame } from "./hud/MiniMap";
+import { MuseumMapModal } from "./hud/MuseumMapModal";
+import { Room360Capture, type Share360Fn } from "./hud/Room360Capture";
+import { ScreenshotCapture } from "./hud/ScreenshotCapture";
+import { Share360Modal } from "./hud/Share360Modal";
+import { ToolsMenu } from "./hud/ToolsMenu";
 import LiveHud from "./live/LiveHud";
 import { useMuseumLive } from "./live/useMuseumLive";
 import { PlayerRig } from "./PlayerRig";
@@ -86,6 +104,15 @@ type MuseumSceneProps = {
   live?: LivePublicConfig;
   /** Landscape mode on phones (MuseumStage owns it). Left out: no button (the foyer). */
   landscape?: { mode: LandscapeMode; rotated: boolean; onToggle: () => void };
+  /** The visitor tools (Admin → Museum Room). Left out: none of them (the foyer). */
+  museum?: MuseumSettings;
+};
+
+/** Nothing extra in the foyer: no tools, no minimap. */
+const NO_TOOLS: MuseumSettings = {
+  ...DEFAULT_MUSEUM_SETTINGS,
+  tools: { map: false, filters: false, lightModes: false, screenshot: false, share360: false, jump: false, gyroscope: false, gamepad: false },
+  minimap: { ...DEFAULT_MUSEUM_SETTINGS.minimap, enabled: false },
 };
 
 export default function MuseumScene({
@@ -100,13 +127,19 @@ export default function MuseumScene({
   leaveLabel = "Leave",
   live: liveConfig = NO_LIVE,
   landscape,
+  museum = NO_TOOLS,
 }: MuseumSceneProps) {
+  const tools = museum.tools;
   const keys = useRef(new Set<string>());
   const moveRef = useRef({ x: 0, y: 0 });
   const lookRef = useRef({ x: 0, y: 0 });
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const targetRef = useRef<number | null>(null);
+  const jumpRef = useRef(false);
+  const captureRef = useRef<(() => void) | null>(null);
+  const shareRef = useRef<Share360Fn | null>(null);
+  const minimapFrame = useRef<MiniMapFrame>({ x: 0, z: 0, yaw: 0, target: null });
 
   const [isTouch, setIsTouch] = useState(false);
   const [lowEnd, setLowEnd] = useState(false);
@@ -119,9 +152,104 @@ export default function MuseumScene({
   const [entering, setEntering] = useState<number | null>(null);
   const [fading, setFading] = useState(false);
   const [card, setCard] = useState<number | null>(null);
+  const [mapOpen, setMapOpen] = useState(false);
+  const [keysOpen, setKeysOpen] = useState(false);
+  const [photo360, setPhoto360] = useState<Panorama360Result | null>(null);
+  const [busy360, setBusy360] = useState(false);
+  const [gyro, setGyro] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [light, setLight] = useState<LightMode>(museum.defaultLight);
+  const [filterIndex, setFilterIndex] = useState(-1);
 
   const live = useMuseumLive(liveConfig, ready);
-  const panelOpen = live.chatOpen || live.characterOpen;
+  const panelOpen = live.chatOpen || live.characterOpen || mapOpen || keysOpen || photo360 !== null;
+
+  // Filter Vision: the looks the admin left on, Normal plus each in turn.
+  const filters = useMemo(() => (tools.filters ? resolveVisionFilters(sanitizeVisionFilterConfig(museum.filters)) : []), [tools.filters, museum.filters]);
+  const filter = filterIndex >= 0 ? (filters[filterIndex] ?? null) : null;
+  const filterCss = filter?.css || null;
+
+  // The visitor's own light and filter, remembered on the device.
+  useEffect(() => {
+    try {
+      const storedLight = window.localStorage.getItem(LIGHT_STORAGE_KEY) as LightMode | null;
+      if (tools.lightModes && storedLight && LIGHT_MODES.includes(storedLight)) setLight(storedLight);
+      const storedFilter = window.localStorage.getItem(VISION_FILTER_STORAGE_KEY);
+      if (storedFilter) setFilterIndex(filters.findIndex((f) => f.id === storedFilter));
+    } catch {
+      // Storage blocked: the admin's defaults.
+    }
+  }, [tools.lightModes, filters]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(null), 3500);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
+  const cycleFilter = useCallback(() => {
+    if (filters.length === 0) return;
+    setFilterIndex((current) => {
+      const next = current + 1 >= filters.length ? -1 : current + 1;
+      try {
+        if (next < 0) window.localStorage.removeItem(VISION_FILTER_STORAGE_KEY);
+        else window.localStorage.setItem(VISION_FILTER_STORAGE_KEY, filters[next].id);
+      } catch {
+        // Not remembered, still switched.
+      }
+      setNotice(next < 0 ? "Filter: Normal" : `Filter: ${filters[next].label}`);
+      return next;
+    });
+  }, [filters]);
+
+  const cycleLight = useCallback(() => {
+    setLight((current) => {
+      const next = LIGHT_MODES[(LIGHT_MODES.indexOf(current) + 1) % LIGHT_MODES.length];
+      try {
+        window.localStorage.setItem(LIGHT_STORAGE_KEY, next);
+      } catch {
+        // Not remembered, still switched.
+      }
+      return next;
+    });
+  }, []);
+
+  const takePhoto = useCallback(() => captureRef.current?.(), []);
+
+  const take360 = useCallback(async () => {
+    if (!shareRef.current || busy360) return;
+    setBusy360(true);
+    document.exitPointerLock?.();
+    try {
+      const result = await shareRef.current();
+      if (result) setPhoto360(result);
+    } catch {
+      setNotice("Couldn't take the 360° photo on this device.");
+    } finally {
+      setBusy360(false);
+    }
+  }, [busy360]);
+
+  /** iOS asks for motion access, and only in answer to a tap: this runs from the switch itself. */
+  const toggleGyro = useCallback(async () => {
+    if (gyro) {
+      setGyro(false);
+      return;
+    }
+    const ask = (globalThis.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> } | undefined)?.requestPermission;
+    if (typeof ask === "function") {
+      try {
+        if ((await ask()) !== "granted") {
+          setNotice("Motion access was turned down, so tilt to look stays off.");
+          return;
+        }
+      } catch {
+        setNotice("Motion access isn't available here.");
+        return;
+      }
+    }
+    setGyro(true);
+  }, [gyro]);
 
   const placements = useMemo(() => doors.map((_, index) => doorPlacement(index, doors.length, size.radius - 0.1)), [doors, size.radius]);
   const floorPoints = useMemo(() => placements.map(({ x, z }) => ({ x, z })), [placements]);
@@ -148,6 +276,7 @@ export default function MuseumScene({
 
   const onTarget = useCallback((index: number | null) => {
     targetRef.current = index;
+    minimapFrame.current.target = index;
     setTarget(index);
   }, []);
 
@@ -241,6 +370,23 @@ export default function MuseumScene({
       } else if (event.code === "KeyT" && chatOn && entering === null) {
         event.preventDefault(); // the T itself shouldn't land in the chat box
         openChat();
+      } else if (event.code === "Space" && tools.jump) {
+        event.preventDefault(); // don't scroll the page
+        jumpRef.current = true;
+      } else if (event.ctrlKey || event.metaKey || event.altKey || entering !== null) {
+        // Browser shortcuts (Ctrl+R, ⌘+M…) stay the browser's.
+      } else if (event.code === "KeyQ" && tools.filters) {
+        cycleFilter();
+      } else if (event.code === "KeyL" && tools.lightModes) {
+        cycleLight();
+      } else if (event.code === "KeyR" && tools.screenshot) {
+        takePhoto();
+      } else if (event.code === "KeyM" && tools.map) {
+        document.exitPointerLock?.();
+        setMapOpen(true);
+      } else if (event.code === "KeyH") {
+        document.exitPointerLock?.();
+        setKeysOpen(true);
       }
     };
     const up = (event: KeyboardEvent) => keys.current.delete(event.code);
@@ -253,7 +399,7 @@ export default function MuseumScene({
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", clear);
     };
-  }, [act, panelOpen, entering, toggleThirdPerson, chatOn, openChat]);
+  }, [act, panelOpen, entering, toggleThirdPerson, chatOn, openChat, tools, cycleFilter, cycleLight, takePhoto]);
 
   function lockPointer() {
     // Chrome refuses a re-lock for about a second after Esc; that's fine to ignore.
@@ -296,9 +442,11 @@ export default function MuseumScene({
           else lockPointer();
         }}
         aria-label="The Museum Room"
+        // Filter Vision is a CSS filter on the canvas: free for the scene, and a 2D canvas takes the same string for photos.
+        style={filterCss ? { filter: filterCss } : undefined}
       >
         <Suspense fallback={null}>
-          <Room doorAngles={placements.map((p) => p.angle)} logo={logo} size={size} />
+          <Room doorAngles={placements.map((p) => p.angle)} logo={logo} size={size} light={light} />
           {doors.map((door, index) => (
             <Door3D
               key={door.slug}
@@ -307,6 +455,7 @@ export default function MuseumScene({
               rotationY={placements[index].rotationY}
               state={states[index]}
               targeted={target === index}
+              lightWalls={light === "light"}
             />
           ))}
         </Suspense>
@@ -320,7 +469,13 @@ export default function MuseumScene({
           autopilot={autopilot}
           onTarget={onTarget}
           walkRadius={size.walkRadius}
+          jumpRef={tools.jump ? jumpRef : undefined}
+          gamepad={tools.gamepad}
+          onPadActivate={() => act()}
         />
+        {museum.minimap.enabled ? <MiniMapTracker frameRef={minimapFrame} /> : null}
+        {tools.screenshot ? <ScreenshotCapture captureRef={captureRef} logo={logo} watermarkText={museum.watermarkText} filterCss={filterCss} onDone={setNotice} /> : null}
+        {tools.share360 ? <Room360Capture shareRef={shareRef} lowEnd={lowEnd} filterCss={filterCss} /> : null}
         {live.on && live.profile ? (
           <Suspense fallback={null}>
             <LiveLayer client={live.client} size={size} thirdPerson={live.thirdPerson && entering === null} look={live.profile.look} lowEnd={lowEnd} />
@@ -328,7 +483,31 @@ export default function MuseumScene({
         ) : null}
       </Canvas>
 
-      {isTouch && quiet ? <TouchControls moveRef={moveRef} lookRef={lookRef} rotated={landscape?.rotated ?? false} /> : null}
+      {isTouch && quiet ? (
+        <TouchControls
+          moveRef={moveRef}
+          lookRef={lookRef}
+          jumpRef={tools.jump ? jumpRef : undefined}
+          rotated={landscape?.rotated ?? false}
+          landscape={Boolean(landscape && landscape.mode !== "off")}
+          gyro={gyro}
+          onNotice={setNotice}
+        />
+      ) : null}
+
+      {/* The minimap: bottom-left on a computer; on a phone (smaller) top-right under the bar, clear of the joysticks. */}
+      {museum.minimap.enabled && ready && entering === null ? (
+        <div className={cn("absolute z-10", isTouch ? "right-3 top-14" : "bottom-4 left-4")}>
+          <MiniMapHud frameRef={minimapFrame} room={{ radius: size.radius, doorAngles: placements.map((p) => p.angle) }} client={live.client} config={museum.minimap} compact={isTouch} />
+        </div>
+      ) : null}
+
+      {/* What the tools just did ("Photo saved.", "Filter: Noir"…). */}
+      {notice ? (
+        <p role="status" className="pointer-events-none absolute inset-x-0 top-16 z-[36] mx-auto w-fit max-w-[80%] rounded-full border border-white/15 bg-black/70 px-4 py-1.5 text-center text-xs text-white backdrop-blur">
+          {notice}
+        </p>
+      ) : null}
 
       {/* Top bar. z-[35]: over "Click to look around" (or its buttons couldn't be
           clicked until the pointer was locked, and then not at all) and the
@@ -344,6 +523,38 @@ export default function MuseumScene({
         </span>
         <div className="pointer-events-auto ml-auto flex flex-wrap justify-end gap-2">
           {live.on && entering === null ? <LiveHud live={live} isTouch={isTouch} /> : null}
+          {tools.map && entering === null ? (
+            <button
+              type="button"
+              onClick={() => {
+                document.exitPointerLock?.();
+                setMapOpen(true);
+              }}
+              aria-label="Map of the other museums"
+              title={isTouch ? "Map" : "Map [M]"}
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-white/15 bg-black/40 px-3 text-sm text-white/80 backdrop-blur hover:text-white"
+            >
+              <MapIcon size={15} aria-hidden="true" />
+              <span className="hidden sm:inline">Map</span>
+            </button>
+          ) : null}
+          {entering === null ? (
+            <ToolsMenu
+              tools={tools}
+              isTouch={isTouch}
+              filterLabel={filter?.label ?? null}
+              hasFilters={filters.length > 0}
+              onCycleFilter={cycleFilter}
+              light={light}
+              onCycleLight={cycleLight}
+              onPhoto={takePhoto}
+              on360={() => void take360()}
+              busy360={busy360}
+              gyro={gyro}
+              onToggleGyro={() => void toggleGyro()}
+              onKeys={() => setKeysOpen(true)}
+            />
+          ) : null}
           {landscape && isTouch ? (
             <button
               type="button"
@@ -378,8 +589,8 @@ export default function MuseumScene({
 
       {/* What E / Open will do */}
       {targetDoor && quiet ? (
-        // On a phone it sits above the joystick (which takes the bottom ~140px).
-        <div className={cn("pointer-events-none absolute inset-x-0 flex justify-center px-4", isTouch ? "bottom-44" : "bottom-10")}>
+        // On a phone it sits above the Open button, between the joystick and the jump button.
+        <div className={cn("pointer-events-none absolute inset-x-0 flex justify-center px-4", isTouch ? "bottom-28" : "bottom-10")}>
           <div className="flex items-center gap-3 rounded-xl border border-white/15 bg-black/60 px-4 py-2.5 text-sm text-white backdrop-blur">
             {!isTouch ? <Kbd className="border-white/30 bg-white/10 text-white">E</Kbd> : null}
             {targetDoor.comingSoon ? (
@@ -395,9 +606,9 @@ export default function MuseumScene({
         </div>
       ) : null}
 
-      {/* Phone: the Open button */}
+      {/* Phone: the Open button, bottom centre (the corners hold the joystick and the jump button) */}
       {isTouch && targetDoor && quiet ? (
-        <button type="button" onClick={() => act()} className="absolute bottom-8 right-6 inline-flex h-14 items-center gap-2 rounded-full bg-white px-6 font-semibold text-black shadow-xl">
+        <button type="button" onClick={() => act()} className="absolute bottom-8 left-1/2 inline-flex h-14 -translate-x-1/2 items-center gap-2 rounded-full bg-white px-6 font-semibold text-black shadow-xl">
           Open <ArrowUpRight size={18} />
         </button>
       ) : null}
@@ -413,6 +624,9 @@ export default function MuseumScene({
             <span><Kbd className="border-white/30 bg-white/10 text-white">Shift</Kbd> run</span>
             {live.config.thirdPerson ? <span><Kbd className="border-white/30 bg-white/10 text-white">C</Kbd> third person</span> : null}
             {live.chatOn ? <span><Kbd className="border-white/30 bg-white/10 text-white">T</Kbd> chat</span> : null}
+            {tools.jump ? <span><Kbd className="border-white/30 bg-white/10 text-white">Space</Kbd> jump</span> : null}
+            {tools.map ? <span><Kbd className="border-white/30 bg-white/10 text-white">M</Kbd> map</span> : null}
+            <span><Kbd className="border-white/30 bg-white/10 text-white">H</Kbd> all keys</span>
             <span><Kbd className="border-white/30 bg-white/10 text-white">Esc</Kbd> let go</span>
           </span>
         </button>
@@ -423,6 +637,11 @@ export default function MuseumScene({
       {live.profile ? (
         <CharacterPanel open={live.characterOpen} wide={wide} profile={live.profile} client={live.client} onChange={live.updateProfile} onClose={() => setCharacterOpen(false)} />
       ) : null}
+
+      {/* The map, the key guide and a 360° photo */}
+      {mapOpen ? <MuseumMapModal wide={wide} onClose={() => setMapOpen(false)} /> : null}
+      {keysOpen ? <KeyGuide tools={tools} chat={live.chatOn} thirdPerson={live.config.thirdPerson} onClose={() => setKeysOpen(false)} /> : null}
+      {photo360 ? <Share360Modal result={photo360} onClose={() => setPhoto360(null)} /> : null}
 
       {/* A door that isn't live yet */}
       {cardDoor ? (
