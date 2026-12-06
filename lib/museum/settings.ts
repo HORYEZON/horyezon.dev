@@ -1,7 +1,9 @@
 /**
  * lib/museum/settings.ts — the Museum Room's visitor tools and their looks
  * (Admin → Museum Room, v1.3): which tools a visitor gets, Filter Vision's
- * looks, the minimap in the corner, and the light the room opens in.
+ * looks, the minimap in the corner, and the light the room opens in; and
+ * since v1.5 the Scene editor's choices: each door's own colour, description
+ * and lock, and where the Calling Card hangs.
  *
  * The owner, 12/05/26: reuse kalamari.arts' and scriptovernovel.music's museum
  * buttons (right joystick, filter, dark mode, screenshot with a watermark,
@@ -105,6 +107,44 @@ export const LIGHT_PRESETS: Record<
   light: { background: "#e6ebf1", fog: [14, 38], ambient: 1.35, hemisphere: 1.3, sky: "#ffffff", ground: "#c4ccd6", point: 30, wall: "#dfe4ea", floor: "#c9cfd7", ceiling: "#f3f5f8" },
 };
 
+// ─── The Scene editor (v1.5) ────────────────────────────────────────────────
+
+/**
+ * One door's look in the room, set in Admin → Museum Room → Scene editor.
+ * The door itself (which project, where it leads, whether it's there at all)
+ * stays the project's (Admin → Projects); this only changes how it looks and
+ * whether it opens.
+ *   color        the door's light, or null for the project's accent colour
+ *   description  the words on the door, or null for the project's tagline
+ *   locked       shown, but it won't open: it rattles and says lockedMessage
+ */
+export type DoorStyle = {
+  color: string | null;
+  description: string | null;
+  locked: boolean;
+  lockedMessage: string;
+};
+
+export const DEFAULT_DOOR_STYLE: DoorStyle = { color: null, description: null, locked: false, lockedMessage: "" };
+export const DEFAULT_LOCKED_MESSAGE = "Closed for now. Come back soon.";
+export const DOOR_DESCRIPTION_MAX = 160;
+export const DOOR_MESSAGE_MAX = 120;
+
+/**
+ * Where the Calling Card (Admin → Settings → Calling Card) hangs on the
+ * round wall. `angle` is degrees clockwise from where a visitor first looks,
+ * like the doors' (lib/museum/layout.ts), or null for "between the first two
+ * doors"; `height` is the card's middle above the floor, metres; `scale`
+ * multiplies its 1.75 m width (kalamari.arts' About room card, fitted here).
+ */
+export type CallingCardPlacement = { enabled: boolean; angle: number | null; height: number; scale: number };
+
+export const CARD_HEIGHT_MIN = 0.9;
+export const CARD_HEIGHT_MAX = 3.4;
+export const CARD_SCALE_MIN = 0.4;
+export const CARD_SCALE_MAX = 2.5;
+export const CALLING_CARD_DEFAULTS: CallingCardPlacement = { enabled: true, angle: null, height: 1.65, scale: 1 };
+
 // ─── The tools, and the whole section ───────────────────────────────────────
 
 /** Each tool a visitor can be given, with what the admin calls it. */
@@ -129,6 +169,10 @@ export type MuseumSettings = {
   defaultLight: LightMode;
   /** The words in a saved photo's corner, beside the logo. */
   watermarkText: string;
+  /** Each door's own look, by project slug (Scene editor, v1.5). A door not listed looks as its project says. */
+  doors: Record<string, DoorStyle>;
+  /** The Calling Card on the wall (Scene editor, v1.5). */
+  callingCard: CallingCardPlacement;
 };
 
 export const DEFAULT_MUSEUM_SETTINGS: MuseumSettings = {
@@ -137,7 +181,12 @@ export const DEFAULT_MUSEUM_SETTINGS: MuseumSettings = {
   minimap: MINIMAP_DEFAULTS,
   defaultLight: "dark",
   watermarkText: "horyezon.dev",
+  doors: {},
+  callingCard: CALLING_CARD_DEFAULTS,
 };
+
+/** The fields Admin → Museum Room → General settings saves (the Scene editor saves `doors` and `callingCard`). */
+export const GENERAL_MUSEUM_FIELDS = ["tools", "filters", "minimap", "defaultLight", "watermarkText"] as const;
 
 /** Where a visitor's own light pick is remembered. */
 export const LIGHT_STORAGE_KEY = "horyezon:museum:light";

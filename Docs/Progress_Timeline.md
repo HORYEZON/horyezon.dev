@@ -23,10 +23,38 @@
 - v1.2 → Museum Room: multiplayer, chat, "My character", and landscape on phones
 - v1.3 → Museum Room: the visitor tools, and the M map into kalamari.arts' and scriptovernovel.music's museums
 - v1.4 → A bolder logo that spins when pointed at, each place's own look, and maintenance mode; v1.4.1 API docs on Settings, kept complete by a test
+- v1.5 → Museum Room: the Scene editor, the Calling Card, and the F links
 
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-12-06 — v1.5 Museum Room: the Scene editor, the Calling Card, and the F links
+
+The owner, 12/05/26: "sa Digital Museum pala create ka ng Musuem Editor Scene for this para yung mga Door ng projects ko pwede ko i-customized yung colors, description … pwede ko i-set as inactive or disabled sa Musuem Editor Scene kapag nag click ako ng specific door"; 12/06/26: "sa /About pala add ka ng Calling Card upload check mo existing codebase and admin layout sa KalaMari. yung Calling Card uploaded lagay mo din here sa Digital Museum tapos editable sa Museum Editor Scene pwede resize etc." and "yung mga social links ko … sa loob ng Musuem kapag pinindot yung "F" key may lalabas na icons do this too sa mobile mode … kalamari.arts/about room meron ng ganon doon". Decision D28.
+
+**What landed (visitors)**
+
+- **The Calling Card on About:** it turns over by itself until you flip it (tap; **Stop** / **Turn**), and **Front** / **Back** save each side as a PNG.
+- **In the Museum Room:** the same card hangs on the wall and turns over as you walk up (kalamari's flat flip: it narrows to its edge and opens on the other face, never swinging through the wall); face it and **E** (or **Open**) shows it up close to flip and download.
+- **F** (or the tab on the left edge on a phone): the social links, the email, the Calling Card and About, in a drawer that keeps clear of the minimap and the joystick, wraps into rows in landscape, and closes with F, Esc or a click outside.
+- **Doors** carry words on their panel at eye level (the project's tagline unless the owner wrote their own), can have their own colour, and a **locked** door says LOCKED with a red lamp, rattles, and tells you why. /museum's door list shows the same words and colour, and a locked door there isn't a link.
+
+**What landed (owner and code)**
+
+- **Admin → Museum Room → Scene editor** (the first tab; General settings is the second): the real room in 3D. Drag to look; pick from the row under it to walk the view up to a door or the card; **Whole room** steps back; Dark / Dim / Light preview. A door: colour (the project's or its own), words (the tagline or its own), Open / Locked with a message, and "As the project says". The card: show it, **drag it round the wall** (or the slider; Automatic = between the first two doors), height, size, a warning when it covers a door, and a front/back preview.
+- **Admin → Settings → Calling Card**, laid out like kalamari's About → Media: Front (required) and Back (optional) tiles with View / Replace / Remove, uploads to R2 (WebP, 2048 px) or pasted URLs, and "As visitors see it".
+- **Data, no database change:** `person.callingCardFront/Back`, `museum.doors` (by project slug; a style that changes nothing isn't stored; a stored style missing a later field is completed, so the section never falls back), `museum.callingCard`. Each Museum Room tab now saves only its own fields.
+- **New:** `lib/museum/scene.ts` (styleDoors, the card's automatic angle, placement on the round wall, height clamping, doors under the card, the drag's angle), `components/museum/CallingCard3D.tsx`, `components/museum/hud/SocialDrawer.tsx` + `CallingCardView.tsx`, `components/site/CallingCard.tsx`, `components/admin/CallingCardField.tsx`, `components/admin/scene/` (MuseumSceneEditor, SceneEditorCanvas). The key guide lists F.
+
+**Verified**
+
+- **11 new unit tests** (287 in all): door looks (own colour, words, lock and its message, "no words"), completing old stored styles, the card's automatic place (even and uneven doors), never poking into the wall at any size, height clamping, the drag's angle round trip, doors under the card, and the settings' limits and tolerant read.
+- **In a browser, 14/14**, against a local production build and the local Docker database: the card saved in Settings with its preview; About shows it, flips it, and downloads the front as a PNG; the Scene editor locks a door with its own colour, words and message, drags the card round the wall (36° → 63.5°, warning that it covered a door), resizes and saves; /museum's list shows the locked door with its words and no link; in the room F opens the links, the drawer's card button shows the card, walking up to the locked door shows its message and E rattles it, walking up to the card turns it over and offers to look at it; on a phone the tab opens the links.
+- **Lighthouse 12, mobile:** `/about` 97 and 97, `/museum` 97 and 97, Accessibility and SEO 100, CLS 0 (Best Practices 96: the local database's missing visitor-count table). The card's pictures load lazily, so About is where it was.
+- tsc, ESLint and the production build. `/admin/museum` keeps three.js out of its first load (134 kB); the room loads with the Scene editor tab.
 
 ---
 

@@ -13,6 +13,10 @@
  *
  * Saved as the `museum` section of the site settings (PATCH
  * /api/admin/settings { museum }); the Museum Room reads it on its next visit.
+ * Since v1.5 it sends only its own fields (GENERAL_MUSEUM_FIELDS): the Scene
+ * editor tab saves the doors and the Calling Card into the same section, and
+ * the server merges field by field, so neither tab puts back the other's
+ * older values.
  */
 "use client";
 
@@ -23,6 +27,7 @@ import { drawMinimap } from "@/components/museum/hud/drawMinimap";
 import { Button } from "@/components/ui/Button";
 import { AdminApiError, adminApi } from "@/lib/admin/client";
 import {
+  GENERAL_MUSEUM_FIELDS,
   LIGHT_MODES,
   LIGHT_MODE_LABELS,
   MINIMAP_DEFAULTS,
@@ -149,7 +154,9 @@ export function MuseumSettingsForm({ initial, readOnly }: { initial: MuseumSetti
   async function save() {
     setSaving(true);
     try {
-      await adminApi("/api/admin/settings", { method: "PATCH", body: { museum: values } });
+      // Only this tab's fields: the Scene editor's doors and card stay as saved there.
+      const mine = Object.fromEntries(GENERAL_MUSEUM_FIELDS.map((field) => [field, values[field]]));
+      await adminApi("/api/admin/settings", { method: "PATCH", body: { museum: mine } });
       setSaved(values);
       toast.success("Saved. Visitors get it the next time they walk in.");
       router.refresh();

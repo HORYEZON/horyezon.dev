@@ -3,7 +3,9 @@
  *
  * Always rendered on /museum, under the 3D room. It's what search engines,
  * screen readers and devices without WebGL get, and the "Skip 3D" view.
- * Each door is a real link to the same place its 3D door opens.
+ * Each door is a real link to the same place its 3D door opens, with the
+ * same words and colour (the Scene editor's, v1.5); a door locked there is
+ * no link here either, just its message.
  */
 import { ArrowUpRight, Lock } from "lucide-react";
 import Link from "next/link";
@@ -25,15 +27,15 @@ export function DoorList({ doors, highlight }: { doors: Door[]; highlight?: stri
             >
               <span className="absolute left-1/2 top-3 size-2 -translate-x-1/2 rounded-full" style={{ backgroundColor: door.accentColor, boxShadow: `0 0 12px ${door.accentColor}` }} />
               <span className="absolute right-2.5 top-1/2 h-5 w-1 -translate-y-1/2 rounded-full bg-fg/60" />
-              {door.comingSoon ? <Lock size={16} className="absolute bottom-4 left-1/2 -translate-x-1/2 text-subtle" /> : null}
+              {door.comingSoon || door.locked ? <Lock size={16} className="absolute bottom-4 left-1/2 -translate-x-1/2 text-subtle" /> : null}
             </span>
             <span className="mt-5 flex items-center justify-between gap-3">
               <span className="font-semibold tracking-tight">{door.name}</span>
               <StatusBadge status={door.status} />
             </span>
-            <span className="mt-2 block text-sm leading-relaxed text-muted">{door.tagline}</span>
+            <span className="mt-2 block text-sm leading-relaxed text-muted">{door.description || door.tagline}</span>
             <span className="mt-4 inline-flex items-center gap-1 font-mono text-xs text-subtle">
-              {door.comingSoon ? "Coming soon · read the case study" : (
+              {door.locked ? `Locked · ${door.lockedMessage}` : door.comingSoon ? "Coming soon · read the case study" : (
                 <>
                   Enter {new URL(door.href).host} <ArrowUpRight size={13} aria-hidden="true" />
                 </>
@@ -47,7 +49,9 @@ export function DoorList({ doors, highlight }: { doors: Door[]; highlight?: stri
         );
         return (
           <li key={door.slug}>
-            {door.external ? (
+            {door.locked ? (
+              <div className={cn(className, "hover:border-line hover:bg-panel/40")}>{inner}</div>
+            ) : door.external ? (
               <a href={door.href} className={className}>
                 {inner}
               </a>

@@ -1,6 +1,7 @@
 /**
  * app/(site)/about/page.tsx — bio, experience (work, education, certifications)
- * and the stack.
+ * and the stack. Since v1.5 the Calling Card too (Admin → Settings), under
+ * the contact links, to flip and download.
  */
 import { ArrowRight, FileText, Mail } from "lucide-react";
 import type { Metadata } from "next";
@@ -10,6 +11,7 @@ import { AnimatedName } from "@/components/home/AnimatedName";
 import { SkillGroups } from "@/components/home/HomeBlocks";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { AvailabilityBadge } from "@/components/site/AvailabilityBadge";
+import { CallingCard } from "@/components/site/CallingCard";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Markdown } from "@/components/ui/Markdown";
@@ -113,6 +115,15 @@ export default async function AboutPage() {
               ) : null}
             </div>
           </div>
+          {/* Admin → Settings → Calling Card (v1.5): the same card hangs in the Museum Room. */}
+          {person.callingCardFront ? (
+            <section aria-labelledby="calling-card" className="rounded-2xl border p-5">
+              <h2 id="calling-card" className="kicker mb-4">
+                Calling card
+              </h2>
+              <CallingCard front={person.callingCardFront} back={person.callingCardBack} name={person.knownAs} />
+            </section>
+          ) : null}
         </aside>
       </div>
 

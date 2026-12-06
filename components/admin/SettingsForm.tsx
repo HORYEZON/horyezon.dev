@@ -9,12 +9,15 @@
  * which Admin → Hero edits). The server merges each section field by field,
  * so a save here never puts back older values from Ask Rye, Logo, Entrance
  * or Hero.
+ *
+ * The Calling Card (v1.5) has its own block after "You" (CallingCardField,
+ * laid out like kalamari.arts'); its two pictures are `person` fields.
  */
 "use client";
 
 import { ArrowDown, ArrowUp, Plus, Save, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { AdminApiError, adminApi } from "@/lib/admin/client";
@@ -23,6 +26,7 @@ import type { SiteSettings } from "@/lib/content/site";
 import { ICON_NAMES } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { AdminSelect } from "./AdminSelect";
+import { CallingCardField } from "./CallingCardField";
 import { FieldInput } from "./FieldInput";
 import { toast } from "./toast";
 
@@ -126,7 +130,18 @@ const OWN_SECTIONS = ["brand", "person", "availability", "socials", "seo", "home
 
 function normalize(settings: SiteSettings): SiteSettings {
   const blank = (v: string | null) => (v && v.trim() ? v : null);
-  return { ...settings, person: { ...settings.person, email: blank(settings.person.email), photo: blank(settings.person.photo), resumeUrl: blank(settings.person.resumeUrl) } };
+  const person = settings.person;
+  return {
+    ...settings,
+    person: {
+      ...person,
+      email: blank(person.email),
+      photo: blank(person.photo),
+      resumeUrl: blank(person.resumeUrl),
+      callingCardFront: blank(person.callingCardFront),
+      callingCardBack: blank(person.callingCardBack),
+    },
+  };
 }
 
 export function SettingsForm({ initial, readOnly, uploadsEnabled }: { initial: SiteSettings; readOnly: boolean; uploadsEnabled: boolean }) {
@@ -182,8 +197,9 @@ export function SettingsForm({ initial, readOnly, uploadsEnabled }: { initial: S
 
   return (
     <form onSubmit={save} className="space-y-6 pb-28" noValidate>
-      {SECTIONS.map((section) => (
-        <fieldset key={section.heading} className="rounded-2xl border bg-panel/40 p-5 sm:p-6">
+      {SECTIONS.map((section, sectionIndex) => (
+        <Fragment key={section.heading}>
+        <fieldset className="rounded-2xl border bg-panel/40 p-5 sm:p-6">
           <legend className="sr-only">{section.heading}</legend>
           <h2 className="kicker">{section.heading}</h2>
           {section.description ? <p className="mt-1 text-xs text-subtle">{section.description}</p> : null}
@@ -211,6 +227,28 @@ export function SettingsForm({ initial, readOnly, uploadsEnabled }: { initial: S
             })}
           </div>
         </fieldset>
+        {/* Right after "You": the Calling Card (v1.5). */}
+        {sectionIndex === 0 ? (
+          <fieldset className="rounded-2xl border bg-panel/40 p-5 sm:p-6">
+            <legend className="sr-only">Calling Card</legend>
+            <h2 className="kicker">Calling Card</h2>
+            <p className="mt-1 text-xs text-subtle">
+              Your card&apos;s front, and its back if it has one. Visitors flip and download it on About, and it hangs on the Museum Room&apos;s wall (move and resize it in Admin → Museum Room → Scene editor).
+            </p>
+            <div className="mt-5">
+              <CallingCardField
+                front={settings.person.callingCardFront ?? ""}
+                back={settings.person.callingCardBack ?? ""}
+                onChange={(side, value) => update(side === "front" ? "person.callingCardFront" : "person.callingCardBack", value)}
+                disabled={readOnly}
+                uploadsEnabled={uploadsEnabled}
+                name={settings.person.knownAs}
+                error={errors["person.callingCardFront"] ?? errors["person.callingCardBack"]}
+              />
+            </div>
+          </fieldset>
+        ) : null}
+        </Fragment>
       ))}
 
       <fieldset className="rounded-2xl border bg-panel/40 p-5 sm:p-6">

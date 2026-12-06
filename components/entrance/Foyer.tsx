@@ -34,12 +34,16 @@ export default function Foyer({ logo, doorLabel, onEnter, onSkip }: FoyerProps) 
         slug: "horyezon-dev",
         name: doorLabel,
         tagline: "Step inside",
+        // The foyer's door has no words on it, as before v1.5.
+        description: "",
         status: "LIVE",
         accentColor: logo.inner.color,
         version: null,
         href: "/",
         external: false,
         comingSoon: false,
+        locked: false,
+        lockedMessage: "",
       },
     ],
     [doorLabel, logo.inner.color]

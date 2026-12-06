@@ -28,6 +28,7 @@ import type { Door } from "@/lib/museum/doors";
 import { forcedLandscapeStyle, lockLandscape, unlockLandscape, type LandscapeMode, type Viewport } from "@/lib/museum/landscape";
 import type { LivePublicConfig } from "@/lib/museum/live/config";
 import type { MuseumSettings } from "@/lib/museum/settings";
+import type { MuseumProfile } from "./hud/SocialDrawer";
 import { cn } from "@/lib/utils";
 
 const MuseumScene = dynamic(() => import("./MuseumScene"), {
@@ -102,7 +103,7 @@ function useViewport(active: boolean): { viewport: Viewport; portrait: boolean }
   return state;
 }
 
-export function MuseumStage({ doors, logo, live, museum }: { doors: Door[]; logo: LogoStyle; live: LivePublicConfig; museum: MuseumSettings }) {
+export function MuseumStage({ doors, logo, live, museum, profile }: { doors: Door[]; logo: LogoStyle; live: LivePublicConfig; museum: MuseumSettings; profile: MuseumProfile }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const [entered, setEntered] = useState(false);
   const [webgl, setWebgl] = useState<boolean | null>(null);
@@ -176,6 +177,7 @@ export function MuseumStage({ doors, logo, live, museum }: { doors: Door[]; logo
           stageRef={stageRef}
           live={live}
           museum={museum}
+          profile={profile}
           landscape={{ mode: landscape, rotated, onToggle: () => (landscape === "off" ? void startLandscape() : stopLandscape()) }}
         />
       ) : (

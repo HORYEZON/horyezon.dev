@@ -31,7 +31,14 @@ import {
   LIVE_WORD_MAX_LENGTH,
   type LiveConfig,
 } from "@/lib/museum/live/config";
+import { completeDoorStyles } from "@/lib/museum/scene";
 import {
+  CARD_HEIGHT_MAX,
+  CARD_HEIGHT_MIN,
+  CARD_SCALE_MAX,
+  CARD_SCALE_MIN,
+  DOOR_DESCRIPTION_MAX,
+  DOOR_MESSAGE_MAX,
   LIGHT_MODES,
   MINIMAP_LABEL_POSITIONS,
   MINIMAP_LABEL_STYLES,
@@ -84,6 +91,9 @@ const personSchema = z.object({
   /** Public contact email. null hides it (the contact form still works). */
   email: optionalEmail,
   resumeUrl: optionalUrl,
+  /** The Calling Card (v1.5, as on kalamari.arts): its front, and an optional back. On About, and on the Museum Room's wall. */
+  callingCardFront: optionalUrl,
+  callingCardBack: optionalUrl,
 });
 
 const availabilitySchema = z.object({
@@ -282,7 +292,15 @@ const minimapSchema: z.ZodType<MinimapConfig> = z.object({
   labelSpacing: z.number().int().min(MINIMAP_MIN_LABEL_SPACING).max(MINIMAP_MAX_LABEL_SPACING),
   labelUppercase: z.boolean(),
 });
-const museumSchema: z.ZodType<MuseumSettings> = z.object({
+/** One door's look (Scene editor, v1.5): DoorStyle in lib/museum/settings.ts. */
+const doorStyleSchema = z.object({
+  color: hexColor.nullable(),
+  description: z.string().trim().max(DOOR_DESCRIPTION_MAX).nullable(),
+  locked: z.boolean(),
+  lockedMessage: z.string().trim().max(DOOR_MESSAGE_MAX),
+});
+// Input `unknown`: the door styles are completed (completeDoorStyles) before they're checked.
+const museumSchema: z.ZodType<MuseumSettings, z.ZodTypeDef, unknown> = z.object({
   tools: z.object({
     map: z.boolean(),
     filters: z.boolean(),
@@ -310,6 +328,17 @@ const museumSchema: z.ZodType<MuseumSettings> = z.object({
   minimap: minimapSchema,
   defaultLight: z.enum(LIGHT_MODES),
   watermarkText: z.string().trim().max(40),
+  // By project slug; a style missing a field gets the default for it first.
+  doors: z.preprocess(
+    completeDoorStyles,
+    z.record(z.string().regex(/^[a-z0-9][a-z0-9-]{0,79}$/), doorStyleSchema).refine((doors) => Object.keys(doors).length <= 60, "Too many doors.")
+  ),
+  callingCard: z.object({
+    enabled: z.boolean(),
+    angle: z.number().min(0).max(360).nullable(),
+    height: z.number().min(CARD_HEIGHT_MIN).max(CARD_HEIGHT_MAX),
+    scale: z.number().min(CARD_SCALE_MIN).max(CARD_SCALE_MAX),
+  }),
 });
 
 /**

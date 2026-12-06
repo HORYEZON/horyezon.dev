@@ -2,7 +2,7 @@
 
 A click-by-click guide to the site and its admin, written for people with no coding knowledge. It grows with each build phase.
 
-> **Status:** v1.4 (a bolder logo that spins when pointed at, each place's own thickness and glow with **Apply to all places**, and **maintenance mode** for horyezon.dev itself; v1.3 gave the Museum Room its tools: a map into kalamari.arts' and scriptovernovel.music's museums, filters, light, photos, jump and more; v1.2 brought other visitors, chat, "My character" and a landscape mode for phones; v1.1 made the assistant **Ask Rye** and your title **Software Full-Stack AI Engineer**). Everything in this guide works: the public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Rye, the live status page, the Logo Studio, the Entrance, the Gear page, the Release Notes hub (with pages and dates), the Hero, the Marquee, the visitor count, the installable app and Merch. What's left to set up is listed in the README ("Going live").
+> **Status:** v1.5 (the Museum Room's **Scene editor** for the doors, the **Calling Card** on About and on the room's wall, and the **F** links in the room; v1.4: a bolder logo that spins when pointed at, each place's own thickness and glow with **Apply to all places**, and **maintenance mode** for horyezon.dev itself; v1.3 gave the Museum Room its tools: a map into kalamari.arts' and scriptovernovel.music's museums, filters, light, photos, jump and more; v1.2 brought other visitors, chat, "My character" and a landscape mode for phones; v1.1 made the assistant **Ask Rye** and your title **Software Full-Stack AI Engineer**). Everything in this guide works: the public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Rye, the live status page, the Logo Studio, the Entrance, the Gear page, the Release Notes hub (with pages and dates), the Hero, the Marquee, the visitor count, the installable app and Merch. What's left to set up is listed in the README ("Going live").
 
 ---
 
@@ -24,6 +24,7 @@ A click-by-click guide to the site and its admin, written for people with no cod
   - Results with **↗** open that product's live website in a new tab.
   - The search can also switch light and dark, and copy the email address (when one is shown).
 - **Light or dark:** the sun/moon button in the header. Your browser remembers the choice.
+- **The Calling Card** (on **About**, when the owner has added one): it turns over by itself; tap it to flip it yourself (**Stop** / **Turn** pauses or restarts the turning). **Front** and **Back** save each side as a picture.
 
 ### 1.2 Work and case studies
 
@@ -81,6 +82,9 @@ The square button at the top right makes the room full screen, and **Leave** ret
 - **Landscape on a phone**: a second joystick on the right turns the view.
 - **Gamepad**: left stick walks, right stick looks, **A** opens a door, **Y** jumps.
 - **All the keys** (**H**).
+- **Links** (**F**, or the tab on the left edge on a phone, since v1.5): the owner's social links, email, the Calling Card and About. **F** again, **Esc** or a click outside closes it.
+- **The Calling Card** on the wall (since v1.5): walk up to it and it turns over to its back; walk away and it turns back. Face it and press **E** (or **Open**) to see it up close, flip it and download it.
+- **A locked door** (since v1.5) says **LOCKED** and has a red lamp: it rattles instead of opening, and tells you why.
 
 **Other visitors and your character** (since v1.2, when the owner has Multiplayer on):
 
@@ -245,6 +249,10 @@ When Resend is set up (see Admin → System), you also get an email for each new
 
 At the top, three cards lead to the other settings pages (as on kalamari.arts): **Maintenance** (its last line says whether the site is live or what's offline), **API Docs** (how many endpoints it covers) and **System**.
 
+At the top, three cards lead to the other settings pages (as on kalamari.arts): **Maintenance** (its last line says whether the site is live or what's offline), **API Docs** (how many endpoints it covers) and **System**.
+
+**Calling Card** (since v1.5, the block after **You**, laid out like kalamari.arts'): click the **Front** tile to upload the card's front (required), and the **Back** tile for its back (optional). Point at a picture for **View**, **Replace** and **Remove**. Without Cloudflare R2 set up, paste each picture's address instead. Under them, **As visitors see it** shows the card turning over. Press **Save settings**. It appears on About (to flip and download) and on the Museum Room's wall (move and resize it in Admin → Museum Room → Scene editor, 2.13).
+
 Settings holds who you are (short name, location, bio, photo, résumé PDF, public email; your full name, title and pitch are in **Hero**, 2.8), your availability (green, amber or grey, plus its words) and your social links, which you can reorder. It also holds the search-engine title and description, which home sections show, and the feature switches: Museum Room, Arcade, Ask Rye, Status and Gear (off hides the page and every link to it), plus **Marquee** (the strip under the header), **Visitor count** (the footer's number), **Merch** (the /merch page) and **Install the app** (the footer's button, and pages that open offline).
 
 Press **Save settings** at the bottom.
@@ -361,7 +369,15 @@ Admin → **Multiplayer** (under Visitors), since v1.2: visitors in the Museum R
 
 ### 2.13 Museum Room
 
-Admin → **Museum Room** (under Site), since v1.3: the room's General Settings. Press **Save** at the bottom; visitors get it the next time they walk in.
+Admin → **Museum Room** (under Site) has two tabs. Press **Save** at the bottom of each; visitors get it the next time they walk in.
+
+**Scene editor** (the first tab, since v1.5): the room itself, to edit by clicking.
+
+1. **Look around:** drag in the room; scroll (or pinch) to step back. Pick a door or **Calling card** in the row under the room and the view walks up to it; **Whole room** steps back. **Dark / Dim / Light** previews the room's light.
+2. **A door** (click it): **Colour**: the project's, or **Its own** (pick one). **Words on the door**: the project's tagline, or **Its own** (empty = no words). **Door**: **Open**, or **Locked** with **What a visitor reads when it rattles**. **As the project says** undoes this door's changes. Which projects have doors, and where they lead, stay in Admin → Projects.
+3. **The Calling Card** (click it, or pick it): **Show it in the room**; **Round the room** (or drag the selected card along the wall; **Automatic** hangs it between the first two doors); **Height**; **Size**. A yellow note says when it covers part of a door. **Show here** flips it to check its back. The pictures themselves are in Settings → Calling Card (2.5).
+
+**General settings** (the second tab, since v1.3):
 
 - **Visitor tools:** switch each one on or off (the map, Filter Vision, Light, Save photo, 360° photo, Jump, Gyroscope, Gamepad). Also **the light a first visit walks into** (each visitor's own pick is remembered after that) and **the words beside the logo on saved photos**.
 - **Filter Vision:** the five built-in looks on or off, each with a sample, and **Add a look** for up to five of your own: a name, a colour, its strength and brightness.
