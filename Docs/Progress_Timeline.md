@@ -26,10 +26,34 @@
 - v1.5 → Museum Room: the Scene editor, the Calling Card, and the F links
 - v1.6 → The products' own maintenance, read here; versions that follow the products
 - v1.7 → Work cards: a clip of each product, or its own ring art
+- v1.8 → Work cards: + Add project, and each card's own facts
 
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-12-06 — v1.8 Work cards: + Add project, and each card's own facts
+
+The owner, 12/06/26: "sa Admin/Work Cards add ka ng featured na pwede ako mag add ng another project doon tapos may description etc then pwede ko i-set yung mismong URL ng project. gawin mo din ito sa existing na", then: "what i mean is 'add +' kapag nag create ako ng new project para ma display GETS?". Decision D31.
+
+**What landed (owner)**
+
+- **+ Add project** in Admin → Work cards: name (the address follows, /work/…), description, website, stage, colour, and featured on the home page (on unless switched off). **Add it to the site** creates the project, published, so its card is on /work (and the home page when featured) straight away with the ring art in its colour, and picks it, ready for a video or its art.
+- **Card details** for every project, drafts too: featured on the home page, shown on the site (off = a draft), name, stage, description and website, saved on the project; a link opens the rest of it in Admin → Projects. The tabs mark featured (star), video (film) and drafts.
+- **Save** writes each changed project (`PATCH /api/admin/projects/<id>`), then the looks (`work`), and names the first problem when the server refuses something.
+
+**Code**
+
+- `lib/work.ts`: `CardProject` (what a card shows), `CardDetails`, `cardProjectFrom` (an admin row, the database's or the built-in content's), `cardDetailsOf`. `ProjectCard` takes a `CardProject`.
+- `/admin/work-cards` lists every project with the admin's own read (drafts included) and the version the site shows. Creating goes through `POST /api/admin/projects` with Admin → Projects' own starting values (`emptyFormValues` / `writableValues`) and validation; no new fields, no database change.
+
+**Verified**
+
+- **1 new unit test** (298 in all): an admin row as a card's project, whatever it left out, and its facts.
+- **In a browser, 8/8**, against a local production build and a fresh seeded database: the address follows the name; the new project's tab appears and is picked; /work shows its card with the description and the website; the home page's Selected work too (featured); its case study page answers; an existing project switched to featured shows on the home page with its new description and website; switching "Shown on the site" off takes the card off /work, and the admin still lists it as a draft.
+- tsc, ESLint and the production build.
 
 ---
 

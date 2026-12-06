@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { builtInSite } from "@/content/site";
 import { parseSiteSettings, siteSettingsSchema } from "@/lib/content/site";
 import { contentSecurityPolicy } from "@/lib/security/csp";
-import { DEFAULT_WORK_CARD, SAMPLE_CARDS, cardArt, completeWorkCards, defaultCardFor, isMediaAddress } from "./work";
+import { DEFAULT_WORK_CARD, SAMPLE_CARDS, cardArt, cardDetailsOf, cardProjectFrom, completeWorkCards, defaultCardFor, isMediaAddress } from "./work";
 
 const project = { slug: "kalamari-arts", accentColor: "#FF5A36", version: "v7.16" };
 
@@ -49,5 +49,12 @@ describe("the work cards (v1.7)", () => {
   it("lets the clips play: media from this site and https (R2)", () => {
     const policy = contentSecurityPolicy({ development: false, preview: false });
     expect(policy).toContain("media-src 'self' blob: https:");
+  });
+
+  it("reads an admin row as a card's project, whatever the row left out (v1.8)", () => {
+    const project = cardProjectFrom({ id: "p1", slug: "new-one", name: "New One", tagline: "A thing", status: "LIVE", liveUrl: "https://new.example", accentColor: "#123456", featured: true, published: false, stack: ["Next.js", 3] });
+    expect(project).toMatchObject({ id: "p1", slug: "new-one", status: "LIVE", liveUrl: "https://new.example", featured: true, published: false, stack: ["Next.js"], version: null, coverImage: null });
+    expect(cardProjectFrom({ id: "p2", slug: "bare", name: "Bare" })).toMatchObject({ status: "BUILDING", liveUrl: null, accentColor: "#7AD6FA", featured: false, published: true, tagline: "" });
+    expect(cardDetailsOf(project)).toEqual({ name: "New One", tagline: "A thing", liveUrl: "https://new.example", status: "LIVE", featured: true, published: false });
   });
 });

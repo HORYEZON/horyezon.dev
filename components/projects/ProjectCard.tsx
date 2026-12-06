@@ -9,11 +9,10 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { Chip, StatusBadge } from "@/components/ui/Badge";
-import type { Project } from "@/lib/content/types";
-import type { WorkCardStyle } from "@/lib/work";
+import type { CardProject, WorkCardStyle } from "@/lib/work";
 import { ProjectCover } from "./ProjectCover";
 
-export function ProjectCard({ project, headingLevel = 3, card }: { project: Project; headingLevel?: 2 | 3; card?: WorkCardStyle }) {
+export function ProjectCard({ project, headingLevel = 3, card }: { project: Omit<CardProject, "id" | "featured" | "published">; headingLevel?: 2 | 3; card?: WorkCardStyle }) {
   const Heading = `h${headingLevel}` as const;
   return (
     <article className="group relative flex flex-col rounded-2xl border bg-panel/40 p-3 transition-colors hover:border-line-strong hover:bg-panel">
