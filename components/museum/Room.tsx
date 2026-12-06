@@ -7,9 +7,10 @@
  * run on a mid-range phone.
  *
  * The ceiling ring follows Admin → Logo: its two bands are separate rings in
- * the logo's colours and thickness, turning at the logo's speeds and
- * directions times the Museum Room's own speed (still when that place is set
- * to still, or the visitor asks for reduced motion).
+ * the logo's colours and thickness (the Museum Room's own thickness, if it
+ * has one), turning at the logo's speeds and directions times the Museum
+ * Room's own speed (still when that place is set to still, or the visitor
+ * asks for reduced motion).
  *
  * Light (v1.3, kalamari's Light / Dim / Dark, the L key): the background,
  * fog, lights and the wall, floor and ceiling colours follow a preset from
@@ -20,7 +21,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useRef, useState } from "react";
 import { BackSide, type Group } from "three";
-import { BRAND, DEFAULT_LOGO, RING, type LogoStyle, type RingStyle } from "@/lib/brand";
+import { BRAND, DEFAULT_LOGO, RING, placeThickness, type LogoStyle, type RingStyle } from "@/lib/brand";
 import { MUSEUM_SIZE, type RoomSize } from "@/lib/museum/layout";
 import { LIGHT_PRESETS, type LightMode } from "@/lib/museum/settings";
 
@@ -63,11 +64,15 @@ export function CeilingRing({ radius, y, logo = DEFAULT_LOGO }: { radius: number
   // There's nothing to point at on a ceiling: "on hover" turns it like "always".
   const { trigger, speed } = logo.places.museum;
   const still = reducedMotion || trigger === "still";
+  const thickness = placeThickness(logo, "museum");
+  // The bands' centres move apart as they thicken, so two fat tubes sit side
+  // by side like the logo's bands instead of running through each other.
+  const spacing = 0.13 * ((thickness.outer + thickness.inner) / 2);
   return (
     // Flat (torus is drawn in XY), turned so the break sits where the logo has it.
     <group position={[0, y, 0]} rotation={[-Math.PI / 2, 0, RING.startDeg * DEG]}>
-      <TurningBand radius={radius} thickness={0.055 * logo.outer.thickness} style={logo.outer} speedFactor={speed} still={still} />
-      <TurningBand radius={radius - 0.13} thickness={0.05 * logo.inner.thickness} style={logo.inner} speedFactor={speed} still={still} />
+      <TurningBand radius={radius} thickness={0.055 * thickness.outer} style={logo.outer} speedFactor={speed} still={still} />
+      <TurningBand radius={radius - spacing} thickness={0.05 * thickness.inner} style={logo.inner} speedFactor={speed} still={still} />
     </group>
   );
 }

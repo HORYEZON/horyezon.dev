@@ -1,6 +1,7 @@
 /**
- * /admin/logo — the Logo Studio: the two rings' colours, speeds and
- * directions, the glow, and the icons. See components/admin/LogoStudio.tsx.
+ * /admin/logo — the Logo Studio: the two rings' colours, speeds, directions
+ * and thickness, the glow, each place's logo (the maintenance page's too),
+ * and the icons. See components/admin/LogoStudio.tsx.
  */
 import type { Metadata } from "next";
 import { AdminPageHeader, ReadOnlyNotice } from "@/components/admin/AdminBits";
@@ -21,7 +22,14 @@ export default async function LogoPage() {
       <LogoStudio
         initial={settings.logo}
         readOnly={source === "built-in"}
-        site={{ shortName: settings.brand.shortName, knownAs: settings.person.knownAs, company: settings.brand.company, name: settings.person.name, title: settings.person.title }}
+        site={{
+          shortName: settings.brand.shortName,
+          knownAs: settings.person.knownAs,
+          company: settings.brand.company,
+          name: settings.person.name,
+          title: settings.person.title,
+          maintenanceMessage: settings.maintenance.message,
+        }}
       />
     </>
   );

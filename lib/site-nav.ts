@@ -30,6 +30,9 @@ export const ALL_PAGES: NavItem[] = [
   { href: "/contact", label: "Contact", description: "Start a conversation" },
 ];
 
+/** Horyezon Indie Solutions Inc.'s Facebook page (the same link as kalamari.arts' footer): the footer's and the maintenance page's © line. */
+export const HORYEZON_FACEBOOK = "https://www.facebook.com/horyezon.dev/";
+
 /** The items whose feature is on (or that need none). */
 export function visibleNav(items: NavItem[], features: SiteSettings["features"]): NavItem[] {
   return items.filter((item) => !item.feature || features[item.feature]);

@@ -22,10 +22,40 @@
 - v1.1 → Names: Ask Rye, and Software Full-Stack AI Engineer
 - v1.2 → Museum Room: multiplayer, chat, "My character", and landscape on phones
 - v1.3 → Museum Room: the visitor tools, and the M map into kalamari.arts' and scriptovernovel.music's museums
+- v1.4 → A bolder logo that spins when pointed at, each place's own look, and maintenance mode
 
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-12-06 — v1.4 A bolder logo that spins when pointed at, each place's own look, and maintenance mode
+
+The owner, 12/05/26: "Yung horyezon logo i-bold mo pa ang nipis ng line … kapag nag hover ako sa logo na yun iikot sila parang sa ceiling ng digital museum room natin", and in the Logo Studio "may button na set as one or global all"; then "pwede ako mag set ng under maintenance mode tapos yung logo ng horyezon circles kusang gumagalaw tapos glowing (paki add nito sa logo customizable with preview too)". Decision D27.
+
+**What landed (visitors)**
+
+- **A bolder ring:** both bands are 2× the original hairline by default, everywhere the logo is drawn (the header, footer, home page, admin, icons, share cards, merch, the Museum Room's ceiling ring and the photo watermark).
+- **Hover spins it:** the header's, footer's and admin's logos spin while pointed at (or keyboard-focused), the two rings against each other like the Museum Room's ceiling: a turn in 4 s and 3 s. Before, 4× speed turned them about 25° in a second, too little to notice.
+- **Maintenance mode:** while horyezon.dev is offline, visitors get one page: the Horyezon ring turning by itself and glowing, a soft halo breathing behind it, "We'll be right back", the owner's message, and the footer's two quiet links (portfolio into the admin, © to Facebook). With only some pages offline, those pages show it in their place with the header and footer around it. The Entrance stays away while the site or the home page is offline.
+
+**What landed (owner and code)**
+
+- **Admin → Logo → By place** (was "Movement by place"): each place (home page, header, footer, admin sidebar, Museum Room, and the new **Maintenance page**) can have **its own thickness and glow** or take the shared ones; speed goes from 0.25× to 30× on a stepped slider that says how long a turn takes; **Apply to all places** gives every place one place's settings (hover becomes always where nothing can be pointed at). The Actual preview gains **Maintenance page**. Thickness goes to 3.5×. **Original** is now **Defaults**.
+- **Admin → Maintenance** (under Site), laid out like kalamari.arts' Settings → Maintenance Mode: the whole-site switch, a switch per page with All offline / All online, the message (400 characters, blank = the default), a live preview (dark or light), a warning while something is offline, and a Save button that says what it will do. Saved as the new `maintenance` settings section; no database change.
+- **Ported from kalamari.arts:** `lib/maintenance.ts` (the page list, `maintenancePageFor`, the sanitizers) and `components/site/MaintenanceGate.tsx`. New here: `components/site/MaintenancePage.tsx` (+ `MaintenancePanel`), used by the site, the gate and both admin previews.
+- **The live site follows without a save:** `renamedDefaults` now takes numbers, so a stored ring thickness of 1 shows as 2 and a stored hover speed of 4 as 15, until the owner changes them.
+- **lib/brand.ts:** `PlaceStyle` (was `PlaceMotion`) with `thickness` and `glow`, `applyPlaceToAll`, `placeThickness` (the ceiling ring uses it), `HOVERLESS_PLACES`, `PLACE_SPEEDS`; a place's own look is the same custom properties set on its logos; `.light` islands get the light ring colours from the root style.
+- Fixed while testing: the studio's preview kept a place's *saved* own thickness or glow after switching it back to "Same as…"; the studio's rule now puts the unsaved shared ones back (`inherit`).
+- OpenAPI: the settings sections gain `maintenance`.
+
+**Verified**
+
+- **14 new unit tests** (272 in all): the bolder defaults and the 4 s / 3 s hover, a place's own thickness and glow (and the studio's reset), Apply to all places, stored v1.3 settings following the new numbers while edited values stay, the `maintenance` section (unknown pages dropped, the message capped), which page an address is, the Entrance kept away.
+- **In a browser, 20/20**, against a local production build and the local Docker database, which still held the old logo (1× rings, 4× hover): the page drew 2× rings; the header logo stayed still until pointed at, then turned 64° in 0.7 s; the studio showed 2×, the Maintenance page row offers still/always, Apply to all copied the header to every place (always on the museum); one page offline (`/merch`, also when reached by a link) with the header and footer kept and `/about` up; the whole site offline (no header, no Entrance lock, the ring turning and glowing, the admin link and the © link, `/work` on a phone too) while the admin kept working; and back up again.
+- **Lighthouse 12, mobile, `/`:** 98 and 97 / 100 / 96 / 100, CLS 0. The 96 is the local test database's missing visitor-count table (a console 500), not the site.
+- tsc, ESLint and the production build.
 
 ---
 

@@ -7,7 +7,9 @@
  * always, on hover) works here too: point at a logo to try "on hover". The
  * studio's scoped <style> (LogoStudio) gives every logo in here the unsaved
  * colours, speeds and thickness. The Museum Room view is the real 3D room,
- * loaded only when it's opened.
+ * loaded only when it's opened; the Maintenance page view (v1.4) is the real
+ * maintenance page (components/site/MaintenancePage.tsx), with the saved
+ * message.
  */
 "use client";
 
@@ -15,6 +17,7 @@ import { Search, Sun } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { Logo } from "@/components/brand/Logo";
+import { MaintenancePage } from "@/components/site/MaintenancePage";
 import type { LogoStyle } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
@@ -23,7 +26,7 @@ const LogoMuseumPreview = dynamic(() => import("./LogoMuseumPreview"), {
   loading: () => <p className="grid h-full place-items-center font-mono text-xs text-white/60">Opening the room…</p>,
 });
 
-export type PreviewSite = { shortName: string; knownAs: string; company: string; name: string; title: string };
+export type PreviewSite = { shortName: string; knownAs: string; company: string; name: string; title: string; maintenanceMessage: string };
 
 const VIEWS = {
   header: "Site header",
@@ -34,11 +37,12 @@ const VIEWS = {
   phone: "Phone",
   card: "Share card",
   museum: "Museum Room",
+  maintenance: "Maintenance page",
 } as const;
 type View = keyof typeof VIEWS;
 
 /** Views that follow the site's theme (the others have their own look). */
-const THEMED: View[] = ["header", "hero", "footer", "admin"];
+const THEMED: View[] = ["header", "hero", "footer", "admin", "maintenance"];
 
 const shapeClass = { rounded: "rounded-[22%]", square: "rounded-none", circle: "rounded-full" } as const;
 
@@ -269,6 +273,17 @@ export function LogoActualPreview({ logo, site }: { logo: LogoStyle; site: Previ
             {view === "hero" ? <Hero site={site} /> : null}
             {view === "footer" ? <Footer site={site} /> : null}
             {view === "admin" ? <AdminSidebar /> : null}
+            {view === "maintenance" ? (
+              <MaintenancePage
+                message={site.maintenanceMessage}
+                company={site.company}
+                shortName={site.shortName}
+                personName={site.name}
+                glow={logo.places.maintenance.glow ?? logo.glow}
+                fullScreen={false}
+                preview
+              />
+            ) : null}
           </div>
         ) : null}
         {view === "tab" ? <BrowserTab logo={logo} site={site} /> : null}

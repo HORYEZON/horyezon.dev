@@ -9,6 +9,7 @@
  */
 import { DEFAULT_LOGO } from "@/lib/brand";
 import type { SiteSettings } from "@/lib/content/site";
+import { DEFAULT_MAINTENANCE_SETTINGS } from "@/lib/maintenance";
 import { DEFAULT_LIVE_CONFIG } from "@/lib/museum/live/config";
 import { DEFAULT_MUSEUM_SETTINGS } from "@/lib/museum/settings";
 
@@ -143,20 +144,27 @@ export const builtInSite: SiteSettings = {
 
   // Admin → Museum Room. Every visitor tool on, the room dark as it always was.
   museum: DEFAULT_MUSEUM_SETTINGS,
+
+  // Admin → Maintenance (v1.4). The site is up; switching this on puts the
+  // maintenance page in front of every public page, or only the ones listed.
+  maintenance: DEFAULT_MAINTENANCE_SETTINGS,
 };
 
 /**
- * Defaults that changed after the database was seeded, with the words they
+ * Defaults that changed after the database was seeded, with the value they
  * used to have. The seed copies the defaults into the database once and never
  * overwrites them, so without this a live site would keep showing the old
- * words. parseSiteSettings() (lib/content/site.ts) shows the current default
+ * value. parseSiteSettings() (lib/content/site.ts) shows the current default
  * wherever the stored value is still exactly the old one, which means nobody
  * edited it. Anything changed in the admin is left alone, and the admin's next
- * save stores the new words for good.
+ * save stores the new value for good.
  *
- * `path` is a dotted path into the settings; `*` stands for every item of a list.
+ * `path` is a dotted path into the settings; `*` stands for every item of a
+ * list. Words and numbers both work (v1.4 added numbers, for the logo).
  */
-export const renamedDefaults: ReadonlyArray<{ path: string; was: string; now: string }> = [
+export type RenamedDefault = { path: string; was: string | number; now: string | number };
+
+export const renamedDefaults: ReadonlyArray<RenamedDefault> = [
   // v1.1, 2026-12-05: "Ask Ryan" became "Ask Rye", and the title "Software Full-Stack AI Engineer".
   { path: "assistant.name", was: "Ask Ryan", now: builtInSite.assistant.name },
   { path: "person.title", was: "Senior Full-Stack AI Engineer", now: builtInSite.person.title },
@@ -172,4 +180,11 @@ export const renamedDefaults: ReadonlyArray<{ path: string; was: string; now: st
     was: "Ryan is a senior full-stack AI engineer. He designs, builds and runs products end to end: the database and API, the interface (sometimes a whole 3D museum), the AI features, and the pipeline that ships it. More on [About](/about).",
     now: builtInSite.assistant.savedAnswers[0].answer,
   },
+  // v1.4, 2026-12-05: bolder rings (the owner: the lines were too thin), and
+  // the small logos spin while pointed at fast enough to see it.
+  { path: "logo.outer.thickness", was: 1, now: builtInSite.logo.outer.thickness },
+  { path: "logo.inner.thickness", was: 1, now: builtInSite.logo.inner.thickness },
+  { path: "logo.places.header.speed", was: 4, now: builtInSite.logo.places.header.speed },
+  { path: "logo.places.footer.speed", was: 4, now: builtInSite.logo.places.footer.speed },
+  { path: "logo.places.admin.speed", was: 4, now: builtInSite.logo.places.admin.speed },
 ];

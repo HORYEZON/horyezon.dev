@@ -17,9 +17,11 @@
  *                                    instead of breaking the site.
  */
 import { z } from "zod";
+import { SPEED_MAX, SPEED_MIN, THICKNESS_MAX, THICKNESS_MIN } from "@/lib/brand";
 import { HERO_CURSORS, HERO_EFFECTS } from "@/lib/hero";
-import { builtInSite, renamedDefaults } from "@/content/site";
+import { builtInSite, renamedDefaults, type RenamedDefault } from "@/content/site";
 import { ICON_NAMES } from "@/lib/icons";
+import { MAX_MAINTENANCE_MESSAGE_LENGTH, sanitizeMaintenancePages, type MaintenanceSettings } from "@/lib/maintenance";
 import {
   LIVE_CAP_MAX,
   LIVE_CAP_MIN,
@@ -166,13 +168,18 @@ const ringStyleSchema = z.object({
   seconds: z.number().min(0).max(600),
   direction: z.enum(["cw", "ccw"]),
   /** Band width, as a multiple of the original's. */
-  thickness: z.number().min(0.4).max(2.5),
+  thickness: z.number().min(THICKNESS_MIN).max(THICKNESS_MAX),
 });
 
-const placeMotionSchema = z.object({
+/** One place's logo: PlaceStyle in lib/brand.ts. */
+const placeStyleSchema = z.object({
   trigger: z.enum(["still", "always", "hover"]),
   /** Multiplies the rings' own speeds in this place. */
-  speed: z.number().min(0.25).max(4),
+  speed: z.number().min(SPEED_MIN).max(SPEED_MAX),
+  /** Its own band thickness (both rings), or null for the rings'. */
+  thickness: z.number().min(THICKNESS_MIN).max(THICKNESS_MAX).nullable(),
+  /** Its own glow, or null for the logo's. */
+  glow: z.number().min(0).max(1).nullable(),
 });
 
 /** The two-ring logo (Admin → Logo). Shape and meaning: LogoStyle in lib/brand.ts. */
@@ -180,7 +187,14 @@ const logoSchema = z.object({
   outer: ringStyleSchema,
   inner: ringStyleSchema,
   glow: z.number().min(0).max(1),
-  places: z.object({ hero: placeMotionSchema, header: placeMotionSchema, footer: placeMotionSchema, admin: placeMotionSchema, museum: placeMotionSchema }),
+  places: z.object({
+    hero: placeStyleSchema,
+    header: placeStyleSchema,
+    footer: placeStyleSchema,
+    admin: placeStyleSchema,
+    museum: placeStyleSchema,
+    maintenance: placeStyleSchema,
+  }),
   iconBackground: hexColor,
   iconShape: z.enum(["rounded", "square", "circle"]),
 });
@@ -298,6 +312,18 @@ const museumSchema: z.ZodType<MuseumSettings> = z.object({
   watermarkText: z.string().trim().max(40),
 });
 
+/**
+ * horyezon.dev's own maintenance mode (Admin → Maintenance, v1.4). Shape,
+ * defaults and the page list: lib/maintenance.ts.
+ */
+const maintenanceSchema: z.ZodType<MaintenanceSettings> = z.object({
+  enabled: z.boolean(),
+  message: z.string().trim().max(MAX_MAINTENANCE_MESSAGE_LENGTH),
+  // Unknown page keys are dropped rather than failing the section: a failed
+  // section falls back to its defaults, which would bring every page back up.
+  pages: z.array(z.string().max(40)).max(40).transform(sanitizeMaintenancePages),
+});
+
 const sections = {
   brand: brandSchema,
   person: personSchema,
@@ -312,6 +338,7 @@ const sections = {
   hero: heroSchema,
   live: liveSchema,
   museum: museumSchema,
+  maintenance: maintenanceSchema,
 } as const;
 
 /**
@@ -345,17 +372,14 @@ export function mergeOverDefaults(fallback: unknown, value: unknown): unknown {
  * default (`renamedDefaults` in content/site.ts) shows the current default
  * instead. `stored` itself is never changed.
  */
-export function followRenamedDefaults(
-  stored: Record<string, unknown>,
-  renames: ReadonlyArray<{ path: string; was: string; now: string }> = renamedDefaults
-): Record<string, unknown> {
+export function followRenamedDefaults(stored: Record<string, unknown>, renames: ReadonlyArray<RenamedDefault> = renamedDefaults): Record<string, unknown> {
   const copy = structuredClone(stored);
   for (const { path, was, now } of renames) replaceAt(copy, path.split("."), was, now);
   return copy;
 }
 
 /** Walks `keys` down from `node` ("*" = every item of a list) and swaps a leaf equal to `was` for `now`. */
-function replaceAt(node: unknown, keys: string[], was: string, now: string): void {
+function replaceAt(node: unknown, keys: string[], was: RenamedDefault["was"], now: RenamedDefault["now"]): void {
   if (!node || typeof node !== "object") return;
   const container = node as Record<string, unknown>;
   const [key, ...rest] = keys;

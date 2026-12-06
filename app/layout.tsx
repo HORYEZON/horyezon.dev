@@ -20,6 +20,7 @@ import { logoStyleTag } from "@/lib/brand";
 import { getSiteSettings } from "@/lib/content";
 import { entranceBootstrap } from "@/lib/entrance";
 import { env } from "@/lib/env";
+import { entranceAllowed } from "@/lib/maintenance";
 import "./globals.css";
 
 // next/font self-hosts both faces: no request to Google at runtime. Both are
@@ -66,8 +67,9 @@ export const viewport: Viewport = {
 const themeBootstrap = `try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")}catch(e){}window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__installPrompt=e});`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const { logo, entrance } = await getSiteSettings();
-  const entranceScript = entranceBootstrap(entrance);
+  const { logo, entrance, maintenance } = await getSiteSettings();
+  // Admin → Maintenance: no Entrance while the site (or the home page) is offline.
+  const entranceScript = entranceAllowed(maintenance) ? entranceBootstrap(entrance) : "";
   return (
     <html
       lang="en"
