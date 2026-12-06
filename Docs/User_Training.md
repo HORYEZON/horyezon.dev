@@ -2,7 +2,7 @@
 
 A click-by-click guide to the site and its admin, written for people with no coding knowledge. It grows with each build phase.
 
-> **Status:** v1.5 (the Museum Room's **Scene editor** for the doors, the **Calling Card** on About and on the room's wall, and the **F** links in the room; v1.4: a bolder logo that spins when pointed at, each place's own thickness and glow with **Apply to all places**, and **maintenance mode** for horyezon.dev itself; v1.3 gave the Museum Room its tools: a map into kalamari.arts' and scriptovernovel.music's museums, filters, light, photos, jump and more; v1.2 brought other visitors, chat, "My character" and a landscape mode for phones; v1.1 made the assistant **Ask Rye** and your title **Software Full-Stack AI Engineer**). Everything in this guide works: the public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Rye, the live status page, the Logo Studio, the Entrance, the Gear page, the Release Notes hub (with pages and dates), the Hero, the Marquee, the visitor count, the installable app and Merch. What's left to set up is listed in the README ("Going live").
+> **Status:** v1.6 (a product's own maintenance shows here: its Museum Room door locks with its message, and the home page and Status say "maintenance"; the versions follow each product's newest release; v1.5: the Museum Room's **Scene editor** for the doors, the **Calling Card** on About and on the room's wall, and the **F** links in the room; v1.4: a bolder logo that spins when pointed at, each place's own thickness and glow with **Apply to all places**, and **maintenance mode** for horyezon.dev itself; v1.3 gave the Museum Room its tools: a map into kalamari.arts' and scriptovernovel.music's museums, filters, light, photos, jump and more; v1.2 brought other visitors, chat, "My character" and a landscape mode for phones; v1.1 made the assistant **Ask Rye** and your title **Software Full-Stack AI Engineer**). Everything in this guide works: the public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Rye, the live status page, the Logo Studio, the Entrance, the Gear page, the Release Notes hub (with pages and dates), the Hero, the Marquee, the visitor count, the installable app and Merch. What's left to set up is listed in the README ("Going live").
 
 ---
 
@@ -84,7 +84,7 @@ The square button at the top right makes the room full screen, and **Leave** ret
 - **All the keys** (**H**).
 - **Links** (**F**, or the tab on the left edge on a phone, since v1.5): the owner's social links, email, the Calling Card and About. **F** again, **Esc** or a click outside closes it.
 - **The Calling Card** on the wall (since v1.5): walk up to it and it turns over to its back; walk away and it turns back. Face it and press **E** (or **Open**) to see it up close, flip it and download it.
-- **A locked door** (since v1.5) says **LOCKED** and has a red lamp: it rattles instead of opening, and tells you why.
+- **A locked door** (since v1.5) says **LOCKED** and has a red lamp: it rattles instead of opening, and tells you why. A door whose product is down for maintenance (since v1.6) says **MAINTENANCE** with an amber lamp, and shows the product's own message.
 
 **Other visitors and your character** (since v1.2, when the owner has Multiplayer on):
 
@@ -127,13 +127,15 @@ When it shows **saved answers** instead of a typing box, it's resting (switched 
 
 **Status** (in the footer, or ⌘K → Status) answers "is everything up?".
 
-- **The line at the top:** *All systems operational*, *Partial outage* (something is down), *Major outage* (every product is down) or *Not checked yet*.
-- **One row per live product:** green **Up** with how long it took to answer, or red **Down** with the reason (for example `HTTP 503` or `Timed out after 5s`).
+- **The line at the top:** *All systems operational*, *Some products under maintenance* (since v1.6), *Partial outage* (something is down), *Major outage* (every product is down) or *Not checked yet*.
+- **One row per live product:** green **Up** with how long it took to answer, amber **Maintenance** with the product's own message (since v1.6: it answers, but its maintenance mode is on), or red **Down** with the reason (for example `HTTP 503` or `Timed out after 5s`).
 - **This site's own row** checks its database. **Degraded** (amber) means the database is unreachable, so the site is showing its built-in content in the meantime.
 - **The bars** are the last 30 days, one per day: green all up, amber a few misses, red an outage, grey no checks. Hover a bar for that day's count.
 - **Not deployed yet** lists the products still being built, with their stage.
 
-The home page's terminal card and the footer show the same results in short.
+The home page's terminal card and the footer show the same results in short. The terminal's versions are each product's newest release (since v1.6).
+
+**A product under maintenance** (since v1.6): when kalamari.arts, scriptovernovel.music or KStudio is switched to maintenance in its own admin (Settings → Maintenance Mode; KStudio's Superadmin → Settings), this site shows it within about five minutes. Its door in the Museum Room locks (an amber **MAINTENANCE** sign and lamp; walking up shows the product's own message, and the door only rattles), /museum's list says "Under maintenance", the home terminal says **maintenance**, and Status says **Maintenance**. There's nothing to switch here: switching it off in the product brings it all back.
 
 ### 1.9 Gear & workspace
 

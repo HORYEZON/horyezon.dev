@@ -44,6 +44,7 @@ export default function Foyer({ logo, doorLabel, onEnter, onSkip }: FoyerProps) 
         comingSoon: false,
         locked: false,
         lockedMessage: "",
+        maintenance: false,
       },
     ],
     [doorLabel, logo.inner.color]

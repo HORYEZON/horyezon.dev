@@ -6,6 +6,11 @@
  * site, and it stays honest: the stage is the project's own data, and a
  * deployed product shows its latest status check (lib/status): its response
  * time, or "down".
+ *
+ * Since v1.6 (the owner: "dynamically horyezon ps --all"): a product whose
+ * own maintenance switch is on says "maintenance" (lib/status/maintenance.ts,
+ * read from the product), and the version is the product's newest release
+ * (lib/content → getProjects), not one typed in by hand.
  */
 import Link from "next/link";
 import { StatusDot } from "@/components/ui/Badge";
@@ -13,7 +18,7 @@ import { PROJECT_STATUS_META } from "@/lib/content/labels";
 import type { Project } from "@/lib/content/types";
 import type { StatusReport } from "@/lib/status/types";
 
-export function StatusTerminal({ projects, status }: { projects: Project[]; status: StatusReport | null }) {
+export function StatusTerminal({ projects, status, maintenance = {} }: { projects: Project[]; status: StatusReport | null; maintenance?: Record<string, { enabled: boolean }> }) {
   const live = projects.filter((project) => PROJECT_STATUS_META[project.status].tone === "ok").length;
   const checks = new Map((status?.results ?? []).map((result) => [result.target, result]));
   const checked = projects.filter((project) => checks.has(project.slug));
@@ -49,7 +54,12 @@ export function StatusTerminal({ projects, status }: { projects: Project[]; stat
                 >
                   <span className="truncate">{project.slug}</span>
                   <span className="hidden text-subtle sm:block">{project.version ?? "—"}</span>
-                  {check && !check.ok ? (
+                  {maintenance[project.slug]?.enabled ? (
+                    <span className="inline-flex items-center gap-2 text-warn">
+                      <StatusDot tone="warn" />
+                      maintenance
+                    </span>
+                  ) : check && !check.ok ? (
                     <span className="inline-flex items-center gap-2 text-down">
                       <StatusDot tone="down" />
                       down

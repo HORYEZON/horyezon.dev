@@ -32,6 +32,8 @@ export type Door = {
   /** Locked in the Scene editor: shown, but it rattles and says `lockedMessage` instead of opening. */
   locked: boolean;
   lockedMessage: string;
+  /** Locked because the product itself is under maintenance (v1.6, lib/status/maintenance.ts): its message is the product's. */
+  maintenance: boolean;
 };
 
 export function doorsFromProjects(projects: Project[]): Door[] {
@@ -52,6 +54,7 @@ export function doorsFromProjects(projects: Project[]): Door[] {
         comingSoon: !destination,
         locked: false,
         lockedMessage: "",
+        maintenance: false,
       };
     });
 }

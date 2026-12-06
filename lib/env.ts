@@ -98,6 +98,15 @@ export const env = {
    */
   statusChecks: read("STATUS_CHECKS") !== "off",
 
+  /**
+   * True while `next build` prerenders the pages: nothing should reach out to
+   * the products then (lib/status, and the products' maintenance feeds).
+   */
+  // A getter, read when asked: the phase is the running process's, not the module's first load.
+  get building(): boolean {
+    return read("NEXT_PHASE") === "phase-production-build";
+  },
+
   /** Lets scripts and CI call the admin API with an `x-api-key` header (optional). */
   apiSecretKey: read("API_SECRET_KEY"),
 

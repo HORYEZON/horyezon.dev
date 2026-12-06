@@ -14,6 +14,7 @@ import { unstable_cache } from "next/cache";
 import { CACHE_TAGS, CACHE_VERSION } from "@/lib/cache-tags";
 import {
   loadExperience,
+  loadLatestVersions,
   loadProjectReleases,
   loadProjects,
   loadServices,
@@ -26,6 +27,7 @@ import {
   loadTestimonials,
 } from "./queries";
 import { groupGear } from "./labels";
+import { newerVersion } from "./timeline";
 import type { GearItem, Project, ShipLogEntry, Skill } from "./types";
 
 /** The cache tag every content read carries. Revalidate it after any write. */
@@ -38,8 +40,21 @@ function cached<T>(key: string, load: () => Promise<T>): () => Promise<T> {
   return unstable_cache(load, [key, CACHE_VERSION], { tags: [CONTENT_TAG], revalidate: REVALIDATE_SECONDS });
 }
 
+/**
+ * The projects, each with its newest version (v1.6, the owner: the versions in
+ * the home page's `horyezon ps --all` were stale): the newer of its newest
+ * release in the ship log (kept up to date from each product by the
+ * release-notes sync) and Admin → Projects' own Version (for a release not
+ * written up yet). Without either, no version.
+ */
+async function loadProjectsWithVersions(): Promise<Project[]> {
+  const projects = await loadProjects();
+  const latest = await loadLatestVersions(projects.map((project) => project.slug)).catch(() => ({}) as Record<string, string>);
+  return projects.map((project) => ({ ...project, version: newerVersion(project.version, latest[project.slug] ?? null) }));
+}
+
 export const getSiteSettings = cached("site-settings", loadSiteSettings);
-export const getProjects = cached("projects", loadProjects);
+export const getProjects = cached("projects", loadProjectsWithVersions);
 /** Every release across the products, newest first (up to SHIP_LOG_LIMIT). */
 export const getShipLog = cached("ship-log", () => loadShipLog());
 export const getExperience = cached("experience", loadExperience);
