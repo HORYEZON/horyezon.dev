@@ -27,10 +27,22 @@
 - v1.6 → The products' own maintenance, read here; versions that follow the products
 - v1.7 → Work cards: a clip of each product, or its own ring art
 - v1.8 → Work cards: + Add project, and each card's own facts
+- v1.9 → Back to top, on the site and in the admin
 
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-12-06 — v1.9 Back to top, on the site and in the admin
+
+The owner, 12/06/26: "sa Site Page and Admin Panel lagay ka ng back to top icon. existing na yun sa kalamari.arts gayahin mo codebase at UI layout". Decision D32.
+
+- **The button:** kalamari.arts' (`components/public/BackToTop.tsx` and `components/admin/AdminBackToTop.tsx`, the same in both): a round dark pill with a chevron, bottom centre, fading up once the page has scrolled 300 px, gliding back to the top. One component here, `components/ui/BackToTop.tsx`, on every public page (`app/(site)/layout.tsx`) and in the admin (`AdminShell`).
+- **Fitted to this site:** `z-[25]`, under the search, Ask Rye's panel (z-50), the phone menu (z-30) and the Museum Room in landscape (z-70); in the admin it's centred on the content past the sidebar, and rides above a page's Save bar (each of the twelve now carries `data-save-bar`); after the jump the page's `<main>` takes the focus (both got `tabIndex={-1}`); hidden, it has no tab stop; with reduced motion it jumps instead of gliding.
+
+**Verified:** 298 unit tests, tsc, ESLint and the production build; in a browser 7/7 (hidden and unfocusable at the top; bottom centre once scrolled; back to the top with the focus on `main`; a phone, clear of Ask Rye's button; an admin page with a Save bar: above it and centred on the content; back to the top there; an admin page without one: the usual place); Lighthouse mobile `/` 96 and 96 / 100 / 100 / 100, CLS 0.
 
 ---
 
