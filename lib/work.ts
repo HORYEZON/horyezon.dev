@@ -14,7 +14,50 @@
  * Stored as the `work` section of the site settings, by project slug, so no
  * database change. Plain data, no zod: the cards (server) and the admin's
  * preview (browser) both read it.
+ *
+ * v1.8 (the owner, 12/06/26: "add + kapag nag create ako ng new project para
+ * ma display"): Admin → Work cards also adds a project (+ Add project) and
+ * edits the card's own facts on the project itself (featured, shown, name,
+ * description, website, status), through the projects admin API.
  */
+import type { Project } from "@/lib/content/types";
+
+/** What a card shows of its project (ProjectCard, ProjectCover), and what Admin → Work cards edits of it. */
+export type CardProject = Pick<
+  Project,
+  "id" | "slug" | "name" | "tagline" | "status" | "stack" | "version" | "liveUrl" | "accentColor" | "coverImage" | "featured" | "published"
+>;
+
+/** The project facts Admin → Work cards edits (the rest stay in Admin → Projects). */
+export type CardDetails = Pick<CardProject, "name" | "tagline" | "liveUrl" | "status" | "featured" | "published">;
+
+export const cardDetailsOf = (project: CardProject): CardDetails => ({
+  name: project.name,
+  tagline: project.tagline,
+  liveUrl: project.liveUrl,
+  status: project.status,
+  featured: project.featured,
+  published: project.published,
+});
+
+/** An admin row (the database's, or the built-in content's) as a card's project. */
+export function cardProjectFrom(row: Record<string, unknown>): CardProject {
+  const text = (value: unknown, fallback = "") => (typeof value === "string" ? value : fallback);
+  return {
+    id: text(row.id),
+    slug: text(row.slug),
+    name: text(row.name),
+    tagline: text(row.tagline),
+    status: text(row.status, "BUILDING") as CardProject["status"],
+    stack: Array.isArray(row.stack) ? row.stack.filter((item): item is string => typeof item === "string") : [],
+    version: typeof row.version === "string" && row.version ? row.version : null,
+    liveUrl: typeof row.liveUrl === "string" && row.liveUrl ? row.liveUrl : null,
+    accentColor: text(row.accentColor, "#7AD6FA"),
+    coverImage: typeof row.coverImage === "string" && row.coverImage ? row.coverImage : null,
+    featured: row.featured === true,
+    published: row.published !== false,
+  };
+}
 
 /** One card's look. Every field null = as the project has it. */
 export type WorkCardStyle = {
