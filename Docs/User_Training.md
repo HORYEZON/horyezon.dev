@@ -243,6 +243,8 @@ When Resend is set up (see Admin → System), you also get an email for each new
 
 ### 2.5 Settings
 
+At the top, three cards lead to the other settings pages (as on kalamari.arts): **Maintenance** (its last line says whether the site is live or what's offline), **API Docs** (how many endpoints it covers) and **System**.
+
 Settings holds who you are (short name, location, bio, photo, résumé PDF, public email; your full name, title and pitch are in **Hero**, 2.8), your availability (green, amber or grey, plus its words) and your social links, which you can reorder. It also holds the search-engine title and description, which home sections show, and the feature switches: Museum Room, Arcade, Ask Rye, Status and Gear (off hides the page and every link to it), plus **Marquee** (the strip under the header), **Visitor count** (the footer's number), **Merch** (the /merch page) and **Install the app** (the footer's button, and pages that open offline).
 
 Press **Save settings** at the bottom.
@@ -336,7 +338,7 @@ The same scheduled run also copies the products' new release notes into the Ship
 
 - **Trash:** everything deleted. **Restore** puts it back exactly as it was. **Delete for good** can't be undone.
 - **System:** each service's live state, the build that's running, and which settings variables are present. It shows whether each is set, never its value.
-- **API docs:** every API route, with **Try it out**. Scripts and CI can use the same API with an `x-api-key` header once `API_SECRET_KEY` is set.
+- **API docs:** every API route, with **Try it out** (also from the **API Docs** card on Settings). Scripts and CI can use the same API with an `x-api-key` header once `API_SECRET_KEY` is set. It stays complete by itself: when a new feature adds an endpoint, its docs come in the same change, and the site's tests refuse an endpoint without them.
 
 ### 2.12 Multiplayer
 

@@ -4,6 +4,10 @@
  * Pattern ported from kalamari.arts: swagger-ui-react only runs in the
  * browser, so it's loaded with ssr: false. Its stylesheet is re-coloured for
  * the dark theme below (it ships light-only).
+ *
+ * Reached from the sidebar (Site → API docs) and, since v1.4.1, from a card
+ * on Admin → Settings, as in kalamari.arts. lib/openapi.test.ts keeps the
+ * document complete: a route that isn't in it fails the tests.
  */
 "use client";
 

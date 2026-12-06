@@ -22,11 +22,23 @@
 - v1.1 → Names: Ask Rye, and Software Full-Stack AI Engineer
 - v1.2 → Museum Room: multiplayer, chat, "My character", and landscape on phones
 - v1.3 → Museum Room: the visitor tools, and the M map into kalamari.arts' and scriptovernovel.music's museums
-- v1.4 → A bolder logo that spins when pointed at, each place's own look, and maintenance mode
+- v1.4 → A bolder logo that spins when pointed at, each place's own look, and maintenance mode; v1.4.1 API docs on Settings, kept complete by a test
 
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-12-06 — v1.4.1 API docs on Settings, kept complete by a test
+
+The owner, 12/06/26: "itong project na ito meron ba itong Admin/Settings/API Docs? katulad sa 3 projects? if wala pa create ka at update mo kapag may bagong endpoints of this project". It had them since v0.4 (Admin → API docs, Swagger UI over `/api/openapi.json`), and an audit found every route documented: 99 operations, nothing missing and nothing stale (NextAuth's own sign-in routes are left out, as kalamari.arts leaves them out). What was missing was the way in the other products have, and a guard for the future.
+
+- **Admin → Settings** opens with three cards, laid out like kalamari.arts' and scriptovernovel.music's Settings: **Maintenance** (its last line says whether the site is live, or what's offline), **API Docs** ("all 99 API endpoints", counted from the document itself) and **System**.
+- **`lib/openapi.test.ts`:** reads every route file under `app/api/`, finds the methods it exports (however they're written), and fails `yarn test` (so CI) when one isn't in the OpenAPI document, naming the route and its file; it also fails when the document lists a route that no longer exists. Proven with a throwaway undocumented route, which it caught.
+- `countOperations()` in `lib/openapi.ts` (the card's number). README's stale "65 operations" corrected.
+
+**Verified:** 276 unit tests (4 new), tsc, ESLint, the production build; the Settings page in a browser.
 
 ---
 
