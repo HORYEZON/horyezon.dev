@@ -24,10 +24,37 @@
 - v1.3 → Museum Room: the visitor tools, and the M map into kalamari.arts' and scriptovernovel.music's museums
 - v1.4 → A bolder logo that spins when pointed at, each place's own look, and maintenance mode; v1.4.1 API docs on Settings, kept complete by a test
 - v1.5 → Museum Room: the Scene editor, the Calling Card, and the F links
+- v1.6 → The products' own maintenance, read here; versions that follow the products
 
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-12-06 — v1.6 The products' own maintenance, read here; versions that follow the products
+
+The owner, 12/05/26: "kapag naka set as under maintenance as global whole page ng public sites ng kalamari.arts, s/n, kstudio dynamically yung door sa musuem nakalock at kapag lumapit may messages. tapos sa site page ng horyezon.dev dynamically horyezon ps --all" (his screenshot showed v7.8 and v6.28 there, long after both products had moved on). His pick: **one-way**: each product's own maintenance switch is the truth, and this site only reads it. And 12/06/26, on the Ship log drafts: "yung Neon hindi ko pa totally na setup lagay mo na lang sa Docs/ship-log.md tapos once ok na doon natin ilagay". Decision D29.
+
+**What landed (visitors)**
+
+- **A product down for maintenance:** its Museum Room door locks with an amber **MAINTENANCE** sign and lamp; walking up shows the product's own message, and E (or Open) only rattles it. /museum's list says "Under maintenance" with the message, and isn't a link. A door into a page the product took offline on its own (its museum, say) locks the same way.
+- **`horyezon ps --all`** on the home page lists it as **maintenance** (amber), and **/status** shows **Maintenance** with the product's message, and "Some products under maintenance" at the top instead of "All systems operational".
+- **Versions** in the terminal, on the doors and on the case studies follow each product's newest release.
+
+**What landed (owner and code)**
+
+- **In each product** (one-way, public, read-only): `GET /api/maintenance/status` → `{ enabled, message, pages: [{ key, label, paths }] }` from its own Settings → Maintenance Mode: kalamari.arts **v7.16**, scriptovernovel.music **v6.32**, KStudio **v1.32** (each from its own worktree, merged onto its newest `main`; KStudio's tenancy check and 613 tests passed).
+- **Here:** `lib/status/maintenance.ts` reads them (`parseMaintenanceFeed`, `maintenanceAt`, `withMaintenance`; 4-second limit, cached 2 minutes, nothing while `next build` runs or with `STATUS_CHECKS=off`, a product that doesn't answer counts as open). A lock the owner set in the Scene editor stays his. `env.building` (lib/env.ts) replaces a direct `process.env` read in lib/status.
+- **Versions:** `getProjects()` gives each project the newer of its newest synced release (`loadLatestVersions`, one query) and Admin → Projects' own Version (`newerVersion`).
+- **Ship log drafts** for v1.1–v1.6 are in `Docs/ship-log.md`, to move into Admin → Ship log once Neon is set up (CLAUDE.md says so too).
+
+**Verified**
+
+- **4 new unit tests** (291 in all): reading a product's feed (malformed pages dropped), which doors it covers (whole site, one page, another host), the lock and its message (the owner's own lock kept), and the newer version.
+- **In a browser, 6/6**, against a local production build, a fresh seeded throwaway database, and a local stand-in for kalamari.arts reporting maintenance: the home terminal says "kalamari-arts v7.9 maintenance" (v7.9 is the seed's newest release; Admin → Projects says v7.8) while ScriptOverNovel stays live; /status shows Maintenance with the message under "Some products under maintenance"; /museum's list says "Under maintenance"; in the room, walking up to the door shows the message and E rattles it.
+- **Lighthouse 12, mobile, `/`:** 98 and 98 / 100 / 100 / 100, CLS 0 (with a database on the current schema, Best Practices is 100 again).
+- tsc, ESLint and the production build.
 
 ---
 

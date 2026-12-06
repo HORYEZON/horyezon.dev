@@ -54,7 +54,7 @@ const recentUptime = unstable_cache(() => uptimeRows(new Date(Date.now() - UPTIM
 });
 
 /** True while `next build` prerenders pages. */
-const building = () => process.env.NEXT_PHASE === "phase-production-build";
+const building = () => env.building;
 
 /**
  * The status of everything, or null when the status page is switched off.

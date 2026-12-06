@@ -19,7 +19,7 @@ The brand site of **Horyezon Indie Solutions Inc.** and the portfolio of **John 
 
 | Page | What's there |
 | --- | --- |
-| `/` | Hero with a `$ horyezon ps` terminal listing every product's version and status, then selected work, services, the latest releases, the stack, experience, testimonials (once there are any), and a call to action |
+| `/` | Hero with a `$ horyezon ps` terminal listing every product's version (its newest release, v1.6) and status (including "maintenance", read from the product, v1.6), then selected work, services, the latest releases, the stack, experience, testimonials (once there are any), and a call to action |
 | `/work` | Every project, filterable by status |
 | `/work/[slug]` | The case study: facts, metrics, overview, highlights, how it's built, gallery, recent releases, previous and next. Each has its own share card in the project's colour |
 | `/about` | Bio (Markdown), availability, links, résumé, experience by kind, stack |
@@ -113,6 +113,8 @@ An AI assistant that answers visitors' questions about Ryan, the products and wo
 
 - **Checks:** each published project's `statusUrl` (or its live site) gets a plain GET with a 5-second limit. Up means an answer below 400; the time is to the first byte of the answer. This site checks its own database from inside.
 - **Shown in three places:** `/status` (an overall banner, a row per product, uptime bars), the home page's `ps` terminal (each live product's response time, or `down`), and the footer's status line.
+- **The products' own maintenance** (v1.6, `lib/status/maintenance.ts`): kalamari.arts (v7.16), scriptovernovel.music (v6.32) and KStudio (v1.32) each answer `GET /api/maintenance/status` (`{ enabled, message, pages }`) from their own Settings → Maintenance Mode. One-way: their switch is the truth, this site only reads it (4-second limit, cached 2 minutes, never at build or with `STATUS_CHECKS=off`; a product that doesn't answer counts as open). While a product is offline its Museum Room door locks (amber MAINTENANCE, its message as you come close, no link in /museum's list; a door into a page taken offline on its own locks too), the home terminal says "maintenance", and /status shows it with the message ("Some products under maintenance" at the top). Pages redraw every few minutes, so it shows within about five.
+- **Versions follow the products** (v1.6): a project's version is the newer of its newest release in the ship log (kept up to date from each product by the release-notes sync) and Admin → Projects' own Version, so the terminal, the doors and the case studies stop showing an old number.
 - **Cheap on purpose:** only `/status` checks live, and a round is reused for 5 minutes (or skipped when the history is fresher than that, e.g. right after the cron). Every live round is recorded, and the home terminal and the footer read those recorded checks, so no other page ever waits on a slow product (v0.10). `next build` never reaches out, and `STATUS_CHECKS=off` stops all outbound checks (local runs, CI, previews).
 - **History:** `GET /api/cron/status` (Bearer `CRON_SECRET`) checks everything and records it in `StatusCheck`. The same run deletes checks older than 90 days and Ask Rye conversations past their retention. Vercel Cron runs it daily (`vercel.json`), and GitHub Actions every 30 minutes (`.github/workflows/status-check.yml`).
 - **`GET /api/health`:** for outside monitors. `ok` or `degraded` (the database is configured but unreachable, and the pages serve the built-in content meanwhile), with the version and build. It's rate-limited and never shows an error's details.
@@ -351,7 +353,8 @@ lib/
   cron.ts             who may run the scheduled jobs (CRON_SECRET, compared in constant time)
   rate-limit.ts       in-memory rate limiter
   security/csp.ts     the Content-Security-Policy, with why each source is allowed
-  status/             status checks: what to check, one check, uptime math, history, getStatus()
+  status/             status checks: what to check, one check, uptime math, history, getStatus(); the products'
+                      own maintenance (maintenance.ts, v1.6)
   site-nav.ts         the navigation, in one list (and the Facebook page the © lines link to)
 prisma/               schema.prisma and seed.ts
 scripts/              one-off tools (icon generator)

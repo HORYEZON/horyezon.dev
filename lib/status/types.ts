@@ -25,7 +25,12 @@ export type CheckResult = {
 /** One Manila day of recorded checks for one target. */
 export type UptimeDay = { day: string; total: number; up: number };
 
-export type OverallState = "up" | "partial" | "down" | "unknown";
+/**
+ * "maintenance" (v1.6): everything answers, but a product's own maintenance
+ * switch is on (lib/status/maintenance.ts). Only /status works it out; the
+ * checks themselves never say it.
+ */
+export type OverallState = "up" | "partial" | "down" | "unknown" | "maintenance";
 
 export type StatusReport = {
   /**

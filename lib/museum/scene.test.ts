@@ -32,6 +32,7 @@ const door = (slug: string, extra: Partial<Door> = {}): Door => ({
   comingSoon: false,
   locked: false,
   lockedMessage: "",
+  maintenance: false,
   ...extra,
 });
 
