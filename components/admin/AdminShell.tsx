@@ -7,7 +7,7 @@
  */
 "use client";
 
-import { Activity, Aperture, Briefcase, Construction, DoorOpen, ExternalLink, FileCode2, FolderKanban, Gamepad2, Inbox, Landmark, Laptop, Layers, LayoutDashboard, LogOut, Megaphone, Menu, Quote, Rocket, Settings2, Shirt, Sparkles, Trash2, Type, Users, Wrench, X, type LucideIcon } from "lucide-react";
+import { Activity, Aperture, Briefcase, Clapperboard, Construction, DoorOpen, ExternalLink, FileCode2, FolderKanban, Gamepad2, Inbox, Landmark, Laptop, Layers, LayoutDashboard, LogOut, Megaphone, Menu, Quote, Rocket, Settings2, Shirt, Sparkles, Trash2, Type, Users, Wrench, X, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -27,6 +27,7 @@ function navGroups(newMessages: number): Array<[string, NavItem[]]> {
       "Content",
       [
         { href: "/admin/projects", label: "Projects", icon: FolderKanban },
+        { href: "/admin/work-cards", label: "Work cards", icon: Clapperboard },
         { href: "/admin/ship-log", label: "Ship log", icon: Rocket },
         { href: "/admin/experience", label: "Experience", icon: Briefcase },
         { href: "/admin/services", label: "Services", icon: Layers },

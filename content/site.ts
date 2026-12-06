@@ -10,6 +10,7 @@
 import { DEFAULT_LOGO } from "@/lib/brand";
 import type { SiteSettings } from "@/lib/content/site";
 import { DEFAULT_MAINTENANCE_SETTINGS } from "@/lib/maintenance";
+import { DEFAULT_WORK_SETTINGS } from "@/lib/work";
 import { DEFAULT_LIVE_CONFIG } from "@/lib/museum/live/config";
 import { DEFAULT_MUSEUM_SETTINGS } from "@/lib/museum/settings";
 
@@ -151,6 +152,10 @@ export const builtInSite: SiteSettings = {
   // Admin → Maintenance (v1.4). The site is up; switching this on puts the
   // maintenance page in front of every public page, or only the ones listed.
   maintenance: DEFAULT_MAINTENANCE_SETTINGS,
+
+  // Admin → Work cards (v1.7): kalamari.arts and scriptovernovel.music start
+  // with the recorded walks through their sites (public/videos/).
+  work: DEFAULT_WORK_SETTINGS,
 };
 
 /**

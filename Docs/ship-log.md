@@ -8,6 +8,17 @@ Fields, as Admin → Ship log names them: **Product** (none: these are horyezon.
 
 ---
 
+## v1.7 — The products, in motion
+
+- **Product:** none · **Version:** v1.7 · **Shipped:** 2026-12-06 · **Category:** Work · **Published:** off
+- **Title:** See Kalamari and ScriptOverNovel in motion
+
+**Body:**
+
+> The cards in "Products I've designed, built and run" can now play a short clip of each product. Kalamari's and ScriptOverNovel's walk through their live sites while the card is on screen: muted, looping, with a button to pause. The other cards got a fresh look: the ring art in each product's own colours, with its newest version.
+
+---
+
 ## v1.6 — The products' own maintenance, and their current versions
 
 - **Product:** none · **Version:** v1.6 · **Shipped:** 2026-12-06 · **Category:** Status · **Published:** off

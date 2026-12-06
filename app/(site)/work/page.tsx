@@ -4,7 +4,7 @@
 import type { Metadata } from "next";
 import { ProjectFilter } from "@/components/projects/ProjectFilter";
 import { PageHeader } from "@/components/ui/Section";
-import { getProjects } from "@/lib/content";
+import { getProjects, getSiteSettings } from "@/lib/content";
 
 export const revalidate = 300;
 
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default async function WorkPage() {
-  const projects = await getProjects();
+  const [projects, settings] = await Promise.all([getProjects(), getSiteSettings()]);
   return (
     <>
       <PageHeader
@@ -24,7 +24,7 @@ export default async function WorkPage() {
         lede="Live platforms, a SaaS in the making, an engine and a plan. Each has a case study: what it does, how it's built, and what shipped when."
       />
       <div className="container-page py-12 sm:py-16">
-        <ProjectFilter projects={projects} />
+        <ProjectFilter projects={projects} cards={settings.work.cards} />
       </div>
     </>
   );

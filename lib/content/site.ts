@@ -22,6 +22,7 @@ import { HERO_CURSORS, HERO_EFFECTS } from "@/lib/hero";
 import { builtInSite, renamedDefaults, type RenamedDefault } from "@/content/site";
 import { ICON_NAMES } from "@/lib/icons";
 import { MAX_MAINTENANCE_MESSAGE_LENGTH, sanitizeMaintenancePages, type MaintenanceSettings } from "@/lib/maintenance";
+import { WORK_NAME_MAX, WORK_VERSION_MAX, completeWorkCards, isMediaAddress, type WorkSettings } from "@/lib/work";
 import {
   LIVE_CAP_MAX,
   LIVE_CAP_MIN,
@@ -353,6 +354,30 @@ const maintenanceSchema: z.ZodType<MaintenanceSettings> = z.object({
   pages: z.array(z.string().max(40)).max(40).transform(sanitizeMaintenancePages),
 });
 
+/**
+ * The work cards' looks (Admin → Work cards, v1.7): WorkCardStyle in
+ * lib/work.ts, by project slug. Input `unknown`: the styles are completed
+ * (completeWorkCards) before they're checked.
+ */
+const media = z.string().trim().max(500).refine(isMediaAddress, "Use a file of this site (/videos/…) or an https:// address.").nullable();
+const workSchema: z.ZodType<WorkSettings, z.ZodTypeDef, unknown> = z.object({
+  cards: z.preprocess(
+    completeWorkCards,
+    z
+      .record(
+        z.string().regex(/^[a-z0-9][a-z0-9-]{0,79}$/),
+        z.object({
+          video: media,
+          poster: media,
+          rings: z.tuple([hexColor.nullable(), hexColor.nullable(), hexColor.nullable()]),
+          name: z.string().trim().min(1).max(WORK_NAME_MAX).nullable(),
+          version: z.string().trim().min(1).max(WORK_VERSION_MAX).nullable(),
+        })
+      )
+      .refine((cards) => Object.keys(cards).length <= 60, "Too many cards.")
+  ),
+});
+
 const sections = {
   brand: brandSchema,
   person: personSchema,
@@ -368,6 +393,7 @@ const sections = {
   live: liveSchema,
   museum: museumSchema,
   maintenance: maintenanceSchema,
+  work: workSchema,
 } as const;
 
 /**
