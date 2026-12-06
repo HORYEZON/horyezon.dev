@@ -20,12 +20,9 @@ import type { SiteSettings } from "@/lib/content/site";
 import type { Project } from "@/lib/content/types";
 import { env, features } from "@/lib/env";
 import type { StatusReport } from "@/lib/status/types";
-import { ALL_PAGES, visibleNav } from "@/lib/site-nav";
+import { ALL_PAGES, HORYEZON_FACEBOOK, visibleNav } from "@/lib/site-nav";
 import { AvailabilityBadge } from "./AvailabilityBadge";
 import { VisitorCount } from "./VisitorCount";
-
-/** Horyezon Indie Solutions Inc.'s Facebook page (the same link as kalamari.arts' footer). */
-const HORYEZON_FACEBOOK = "https://www.facebook.com/horyezon.dev/";
 
 function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
   return (

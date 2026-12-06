@@ -2,7 +2,7 @@
 
 A click-by-click guide to the site and its admin, written for people with no coding knowledge. It grows with each build phase.
 
-> **Status:** v1.3 (the Museum Room has its tools: a map into kalamari.arts' and scriptovernovel.music's museums, filters, light, photos, jump and more; v1.2 brought other visitors, chat, "My character" and a landscape mode for phones; v1.1 made the assistant **Ask Rye** and your title **Software Full-Stack AI Engineer**). Everything in this guide works: the public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Rye, the live status page, the Logo Studio, the Entrance, the Gear page, the Release Notes hub (with pages and dates), the Hero, the Marquee, the visitor count, the installable app and Merch. What's left to set up is listed in the README ("Going live").
+> **Status:** v1.4 (a bolder logo that spins when pointed at, each place's own thickness and glow with **Apply to all places**, and **maintenance mode** for horyezon.dev itself; v1.3 gave the Museum Room its tools: a map into kalamari.arts' and scriptovernovel.music's museums, filters, light, photos, jump and more; v1.2 brought other visitors, chat, "My character" and a landscape mode for phones; v1.1 made the assistant **Ask Rye** and your title **Software Full-Stack AI Engineer**). Everything in this guide works: the public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Rye, the live status page, the Logo Studio, the Entrance, the Gear page, the Release Notes hub (with pages and dates), the Hero, the Marquee, the visitor count, the installable app and Merch. What's left to set up is listed in the README ("Going live").
 
 ---
 
@@ -274,14 +274,19 @@ Admin → **Ask Rye** (under Visitors).
 
 Admin → **Logo** (under Site). The ring is two rings, and each can turn on its own.
 
-- **Outer ring / Inner ring:** pick a **Colour** (the square opens a colour picker, or type a code like `#7AD6FA`). Slide **Speed** left for still, right for faster ("one turn every 60s" tells you the speed). Choose **Clockwise** or **Counter-clockwise**. Slide **Thickness** for a thinner or bolder band (1× is the original); the logo keeps its size.
-- **Glow:** a soft light around the rings, from none to strong.
-- **Movement by place:** one row each for the home page's big logo, the site header, the site footer, the admin sidebar and the Museum Room. Choose **Still**, **Always** (it turns by itself) or **On hover** (it turns while someone points at it or its link), and slide **speed** (1× is the rings' own speed, 2× twice as fast). Point at the sample on the left of a row to try it before saving. Visitors whose device asks for less motion always see it still.
+- **Outer ring / Inner ring:** pick a **Colour** (the square opens a colour picker, or type a code like `#7AD6FA`). Slide **Speed** left for still, right for faster ("one turn every 60s" tells you the speed). Choose **Clockwise** or **Counter-clockwise**. Slide **Thickness** for a thinner or bolder band (1× is the original hairline, 2× the default since v1.4, up to 3.5×); the logo keeps its size.
+- **Glow:** a soft light around the rings, from none to strong. Every place uses it unless it has a glow of its own (below).
+- **By place:** one row each for the home page's big logo, the site header, the site footer, the admin sidebar, the Museum Room and the **Maintenance page**. In each row:
+  - **Moves:** **Still**, **Always** (it turns by itself) or **On hover** (it spins while someone points at it or its link; the Museum Room and the Maintenance page offer Still or Always, since nothing there is pointed at). Slide **speed** (1× is the rings' own speed, 15× a turn in 4 seconds; the label says how long a turn takes).
+  - **Thickness:** **Same as the rings**, or **Own** and slide it, to make that place bolder or thinner than the rest.
+  - **Glow:** **Same as the logo**, or **Own** and slide it. The Maintenance page has its own glow (80%) by default.
+  - **Apply to all places:** gives every place this row's movement, speed, thickness and glow at once (a place that can't be pointed at gets Always instead of On hover). Then Save.
+  - Point at the sample on the left of a row to try it before saving. Visitors whose device asks for less motion always see it still.
 - **Icons:** the background and shape of the browser-tab icon and the phone's home-screen icon. **Generate** cycles through backgrounds that keep both rings easy to see; the small squares under it are the same suggestions.
 - **Preview:** shows your changes before saving, on a dark page, a light page, or as the icon, with the real icon sizes underneath.
-- **Actual preview** (below everything): the logo where visitors will see it, before you save. Pick **Site header**, **Home page**, **Footer** or **Admin sidebar** (with **dark** / **light**), **Browser tab**, **Phone** (the home-screen icon), **Share card** (the picture a link shows in chats), or **Museum Room** (the real 3D room, looking up at its ceiling ring). Point at a logo there to try "On hover".
+- **Actual preview** (below everything): the logo where visitors will see it, before you save. Pick **Site header**, **Home page**, **Footer**, **Admin sidebar** or **Maintenance page** (with **dark** / **light**), **Browser tab**, **Phone** (the home-screen icon), **Share card** (the picture a link shows in chats), or **Museum Room** (the real 3D room, looking up at its ceiling ring). Point at a logo there to try "On hover".
 - **Download:** pick a size (512 to 2048 px) and a background (transparent or the icon background), then **PNG**, **SVG**, or **Turning SVG** (it keeps turning when opened in a browser). Downloads use what's on screen, saved or not.
-- Press **Save**. The site, the browser-tab icon, the app icons and the share pictures change right away. Browsers keep an old tab icon for a while (a hard refresh shows the new one), and a phone keeps the icon it installed until the app is added again. **Original** puts back the original logo (then Save).
+- Press **Save**. The site, the browser-tab icon, the app icons and the share pictures change right away. Browsers keep an old tab icon for a while (a hard refresh shows the new one), and a phone keeps the icon it installed until the app is added again. **Defaults** puts back the built-in look: white and sky, 2× thick, the small logos spinning on hover (then Save).
 
 ### 2.8 Hero
 
@@ -363,3 +368,17 @@ Admin → **Museum Room** (under Site), since v1.3: the room's General Settings.
 The map's rooms come from kalamari.arts and scriptovernovel.music themselves: a room their owner opens or closes shows up or disappears here within about five minutes.
 
 **The footer's hidden door:** the word **portfolio** in the site's footer opens the admin (the sign-in page for anyone else), as "Calamares" does on kalamari.arts. The **© 2026 Horyezon Indie Solutions Inc.** line opens the Facebook page.
+
+### 2.14 Maintenance
+
+Admin → **Maintenance** (under Site), since v1.4: take horyezon.dev offline while you work on it. The admin keeps working the whole time, so you can always come back here and switch it off.
+
+1. **Take the whole site offline:** every public page shows the maintenance page instead: the Horyezon ring turning by itself and glowing, "We'll be right back", and your message.
+2. **Or only some pages:** switch each page **offline** one by one (Home, Work, Museum Room, Arcade, Ship log, About, Gear, Merch, Status, Contact), or **All offline** / **All online**. Visitors to those pages see the maintenance page in the page's place, with the header and footer still there, and the rest of the site stays up. (While the whole site is offline, these wait.)
+3. **Message:** what visitors read. Leave it blank for "I'm making a few improvements behind the scenes. Please check back shortly."
+4. **Preview:** the page itself, in **Dark** or **Light**, with your message.
+5. Press the button at the bottom. It says what it will do: **Take the site offline**, **Take 2 pages offline**, or **Save**. The public site changes right away. **Discard** puts back what's saved.
+
+While something is offline, a yellow **Under maintenance** note at the top of this page says what. To bring everything back, switch it off (or **All online**) and Save.
+
+How the ring on the maintenance page turns and glows is set in **Admin → Logo → By place → Maintenance page**. Its quiet **portfolio** link leads into the admin, like the footer's.

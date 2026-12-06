@@ -115,13 +115,20 @@ An AI assistant that answers visitors' questions about Ryan, the products and wo
 
 **Logo Studio** (Admin → Logo, v0.9)
 
-- **Two rings:** the white outer band and the sky inner band turn on their own (by default against each other: 60 s clockwise, 45 s the other way). Each ring's colour, speed (or still), direction and **thickness** (0.4–2.5×; the logo's outer edge never moves) are set in the admin, with a glow. Reduced motion always wins.
-- **Movement by place** (v0.9.1): the home page's big logo, the site header, the footer, the admin sidebar and the Museum Room each move their own way: **still**, **always** (by itself) or **on hover** (while the logo or its link is pointed at or keyboard-focused), at their own speed (0.25–4×). By default the big logo and the museum turn by themselves, and the small logos give a quick turn on hover.
-- **No props, no JavaScript:** the settings become CSS custom properties plus one rule per place in `<head>` (`lib/brand.ts` → `logoStyleTag`), and the turning is CSS. Thickness is drawn by scaling each band to its new radius. A ring too pale for the light theme takes the theme's ink there automatically.
+- **Two rings:** the white outer band and the sky inner band turn on their own (by default against each other: 60 s clockwise, 45 s the other way). Each ring's colour, speed (or still), direction and **thickness** (0.4–3.5×; the logo's outer edge never moves) are set in the admin, with a glow. Reduced motion always wins. Since v1.4 the bands ship at **2×** the original hairline.
+- **By place** (v0.9.1, v1.4): the home page's big logo, the site header, the footer, the admin sidebar, the Museum Room and the **maintenance page** each move their own way: **still**, **always** (by itself) or **on hover** (while the logo or its link is pointed at or keyboard-focused), at their own speed (0.25–30×). Each can also have **its own thickness and glow**, or take the shared ones, and **Apply to all places** gives every place one place's settings. By default the big logo and the museum turn by themselves, the small logos spin on hover like the Museum Room's ceiling (a turn in 4 s and 3 s, the rings against each other), and the maintenance page's ring turns and glows.
+- **No props, no JavaScript:** the settings become CSS custom properties plus one rule per place in `<head>` (`lib/brand.ts` → `logoStyleTag`), and the turning is CSS. Thickness is drawn by scaling each band to its new radius; a place's own thickness or glow is the same custom properties set on its logos. A ring too pale for the light theme takes the theme's ink there automatically.
+- **Changed defaults reach the live site:** a stored value that is still an old default follows the new one (`renamedDefaults` in `content/site.ts`, words and, since v1.4, numbers), so the thicker rings and quicker hover showed without anyone saving.
 - **Icons follow the logo:** `/icon` (the tab), `/favicon.ico` (16/32/48 in one .ico), `/apple-icon`, the manifest's `/icons/*.png` (one of them maskable) and the share cards are drawn at request time with next/og (`lib/brand-image.tsx`), redrawn when the logo is saved. The Museum Room's ceiling ring turns the same way, in the same colours.
 - **Icon background and shape:** any colour, with **Generate** cycling through backgrounds that keep both rings readable (WCAG contrast ≥ 3, `lib/color.ts`); rounded, circle or square.
 - **Downloads:** PNG (512 / 1024 / 2048, transparent or on the icon background), SVG, and a turning SVG, made in the browser from the same drawing.
-- **Actual preview** (v0.9.2): the logo where visitors meet it, with the unsaved settings: the site header, the home page, the footer, the admin sidebar (each in dark or light), a browser tab, a phone's home screen, the share card, and the real 3D Museum Room looking up at its ceiling ring (three.js loads only when that view opens).
+- **Actual preview** (v0.9.2): the logo where visitors meet it, with the unsaved settings: the site header, the home page, the footer, the admin sidebar, the maintenance page (v1.4; each in dark or light), a browser tab, a phone's home screen, the share card, and the real 3D Museum Room looking up at its ceiling ring (three.js loads only when that view opens).
+
+**Maintenance mode** (Admin → Maintenance, v1.4)
+
+- **The whole site, or some pages:** one switch puts the maintenance page in front of every public page; or switch pages off one by one (Home, Work, Museum Room, Arcade, Ship log, About, Gear, Merch, Status, Contact; **All offline** / **All online**), and visitors to those see it in the page's place with the header and footer still around it. Laid out like kalamari.arts' Settings → Maintenance Mode (also scriptovernovel.music's and KStudio's), from whose `lib/maintenance.ts` this was ported.
+- **The page:** the Horyezon ring turning by itself and glowing, a soft halo breathing behind it (as strong as its glow), "We'll be right back", the message (or the default), and the footer's quiet **portfolio** link into the admin and the © link to Facebook. How the ring turns and glows is Admin → Logo's (the "Maintenance page" place), with a preview in both admin pages.
+- **The admin never goes down with it:** the check lives in `app/(site)/layout.tsx`, and `/admin` and `/api` are outside that layout. Saving refreshes every public page at once. While the site or the home page is offline the Entrance stays away.
 
 **The Entrance** (Admin → Entrance, v0.10)
 
@@ -141,7 +148,8 @@ An AI assistant that answers visitors' questions about Ryan, the products and wo
 | Arcade scores | Every verified score: rename a player, or delete a score (v0.6) |
 | Ask Rye | Is it connected and showing; its mode (AI, saved answers only, off), name, greeting, notes for the AI, model (with **Test this model**), daily cap and how long to keep chats; the saved answers; the last 14 days of use; recent conversations (v0.7) |
 | Settings | You (name, title, pitch, bio, photo, résumé PDF), brand, availability, social links, SEO, home sections, and switches for the Museum Room, Arcade, Ask Rye and Status. It saves only its own sections (`PATCH`), so it never overwrites Ask Rye's |
-| Logo | The two rings' colours, speeds, directions and thickness, the glow, how the logo moves in each place (still / always / on hover, with its speed), the icon background and shape, a live preview, the actual preview, and downloads (v0.9–v0.9.2) |
+| Logo | The two rings' colours, speeds, directions and thickness, the glow, each place's logo (still / always / on hover with its speed; its own thickness and glow; **Apply to all places**), the icon background and shape, a live preview, the actual preview, and downloads (v0.9–v1.4) |
+| Maintenance | The whole site offline, or some pages; the message; a preview of the page (v1.4) |
 | Entrance | Off, the Splash, or the 3D foyer; how often; the transition; the words; Preview (v0.10) |
 | System | Live checks (database ping, R2 bucket, AI, email, cron, site URL), which variables are set (names only), and the running build |
 | Trash | Everything deleted, to restore or delete for good |
@@ -282,7 +290,8 @@ components/
                       AdminConfirmModal (ported from kalamari), inbox, settings, Ask Rye's settings, trash
   assistant/          the Ask Rye button (AskRyeLauncher) and its chat panel (AskRyePanel, loaded on first open)
   brand/              the logo
-  site/               header, footer, command palette, theme toggle, MarqueeBar (ported from kalamari), VisitorCount
+  site/               header, footer, command palette, theme toggle, MarqueeBar (ported from kalamari), VisitorCount,
+                      MaintenancePage + MaintenanceGate (maintenance mode; the gate ported from kalamari)
   status/             the status page's parts: a target's state, the overall line, uptime bars
   entrance/           the Entrance: the overlay, the foyer (the museum scene, one door), the transitions
   ui/                 primitives: Button, Badge/Chip, Section, Markdown, Icon, DatePicker + CalendarPanel
@@ -321,6 +330,7 @@ lib/
   cache-tags.ts       data-cache tags (reads tag, writes revalidate)
   contact.ts          contact form schema, shared by the form and the API
   entrance.ts         whether the Entrance shows (the <head> script), and remembering it
+  maintenance.ts      maintenance mode: its settings, the pages it can take offline, which page an address is (ported from kalamari)
   content/            reading content: types, cached getters, DB → type mappers, site settings
   db.ts               the Prisma client (or null), withFallback(), requireDb()
   env.ts              the only reader of process.env: `env` + `features`
@@ -332,7 +342,7 @@ lib/
   rate-limit.ts       in-memory rate limiter
   security/csp.ts     the Content-Security-Policy, with why each source is allowed
   status/             status checks: what to check, one check, uptime math, history, getStatus()
-  site-nav.ts         the navigation, in one list
+  site-nav.ts         the navigation, in one list (and the Facebook page the © lines link to)
 prisma/               schema.prisma and seed.ts
 scripts/              one-off tools (icon generator)
 tests/                test helpers

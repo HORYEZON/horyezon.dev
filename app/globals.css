@@ -150,6 +150,27 @@
 }
 
 /*
+ * The maintenance page's halo (components/site/MaintenancePage.tsx, v1.4): a
+ * soft light in the inner ring's colour behind the turning logo, breathing
+ * slowly. Its wrapper's opacity is the ring's glow there (Admin → Logo).
+ */
+.maintenance-halo {
+  background: radial-gradient(circle, color-mix(in srgb, var(--logo-inner, #7ad6fa) 55%, transparent) 0%, transparent 66%);
+  animation: maintenance-breathe 4.5s ease-in-out infinite;
+}
+@keyframes maintenance-breathe {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(1.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(2.1);
+  }
+}
+
+/*
  * The Arcade's preview reels (components/games/GamePreviewReel.tsx): 6-second
  * loops whose last frame is the settled scene, so reduced motion (which runs
  * each animation once, instantly) shows that. `reel-hover-only` reels wait

@@ -2,8 +2,11 @@
  * components/admin/LogoStudio.tsx — Admin → Logo.
  *
  * Edits the "logo" section of the site settings: each ring's colour, speed,
- * direction and thickness, the glow, how the logo moves in each place (still,
- * always, or on hover, at its own speed), and the icon background and shape.
+ * direction and thickness, the glow, each place's logo (how it moves: still,
+ * always, or on hover, at its own speed; and, since v1.4, a thickness or glow
+ * of its own, or the same as everywhere), and the icon background and shape.
+ * "Apply to all places" (v1.4, the owner's "set as one or global all") gives
+ * every place one place's settings.
  * Everything inside the studio uses the real <Logo> with the same CSS the
  * site gets (lib/brand.ts → logoCssVars / logoPlaceCss), scoped to the
  * studio, so what you see before saving is what ships.
@@ -17,13 +20,29 @@
  */
 "use client";
 
-import { Download, RotateCcw, RotateCw, Save, Shuffle, Undo2 } from "lucide-react";
+import { CopyCheck, Download, RotateCcw, RotateCw, Save, Shuffle, Undo2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/Button";
 import { AdminApiError, adminApi } from "@/lib/admin/client";
-import { DEFAULT_LOGO, LOGO_PLACES, LOGO_PLACE_LABELS, logoCssVars, logoPlaceCss, ringSvg, type LogoPlace, type LogoStyle, type PlaceMotion, type RingStyle } from "@/lib/brand";
+import {
+  DEFAULT_LOGO,
+  HOVERLESS_PLACES,
+  LOGO_PLACES,
+  LOGO_PLACE_LABELS,
+  PLACE_SPEEDS,
+  THICKNESS_MAX,
+  THICKNESS_MIN,
+  applyPlaceToAll,
+  logoCssVars,
+  logoPlaceCss,
+  ringSvg,
+  type LogoPlace,
+  type LogoStyle,
+  type PlaceStyle,
+  type RingStyle,
+} from "@/lib/brand";
 import { suggestBackgrounds } from "@/lib/color";
 import { cn } from "@/lib/utils";
 import { AdminSelect } from "./AdminSelect";
@@ -135,13 +154,13 @@ function RingControls({ name, ring, onChange, disabled }: { name: "outer" | "inn
         <div>
           <label htmlFor={`${name}-thickness`} className="mb-1.5 flex justify-between text-sm font-medium">
             <span>Thickness</span>
-            <span className="font-mono text-xs text-subtle">{ring.thickness === 1 ? "1× (original)" : `${ring.thickness}×`}</span>
+            <span className="font-mono text-xs text-subtle">{ring.thickness === 1 ? "1× (the original hairline)" : `${ring.thickness}×`}</span>
           </label>
           <input
             id={`${name}-thickness`}
             type="range"
-            min={0.4}
-            max={2.5}
+            min={THICKNESS_MIN}
+            max={THICKNESS_MAX}
             step={0.05}
             disabled={disabled}
             value={ring.thickness}
@@ -154,38 +173,175 @@ function RingControls({ name, ring, onChange, disabled }: { name: "outer" | "inn
   );
 }
 
-/** How the logo moves in one place, with a sample to point at. */
-function PlaceRow({ place, motion, onChange, disabled }: { place: LogoPlace; motion: PlaceMotion; onChange: (motion: PlaceMotion) => void; disabled: boolean }) {
-  // A ceiling can't be pointed at: the Museum Room offers still or always.
-  const triggers: Array<{ value: PlaceMotion["trigger"]; label: string }> =
-    place === "museum"
-      ? [{ value: "still", label: "Still" }, { value: "always", label: "Always" }]
-      : [{ value: "still", label: "Still" }, { value: "always", label: "Always" }, { value: "hover", label: "On hover" }];
+/** A ring's turn at a place's speed, for the speed label: "4s a turn". */
+function turnLabel(seconds: number, speed: number): string {
+  if (!seconds) return "rings still";
+  const t = seconds / speed;
+  return `${t < 10 ? Number(t.toFixed(1)) : Math.round(t)}s a turn`;
+}
+
+/** The step of PLACE_SPEEDS nearest `speed`, for the speed slider. */
+const speedIndex = (speed: number) => PLACE_SPEEDS.reduce((best, step, i) => (Math.abs(step - speed) < Math.abs(PLACE_SPEEDS[best] - speed) ? i : best), 0);
+
+/** One line of a place's settings: a caption, then its controls. */
+function PlaceLine({ caption, children }: { caption: string; children: React.ReactNode }) {
   return (
-    <li className="grid items-center gap-3 py-4 sm:grid-cols-[3.5rem_1fr]">
+    <div className="grid gap-x-4 gap-y-1.5 sm:grid-cols-[5rem_1fr] sm:items-center">
+      <span className="text-xs text-muted">{caption}</span>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">{children}</div>
+    </div>
+  );
+}
+
+/** A setting a place can take from everywhere ("Same as …") or have its own of. */
+function OwnValue({
+  label,
+  sameLabel,
+  sameText,
+  value,
+  fallback,
+  min,
+  max,
+  step,
+  format,
+  onChange,
+  disabled,
+}: {
+  label: string;
+  sameLabel: string;
+  /** What "same" amounts to right now, shown while the place has none of its own. */
+  sameText: string;
+  value: number | null;
+  /** Where the slider starts when "Own" is picked: what the place had. */
+  fallback: number;
+  min: number;
+  max: number;
+  step: number;
+  format: (value: number) => string;
+  onChange: (value: number | null) => void;
+  disabled: boolean;
+}) {
+  const own = value !== null;
+  return (
+    <>
+      <Segmented
+        label={label}
+        value={own ? "own" : "same"}
+        disabled={disabled}
+        onChange={(choice) => onChange(choice === "own" ? fallback : null)}
+        options={[
+          { value: "same", label: sameLabel },
+          { value: "own", label: "Own" },
+        ]}
+      />
+      <label className={cn("flex min-w-[12rem] flex-1 items-center gap-3 text-xs text-subtle", !own && "opacity-50")}>
+        <span className="w-32 shrink-0 font-mono">{own ? format(value) : sameText}</span>
+        <input
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={value ?? fallback}
+          disabled={disabled || !own}
+          onChange={(e) => onChange(Number(e.target.value))}
+          className="w-full accent-[rgb(var(--accent))]"
+          aria-label={label}
+        />
+      </label>
+    </>
+  );
+}
+
+const glowText = (glow: number) => (glow ? `${Math.round(glow * 100)}%` : "none");
+
+/** One place's logo: how it moves, its thickness and glow, a sample to point at, and "apply to all". */
+function PlaceRow({
+  place,
+  style,
+  logo,
+  onChange,
+  onApplyAll,
+  disabled,
+}: {
+  place: LogoPlace;
+  style: PlaceStyle;
+  logo: LogoStyle;
+  onChange: (style: PlaceStyle) => void;
+  onApplyAll: () => void;
+  disabled: boolean;
+}) {
+  const label = LOGO_PLACE_LABELS[place];
+  // A ceiling or a page with nothing else on it can't be pointed at: still or always.
+  const hoverless = HOVERLESS_PLACES.includes(place);
+  const triggers: Array<{ value: PlaceStyle["trigger"]; label: string }> = hoverless
+    ? [{ value: "still", label: "Still" }, { value: "always", label: "Always" }]
+    : [{ value: "still", label: "Still" }, { value: "always", label: "Always" }, { value: "hover", label: "On hover" }];
+  const turn = turnLabel(logo.outer.seconds || logo.inner.seconds, style.speed);
+  const ringsThickness = logo.outer.thickness === logo.inner.thickness ? `${logo.outer.thickness}×` : `${logo.outer.thickness}× / ${logo.inner.thickness}×`;
+  return (
+    <li className="grid items-start gap-3 py-5 sm:grid-cols-[3.5rem_1fr]">
       {/* The sample sits in a button, like the real logos sit in links, so "on hover" can be tried here. */}
-      <button type="button" className="flex size-14 items-center justify-center rounded-xl border bg-bg" aria-label={`Sample: ${LOGO_PLACE_LABELS[place]}`}>
-        <Logo size={place === "hero" || place === "museum" ? 40 : 28} place={place} />
+      <button type="button" className="flex size-14 items-center justify-center rounded-xl border bg-bg" aria-label={`Sample: ${label}`}>
+        <Logo size={place === "hero" || place === "museum" || place === "maintenance" ? 40 : 28} place={place} />
       </button>
-      <div className="min-w-0 space-y-2.5">
-        <p className="text-sm font-medium">{LOGO_PLACE_LABELS[place]}</p>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Segmented label={`${LOGO_PLACE_LABELS[place]}: how it moves`} value={place === "museum" && motion.trigger === "hover" ? "always" : motion.trigger} disabled={disabled} onChange={(trigger) => onChange({ ...motion, trigger })} options={triggers} />
-          <label className={cn("flex min-w-[12rem] flex-1 items-center gap-3 text-xs text-subtle", motion.trigger === "still" && "opacity-50")}>
-            <span className="w-16 shrink-0 font-mono">speed {motion.speed}×</span>
+      <div className="min-w-0 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm font-medium">{label}</p>
+          <Button size="sm" variant="ghost" disabled={disabled} onClick={onApplyAll} title="Give every place this one's movement, speed, thickness and glow">
+            <CopyCheck size={14} aria-hidden="true" /> Apply to all places
+          </Button>
+        </div>
+        <PlaceLine caption="Moves">
+          <Segmented label={`${label}: how it moves`} value={hoverless && style.trigger === "hover" ? "always" : style.trigger} disabled={disabled} onChange={(trigger) => onChange({ ...style, trigger })} options={triggers} />
+          <label className={cn("flex min-w-[12rem] flex-1 items-center gap-3 text-xs text-subtle", style.trigger === "still" && "opacity-50")}>
+            <span className="w-32 shrink-0 font-mono" title="How long a turn of the outer ring takes here">
+              {style.speed}× · {turn}
+            </span>
+            {/* Steps rather than a straight line: 0.25× to 30× with room at both ends. */}
             <input
               type="range"
-              min={0.25}
-              max={4}
-              step={0.25}
-              value={motion.speed}
-              disabled={disabled || motion.trigger === "still"}
-              onChange={(e) => onChange({ ...motion, speed: Number(e.target.value) })}
+              min={0}
+              max={PLACE_SPEEDS.length - 1}
+              step={1}
+              value={speedIndex(style.speed)}
+              disabled={disabled || style.trigger === "still"}
+              onChange={(e) => onChange({ ...style, speed: PLACE_SPEEDS[Number(e.target.value)] })}
               className="w-full accent-[rgb(var(--accent))]"
-              aria-label={`${LOGO_PLACE_LABELS[place]}: speed`}
+              aria-label={`${label}: speed`}
+              aria-valuetext={`${style.speed} times the rings' speed, ${turn}`}
             />
           </label>
-        </div>
+        </PlaceLine>
+        <PlaceLine caption="Thickness">
+          <OwnValue
+            label={`${label}: thickness`}
+            sameLabel="Same as the rings"
+            sameText={ringsThickness}
+            value={style.thickness}
+            fallback={logo.outer.thickness}
+            min={THICKNESS_MIN}
+            max={THICKNESS_MAX}
+            step={0.05}
+            format={(value) => `${value}×`}
+            disabled={disabled}
+            onChange={(thickness) => onChange({ ...style, thickness })}
+          />
+        </PlaceLine>
+        <PlaceLine caption="Glow">
+          <OwnValue
+            label={`${label}: glow`}
+            sameLabel="Same as the logo"
+            sameText={glowText(logo.glow)}
+            value={style.glow}
+            fallback={logo.glow}
+            min={0}
+            max={1}
+            step={0.05}
+            format={glowText}
+            disabled={disabled}
+            onChange={(glow) => onChange({ ...style, glow })}
+          />
+        </PlaceLine>
       </div>
     </li>
   );
@@ -254,7 +410,7 @@ export function LogoStudio({ initial, readOnly, site }: { initial: LogoStyle; re
   return (
     <div className="logo-studio pb-28">
       {/* The unsaved settings, for every logo inside the studio (the saved ones apply everywhere else). */}
-      <style>{`.logo-studio{${vars.light}}.dark .logo-studio,.logo-studio .dark{${vars.dark}}.logo-studio .light{--logo-outer:${vars.light.match(/--logo-outer:([^;]+)/)?.[1]};--logo-inner:${vars.light.match(/--logo-inner:([^;]+)/)?.[1]}}${logoPlaceCss(logo, ".logo-studio ")}`}</style>
+      <style>{`.logo-studio{${vars.light}}.dark .logo-studio,.logo-studio .dark{${vars.dark}}.logo-studio .light{${vars.lightColors}}${logoPlaceCss(logo, ".logo-studio ")}`}</style>
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <div className="space-y-6">
           <RingControls name="outer" ring={logo.outer} disabled={readOnly} onChange={(outer) => update({ outer })} />
@@ -270,19 +426,31 @@ export function LogoStudio({ initial, readOnly, site }: { initial: LogoStyle; re
                   <span className="font-mono text-xs text-subtle">{logo.glow ? `${Math.round(logo.glow * 100)}%` : "none"}</span>
                 </label>
                 <input id="logo-glow" type="range" min={0} max={1} step={0.05} value={logo.glow} disabled={readOnly} onChange={(e) => update({ glow: Number(e.target.value) })} className="w-full accent-[rgb(var(--accent))]" />
+                <p className="mt-1 text-xs text-subtle">Every place glows this much, unless it has a glow of its own (By place, below).</p>
               </div>
             </div>
           </fieldset>
 
           <fieldset className="rounded-2xl border bg-panel/40 p-5">
-            <legend className="sr-only">Movement by place</legend>
-            <h2 className="kicker">Movement by place</h2>
+            <legend className="sr-only">By place</legend>
+            <h2 className="kicker">By place</h2>
             <p className="mt-1 text-xs text-subtle">
-              <strong className="font-medium text-muted">Always</strong> turns by itself; <strong className="font-medium text-muted">On hover</strong> turns while the logo (or its link) is pointed at. Speed multiplies the rings&apos; own speeds. Point at a sample to try it. Visitors who ask their device for reduced motion always see it still.
+              How the logo moves in each place, and, if you like, a thickness or glow of its own there. <strong className="font-medium text-muted">Always</strong> turns by itself; <strong className="font-medium text-muted">On hover</strong> spins while the logo (or its link) is pointed at. Speed multiplies the rings&apos; own speeds. <strong className="font-medium text-muted">Apply to all places</strong> gives every place one place&apos;s settings. Point at a sample to try it. Visitors who ask their device for reduced motion always see it still.
             </p>
             <ul className="mt-2 divide-y">
               {LOGO_PLACES.map((place) => (
-                <PlaceRow key={place} place={place} motion={logo.places[place]} disabled={readOnly} onChange={(motion) => update({ places: { ...logo.places, [place]: motion } })} />
+                <PlaceRow
+                  key={place}
+                  place={place}
+                  style={logo.places[place]}
+                  logo={logo}
+                  disabled={readOnly}
+                  onChange={(style) => update({ places: { ...logo.places, [place]: style } })}
+                  onApplyAll={() => {
+                    update({ places: applyPlaceToAll(logo.places, place) });
+                    toast.success(`“${LOGO_PLACE_LABELS[place].replace(/ \(.*\)$/, "")}” settings now apply to every place. Save to keep them.`);
+                  }}
+                />
               ))}
             </ul>
           </fieldset>
@@ -396,8 +564,8 @@ export function LogoStudio({ initial, readOnly, site }: { initial: LogoStyle; re
           <span className="font-mono text-xs text-subtle" aria-live="polite">
             {readOnly ? "Read-only until the database is connected" : dirty ? "● Unsaved changes" : "All changes saved"}
           </span>
-          <Button variant="ghost" className="ml-auto" disabled={readOnly} onClick={() => update(DEFAULT_LOGO)}>
-            <Undo2 size={15} aria-hidden="true" /> Original
+          <Button variant="ghost" className="ml-auto" disabled={readOnly} onClick={() => update(DEFAULT_LOGO)} title="The built-in look: white and sky, 2× thick, the small logos spinning on hover">
+            <Undo2 size={15} aria-hidden="true" /> Defaults
           </Button>
           <Button disabled={readOnly || saving || !dirty} onClick={save}>
             <Save size={15} aria-hidden="true" /> {saving ? "Saving…" : "Save"}
