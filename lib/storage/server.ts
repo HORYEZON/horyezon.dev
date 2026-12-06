@@ -15,6 +15,7 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { HttpError } from "@/lib/http";
 import { IMMUTABLE_CACHE } from "./cache";
+import { VIDEO_MAX_BYTES } from "@/lib/work";
 import { createPresignedPut, publicUrl } from "./r2";
 
 /** What may be uploaded. No SVG: it can carry scripts. */
@@ -25,13 +26,16 @@ const TYPES: Record<string, { ext: string; maxBytes: number }> = {
   "image/gif": { ext: "gif", maxBytes: 8 * 1024 * 1024 },
   "image/avif": { ext: "avif", maxBytes: 8 * 1024 * 1024 },
   "application/pdf": { ext: "pdf", maxBytes: 10 * 1024 * 1024 },
+  // Work cards' clips (v1.7): a minute at most (the browser checks the length before it asks).
+  "video/mp4": { ext: "mp4", maxBytes: VIDEO_MAX_BYTES },
+  "video/webm": { ext: "webm", maxBytes: VIDEO_MAX_BYTES },
 };
 
 export const UPLOAD_FOLDERS = ["projects", "people", "resume", "misc"] as const;
 
 export const uploadRequestSchema = z.object({
   fileName: z.string().trim().min(1).max(200),
-  contentType: z.string().refine((type) => type in TYPES, "That file type can't be uploaded (images or a PDF)."),
+  contentType: z.string().refine((type) => type in TYPES, "That file type can't be uploaded (images, a PDF, or an MP4 or WebM video)."),
   size: z.number().int().positive(),
   folder: z.enum(UPLOAD_FOLDERS).default("misc"),
 });

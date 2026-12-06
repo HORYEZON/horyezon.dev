@@ -3,19 +3,21 @@
  *
  * The whole card opens the case study (the title's link is stretched over
  * the card with `after:absolute after:inset-0`), while "Live ↗" stays its own
- * link above that layer, so there are no nested links.
+ * link above that layer, so there are no nested links. So does the clip's
+ * pause button (v1.7, Admin → Work cards: `card`).
  */
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { Chip, StatusBadge } from "@/components/ui/Badge";
 import type { Project } from "@/lib/content/types";
+import type { WorkCardStyle } from "@/lib/work";
 import { ProjectCover } from "./ProjectCover";
 
-export function ProjectCard({ project, headingLevel = 3 }: { project: Project; headingLevel?: 2 | 3 }) {
+export function ProjectCard({ project, headingLevel = 3, card }: { project: Project; headingLevel?: 2 | 3; card?: WorkCardStyle }) {
   const Heading = `h${headingLevel}` as const;
   return (
     <article className="group relative flex flex-col rounded-2xl border bg-panel/40 p-3 transition-colors hover:border-line-strong hover:bg-panel">
-      <ProjectCover project={project} />
+      <ProjectCover project={project} card={card} motion />
       <div className="flex flex-1 flex-col px-2 pb-2 pt-5">
         <div className="flex items-start justify-between gap-3">
           <Heading className="text-lg font-semibold tracking-tight">

@@ -25,10 +25,35 @@
 - v1.4 → A bolder logo that spins when pointed at, each place's own look, and maintenance mode; v1.4.1 API docs on Settings, kept complete by a test
 - v1.5 → Museum Room: the Scene editor, the Calling Card, and the F links
 - v1.6 → The products' own maintenance, read here; versions that follow the products
+- v1.7 → Work cards: a clip of each product, or its own ring art
 
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-12-06 — v1.7 Work cards: a clip of each product, or its own ring art
+
+The owner, 12/05/26: "In this 'Products I've designed, built and run' … Customizable ito sa Admin side na pwede ko ako mag upload ng sample video maximum of 1 minute or create ka ng sample videos sa pag navigate ng website natin at i-highlight mo yung projects. kapag hindi naka set na video ang fallback niya is itong ginawa mong nasa screenshot pero dapat napapalitan yung colors ng circle, project name, project version, at may preview ito". His pick: I record the samples. Decision D30.
+
+**What landed (visitors)**
+
+- **Kalamari's and ScriptOverNovel's cards play a clip:** a ~30-second walk through each live site (the gallery, Draw with Kalamari, Tales and About; the vinyl hero, Out now, Music, Videos and the calendar), muted and looping, while the card is on screen. A round corner button pauses and plays it. With reduced motion or a phone's Data Saver on, you see a still and the button.
+- **The other cards** show the ring art, now in the card's own colours, letters and version when the owner sets them; the case study's header shows the same art and never plays.
+
+**What landed (owner and code)**
+
+- **Admin → Work cards** (under Content): pick a project; **Video** (MP4 or WebM to R2, checked to be a minute at most before it uploads, 60 MB; or an address), **Still**, and the **Ring art**: each of the three circles the project's colour or its own, the big letters and the version; the real card and the drawing alone as previews; **Back to the default**. Saved as the `work` section of the site settings by slug: no database change.
+- **The samples:** recorded with Playwright against the live sites, encoded with Playwright's own ffmpeg (VP8 WebM, 960×600, 2.5 and 3.0 MB) with WebP stills (39 and 18 KB), in `public/videos/` (the owner chose the repo for the samples; uploads go to R2).
+- **New:** `lib/work.ts`, `components/projects/CardVideo.tsx` (loads after the page's own load and a moment's quiet, only on screen, pauses off screen; held for reduced motion, Data Saver or a visitor's pause), `components/admin/WorkCardsForm.tsx`, `/admin/work-cards`. `ProjectCover` draws the card's own art; `ProjectCard` passes the clip through. Uploads take `video/mp4` and `video/webm`; the CSP gains `media-src 'self' blob: https:`; OpenAPI: the upload types and the settings section `work`.
+
+**Verified**
+
+- **6 new unit tests** (297 in all): the default art and a card's own, the samples as defaults, media addresses (no `javascript:`, no http), the section's checks (and the owner's removal of a sample staying removed), and the CSP's media source.
+- **In a browser, 13/13**, against a local production build and a fresh seeded database: no clip requested on the first screen; Kalamari's and ScriptOverNovel's play once their cards are on screen; the pause button pauses and plays without opening the case study; a card without a clip shows its art; reduced motion shows the still and doesn't start; Admin → Work cards' preview follows new circles, letters and version, saves, and /work and the case study's header show them; no case study header plays.
+- **Lighthouse 12, mobile:** `/` 97 and 96, `/work` 96 and 96, 100 / 100 / 100 for the rest, CLS 0 (starting the clips at once had cost `/work` up to five points; they now wait for the page's own load).
+- tsc, ESLint and the production build.
 
 ---
 

@@ -2,7 +2,7 @@
 
 A click-by-click guide to the site and its admin, written for people with no coding knowledge. It grows with each build phase.
 
-> **Status:** v1.6 (a product's own maintenance shows here: its Museum Room door locks with its message, and the home page and Status say "maintenance"; the versions follow each product's newest release; v1.5: the Museum Room's **Scene editor** for the doors, the **Calling Card** on About and on the room's wall, and the **F** links in the room; v1.4: a bolder logo that spins when pointed at, each place's own thickness and glow with **Apply to all places**, and **maintenance mode** for horyezon.dev itself; v1.3 gave the Museum Room its tools: a map into kalamari.arts' and scriptovernovel.music's museums, filters, light, photos, jump and more; v1.2 brought other visitors, chat, "My character" and a landscape mode for phones; v1.1 made the assistant **Ask Rye** and your title **Software Full-Stack AI Engineer**). Everything in this guide works: the public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Rye, the live status page, the Logo Studio, the Entrance, the Gear page, the Release Notes hub (with pages and dates), the Hero, the Marquee, the visitor count, the installable app and Merch. What's left to set up is listed in the README ("Going live").
+> **Status:** v1.7 (the work cards play a short clip of each product, and Admin → **Work cards** sets each card's video or its ring art; v1.6: a product's own maintenance shows here: its Museum Room door locks with its message, and the home page and Status say "maintenance"; the versions follow each product's newest release; v1.5: the Museum Room's **Scene editor** for the doors, the **Calling Card** on About and on the room's wall, and the **F** links in the room; v1.4: a bolder logo that spins when pointed at, each place's own thickness and glow with **Apply to all places**, and **maintenance mode** for horyezon.dev itself; v1.3 gave the Museum Room its tools: a map into kalamari.arts' and scriptovernovel.music's museums, filters, light, photos, jump and more; v1.2 brought other visitors, chat, "My character" and a landscape mode for phones; v1.1 made the assistant **Ask Rye** and your title **Software Full-Stack AI Engineer**). Everything in this guide works: the public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Rye, the live status page, the Logo Studio, the Entrance, the Gear page, the Release Notes hub (with pages and dates), the Hero, the Marquee, the visitor count, the installable app and Merch. What's left to set up is listed in the README ("Going live").
 
 ---
 
@@ -28,7 +28,7 @@ A click-by-click guide to the site and its admin, written for people with no cod
 
 ### 1.2 Work and case studies
 
-1. Open **Work** to see every product.
+1. Open **Work** to see every product. A card with a video plays it (muted) while it's on screen; the round button in its corner pauses and plays it. If your device asks for less motion, or a phone's Data Saver is on, you see a still and press the button to play.
 2. The buttons above the list (**All**, **Live**, **Building**, **R&D**, **Planning**) show only the products at that stage. The number on each button is how many there are.
 3. Click a card to read its case study: what it is, the facts and numbers, how it's built, and its latest releases. **All … releases →** opens the product's release notes: every release from its first version to now, with what changed in each, a page at a time. The year buttons show one year; **From** and **To** pick any dates (type one, or click the calendar); **Per page** shows 5, 10 or 20.
 4. **Visit …** opens the live product. **Enter its door** takes you to the product's door in the Museum Room.
@@ -402,3 +402,16 @@ Admin → **Maintenance** (under Site), since v1.4: take horyezon.dev offline wh
 While something is offline, a yellow **Under maintenance** note at the top of this page says what. To bring everything back, switch it off (or **All online**) and Save.
 
 How the ring on the maintenance page turns and glows is set in **Admin → Logo → By place → Maintenance page**. Its quiet **portfolio** link leads into the admin, like the footer's.
+
+### 2.15 Work cards
+
+Admin → **Work cards** (under Content), since v1.7: how each product's card looks in "Products I've designed, built and run" on the home page, and on /work.
+
+1. **Pick a project** in the row at the top (a film icon marks the ones with a video).
+2. **Video:** **Upload** an MP4 or WebM of at most a minute (it's checked before it uploads), or paste an address. It plays muted and looping while the card is on screen, with a pause button. **Remove** goes back to the ring art. Kalamari and ScriptOverNovel start with a recorded walk through their live sites.
+3. **Still:** the picture shown until the video plays (and to visitors who ask for less motion). Without one, the project's cover screenshot, if it has one.
+4. **Ring art** (shown when there's no video and no cover screenshot, and on the case study's header): each of the three circles **The project's** colour or **Its own**; the **Big letters** (empty = the initials) and the **Version** (empty = the newest release).
+5. On the right, **On the site** is the real card, and **The ring art alone** the drawing. **Back to the default** puts the project back as it was (for Kalamari and ScriptOverNovel, their sample video). Press **Save**.
+
+Without Cloudflare R2, uploads are off: paste an address instead (an https link, or a file of the site like `/videos/kalamari-arts.webm`).
+
