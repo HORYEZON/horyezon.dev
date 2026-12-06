@@ -149,6 +149,14 @@
   }
 }
 
+/* The Museum Room's links drawer (components/museum/hud/SocialDrawer.tsx, v1.5) slides out from the left edge. */
+@keyframes drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
 /*
  * The maintenance page's halo (components/site/MaintenancePage.tsx, v1.4): a
  * soft light in the inner ring's colour behind the turning logo, breathing

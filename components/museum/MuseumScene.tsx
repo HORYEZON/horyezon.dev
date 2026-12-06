@@ -31,9 +31,18 @@
  * joystick in landscape, and the key guide (H). The tools sit in one menu in
  * the top bar (components/museum/hud/ToolsMenu), the map beside it.
  *
+ * The Scene editor (v1.5, Admin → Museum Room): doors arrive already
+ * styled (lib/museum/scene.ts → styleDoors), and a locked one rattles and
+ * shows its message instead of opening. The Calling Card hangs where the
+ * editor put it and turns over as you walk up; E (or Open) at it, or the
+ * card button in the links drawer, shows it up close to flip and download.
+ * F (or the tab on the left edge) opens the links drawer: the social links,
+ * email, calling card and About, from `profile` (Admin → Settings), as
+ * kalamari.arts' About room does.
+ *
  * The Entrance's foyer (components/entrance) is this same scene with one
  * door, a smaller room (`size`), `onEnter` instead of leaving the page, and
- * no `live` or `landscape`.
+ * no `live`, `landscape` or `profile`.
  */
 "use client";
 
@@ -47,18 +56,22 @@ import type { LogoStyle } from "@/lib/brand";
 import type { Door } from "@/lib/museum/doors";
 import type { LandscapeMode } from "@/lib/museum/landscape";
 import { MUSEUM_SIZE, ROOM, doorPlacement, yawToward, type RoomSize } from "@/lib/museum/layout";
+import { CARD_WIDTH, cardAngle, cardPlacement } from "@/lib/museum/scene";
 import { LIVE_ROOM_NAME, NO_LIVE, type LivePublicConfig } from "@/lib/museum/live/config";
 import { DEFAULT_MUSEUM_SETTINGS, LIGHT_MODES, LIGHT_STORAGE_KEY, type LightMode, type MuseumSettings } from "@/lib/museum/settings";
 import { VISION_FILTER_STORAGE_KEY, resolveVisionFilters, sanitizeVisionFilterConfig } from "@/lib/museum/visionFilters";
 import type { Panorama360Result } from "@/lib/museum/panorama360";
 import { cn } from "@/lib/utils";
+import { CallingCard3D } from "./CallingCard3D";
 import { Door3D, type DoorState } from "./Door3D";
+import { CallingCardView } from "./hud/CallingCardView";
 import { KeyGuide } from "./hud/KeyGuide";
 import { MiniMapHud, MiniMapTracker, type MiniMapFrame } from "./hud/MiniMap";
 import { MuseumMapModal } from "./hud/MuseumMapModal";
 import { Room360Capture, type Share360Fn } from "./hud/Room360Capture";
 import { ScreenshotCapture } from "./hud/ScreenshotCapture";
 import { Share360Modal } from "./hud/Share360Modal";
+import { SocialDrawer, hasProfileLinks, type MuseumProfile } from "./hud/SocialDrawer";
 import { ToolsMenu } from "./hud/ToolsMenu";
 import LiveHud from "./live/LiveHud";
 import { useMuseumLive } from "./live/useMuseumLive";
@@ -106,6 +119,8 @@ type MuseumSceneProps = {
   landscape?: { mode: LandscapeMode; rotated: boolean; onToggle: () => void };
   /** The visitor tools (Admin → Museum Room). Left out: none of them (the foyer). */
   museum?: MuseumSettings;
+  /** The owner's links and Calling Card (Admin → Settings), for F and the wall. Left out: neither (the foyer). */
+  profile?: MuseumProfile;
 };
 
 /** Nothing extra in the foyer: no tools, no minimap. */
@@ -128,6 +143,7 @@ export default function MuseumScene({
   live: liveConfig = NO_LIVE,
   landscape,
   museum = NO_TOOLS,
+  profile,
 }: MuseumSceneProps) {
   const tools = museum.tools;
   const keys = useRef(new Set<string>());
@@ -160,9 +176,14 @@ export default function MuseumScene({
   const [notice, setNotice] = useState<string | null>(null);
   const [light, setLight] = useState<LightMode>(museum.defaultLight);
   const [filterIndex, setFilterIndex] = useState(-1);
+  const [linksOpen, setLinksOpen] = useState(false);
+  const [cardViewOpen, setCardViewOpen] = useState(false);
 
   const live = useMuseumLive(liveConfig, ready);
-  const panelOpen = live.chatOpen || live.characterOpen || mapOpen || keysOpen || photo360 !== null;
+  // Every panel but the links drawer (F opens and closes that one over the room).
+  const otherPanelOpen = live.chatOpen || live.characterOpen || mapOpen || keysOpen || photo360 !== null || cardViewOpen;
+  const panelOpen = otherPanelOpen || linksOpen;
+  const links = hasProfileLinks(profile);
 
   // Filter Vision: the looks the admin left on, Normal plus each in turn.
   const filters = useMemo(() => (tools.filters ? resolveVisionFilters(sanitizeVisionFilterConfig(museum.filters)) : []), [tools.filters, museum.filters]);
@@ -252,7 +273,18 @@ export default function MuseumScene({
   }, [gyro]);
 
   const placements = useMemo(() => doors.map((_, index) => doorPlacement(index, doors.length, size.radius - 0.1)), [doors, size.radius]);
-  const floorPoints = useMemo(() => placements.map(({ x, z }) => ({ x, z })), [placements]);
+  // The Calling Card (Scene editor): where it hangs, and a point on the floor
+  // plan to aim at, which joins the doors' as the last one (index = doors.length).
+  const callingCard = profile?.card && museum.callingCard.enabled ? profile.card : null;
+  const cardSpot = useMemo(() => {
+    const angle = cardAngle(museum.callingCard, placements.map((p) => p.angle));
+    return { angle, ...cardPlacement(angle, museum.callingCard.height, CARD_WIDTH * museum.callingCard.scale, size.radius) };
+  }, [museum.callingCard, placements, size.radius]);
+  const floorPoints = useMemo(() => {
+    const points = placements.map(({ x, z }) => ({ x, z }));
+    return callingCard ? [...points, { x: cardSpot.x, z: cardSpot.z }] : points;
+  }, [placements, callingCard, cardSpot]);
+  const cardIndex = callingCard ? doors.length : -1;
   const startIndex = Math.max(0, doors.findIndex((door) => door.slug === initialSlug));
   const initialYaw = yawToward(placements[startIndex]?.angle ?? 0);
   // With others in the room, everyone starting dead centre would stand inside
@@ -274,11 +306,15 @@ export default function MuseumScene({
 
   const setDoor = (index: number, state: DoorState) => setStates((current) => current.map((s, i) => (i === index ? state : s)));
 
-  const onTarget = useCallback((index: number | null) => {
-    targetRef.current = index;
-    minimapFrame.current.target = index;
-    setTarget(index);
-  }, []);
+  const onTarget = useCallback(
+    (index: number | null) => {
+      targetRef.current = index;
+      // The minimap marks doors only.
+      minimapFrame.current.target = index !== null && index < doors.length ? index : null;
+      setTarget(index);
+    },
+    [doors.length]
+  );
 
   const { setChatOpen, setCharacterOpen, toggleThirdPerson, chatOn } = live;
 
@@ -287,7 +323,20 @@ export default function MuseumScene({
     (newTab = false) => {
       const index = targetRef.current;
       if (index === null || entering !== null) return;
+      if (index === cardIndex) {
+        document.exitPointerLock?.();
+        setCardViewOpen(true);
+        return;
+      }
       const door = doors[index];
+      if (!door) return;
+      // Locked in the Scene editor: it rattles and says why.
+      if (door.locked) {
+        setDoor(index, "rattle");
+        setTimeout(() => setDoor(index, "closed"), 700);
+        setNotice(`${door.name}: ${door.lockedMessage}`);
+        return;
+      }
       if (door.comingSoon) {
         setDoor(index, "rattle");
         setTimeout(() => setDoor(index, "closed"), 700);
@@ -306,7 +355,7 @@ export default function MuseumScene({
       setTimeout(() => setFading(true), 950);
       setTimeout(() => (onEnter ? onEnter(door) : window.location.assign(door.href)), 1550);
     },
-    [doors, entering, onEnter, setChatOpen, setCharacterOpen]
+    [doors, entering, onEnter, setChatOpen, setCharacterOpen, cardIndex]
   );
 
   const openChat = useCallback(() => {
@@ -357,7 +406,18 @@ export default function MuseumScene({
 
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
-      if (isTyping(event.target) || panelOpen) return;
+      if (isTyping(event.target)) return;
+      // F opens and closes the links drawer over the room; Esc closes it too.
+      if (links && event.code === "KeyF" && !event.ctrlKey && !event.metaKey && !event.altKey && entering === null && !otherPanelOpen) {
+        event.preventDefault();
+        setLinksOpen((open) => !open);
+        return;
+      }
+      if (linksOpen && event.code === "Escape") {
+        setLinksOpen(false);
+        return;
+      }
+      if (panelOpen) return;
       if (MOVE_KEYS.has(event.code)) {
         keys.current.add(event.code);
         if (event.code.startsWith("Arrow")) event.preventDefault(); // don't scroll the page
@@ -399,7 +459,7 @@ export default function MuseumScene({
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", clear);
     };
-  }, [act, panelOpen, entering, toggleThirdPerson, chatOn, openChat, tools, cycleFilter, cycleLight, takePhoto]);
+  }, [act, panelOpen, otherPanelOpen, linksOpen, links, entering, toggleThirdPerson, chatOn, openChat, tools, cycleFilter, cycleLight, takePhoto]);
 
   function lockPointer() {
     // Chrome refuses a re-lock for about a second after Esc; that's fine to ignore.
@@ -418,7 +478,8 @@ export default function MuseumScene({
     onExit();
   }
 
-  const targetDoor = target !== null ? doors[target] : null;
+  const targetDoor = target !== null && target < doors.length ? doors[target] : null;
+  const targetCard = target !== null && target === cardIndex;
   const enteringDoor = entering !== null ? doors[entering] : null;
   const cardDoor = card !== null ? doors[card] : null;
   const quiet = entering === null && card === null && !panelOpen;
@@ -458,6 +519,18 @@ export default function MuseumScene({
               lightWalls={light === "light"}
             />
           ))}
+          {callingCard ? (
+            <CallingCard3D
+              front={callingCard.front}
+              back={callingCard.back}
+              angle={cardSpot.angle}
+              height={museum.callingCard.height}
+              scale={museum.callingCard.scale}
+              wallRadius={size.radius}
+              wallHeight={size.height}
+              lightWalls={light === "light"}
+            />
+          ) : null}
         </Suspense>
         <PlayerRig
           doors={floorPoints}
@@ -587,13 +660,47 @@ export default function MuseumScene({
         <div className="pointer-events-none absolute left-1/2 top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/80 shadow-[0_0_0_3px_rgba(0,0,0,0.35)]" />
       ) : null}
 
+      {/* The links drawer (F, or the tab on the left edge) */}
+      {links && ready && entering === null ? (
+        <SocialDrawer
+          profile={profile}
+          open={linksOpen}
+          onOpenChange={setLinksOpen}
+          onCard={() => {
+            setLinksOpen(false);
+            setCardViewOpen(true);
+          }}
+          isTouch={isTouch}
+          landscape={Boolean(landscape && landscape.mode !== "off")}
+          // A computer: the minimap's card (its height, label and padding, 1 rem up) when it's on.
+          // A phone: the move joystick in that corner (the minimap is top-right there).
+          clearBottom={isTouch ? 152 : museum.minimap.enabled ? museum.minimap.height + 72 : 24}
+        />
+      ) : null}
+
+      {/* What E / Open will do at the Calling Card */}
+      {targetCard && quiet ? (
+        <div className={cn("pointer-events-none absolute inset-x-0 flex justify-center px-4", isTouch ? "bottom-28" : "bottom-10")}>
+          <div className="flex items-center gap-3 rounded-xl border border-white/15 bg-black/60 px-4 py-2.5 text-sm text-white backdrop-blur">
+            {!isTouch ? <Kbd className="border-white/30 bg-white/10 text-white">E</Kbd> : null}
+            <span>
+              Look at the <strong className="font-semibold">calling card</strong>
+            </span>
+          </div>
+        </div>
+      ) : null}
+
       {/* What E / Open will do */}
       {targetDoor && quiet ? (
         // On a phone it sits above the Open button, between the joystick and the jump button.
         <div className={cn("pointer-events-none absolute inset-x-0 flex justify-center px-4", isTouch ? "bottom-28" : "bottom-10")}>
           <div className="flex items-center gap-3 rounded-xl border border-white/15 bg-black/60 px-4 py-2.5 text-sm text-white backdrop-blur">
             {!isTouch ? <Kbd className="border-white/30 bg-white/10 text-white">E</Kbd> : null}
-            {targetDoor.comingSoon ? (
+            {targetDoor.locked ? (
+              <span>
+                <Lock size={13} className="mr-1 inline" /> {targetDoor.name}: {targetDoor.lockedMessage}
+              </span>
+            ) : targetDoor.comingSoon ? (
               <span>
                 <Lock size={13} className="mr-1 inline" /> {targetDoor.name}: coming soon
               </span>
@@ -607,7 +714,7 @@ export default function MuseumScene({
       ) : null}
 
       {/* Phone: the Open button, bottom centre (the corners hold the joystick and the jump button) */}
-      {isTouch && targetDoor && quiet ? (
+      {isTouch && (targetDoor || targetCard) && quiet ? (
         <button type="button" onClick={() => act()} className="absolute bottom-8 left-1/2 inline-flex h-14 -translate-x-1/2 items-center gap-2 rounded-full bg-white px-6 font-semibold text-black shadow-xl">
           Open <ArrowUpRight size={18} />
         </button>
@@ -626,6 +733,7 @@ export default function MuseumScene({
             {live.chatOn ? <span><Kbd className="border-white/30 bg-white/10 text-white">T</Kbd> chat</span> : null}
             {tools.jump ? <span><Kbd className="border-white/30 bg-white/10 text-white">Space</Kbd> jump</span> : null}
             {tools.map ? <span><Kbd className="border-white/30 bg-white/10 text-white">M</Kbd> map</span> : null}
+            {links ? <span><Kbd className="border-white/30 bg-white/10 text-white">F</Kbd> links</span> : null}
             <span><Kbd className="border-white/30 bg-white/10 text-white">H</Kbd> all keys</span>
             <span><Kbd className="border-white/30 bg-white/10 text-white">Esc</Kbd> let go</span>
           </span>
@@ -640,7 +748,8 @@ export default function MuseumScene({
 
       {/* The map, the key guide and a 360° photo */}
       {mapOpen ? <MuseumMapModal wide={wide} onClose={() => setMapOpen(false)} /> : null}
-      {keysOpen ? <KeyGuide tools={tools} chat={live.chatOn} thirdPerson={live.config.thirdPerson} onClose={() => setKeysOpen(false)} /> : null}
+      {keysOpen ? <KeyGuide tools={tools} chat={live.chatOn} thirdPerson={live.config.thirdPerson} links={links} onClose={() => setKeysOpen(false)} /> : null}
+      {cardViewOpen && profile?.card ? <CallingCardView profile={{ ...profile, card: profile.card }} onClose={() => setCardViewOpen(false)} /> : null}
       {photo360 ? <Share360Modal result={photo360} onClose={() => setPhoto360(null)} /> : null}
 
       {/* A door that isn't live yet */}

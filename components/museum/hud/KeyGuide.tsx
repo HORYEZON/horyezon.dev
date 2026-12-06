@@ -10,7 +10,7 @@ import { X } from "lucide-react";
 import { useEffect } from "react";
 import type { MuseumTool } from "@/lib/museum/settings";
 
-export function KeyGuide({ tools, chat, thirdPerson, onClose }: { tools: Record<MuseumTool, boolean>; chat: boolean; thirdPerson: boolean; onClose: () => void }) {
+export function KeyGuide({ tools, chat, thirdPerson, links = false, onClose }: { tools: Record<MuseumTool, boolean>; chat: boolean; thirdPerson: boolean; links?: boolean; onClose: () => void }) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape" || event.code === "KeyH") onClose();
@@ -25,7 +25,8 @@ export function KeyGuide({ tools, chat, thirdPerson, onClose }: { tools: Record<
     ["Mouse", "Look around (click the room first)", true],
     ["Shift", "Run", true],
     ["Space", "Jump", tools.jump],
-    ["E", "Open the door you face (Ctrl/⌘: new tab)", true],
+    ["E", "Open the door you face (Ctrl/⌘: new tab), or look at the calling card", true],
+    ["F", "Links: social, email, the calling card, About", links],
     ["M", "Map of the other museums", tools.map],
     ["Q", "Filter Vision", tools.filters],
     ["L", "Light / Dim / Dark", tools.lightModes],

@@ -7,6 +7,11 @@
  * once it opens), a name plate and a status lamp. A door that isn't live
  * says COMING SOON and only rattles.
  *
+ * Since v1.5 (Admin → Museum Room → Scene editor) the panel carries the
+ * door's description (its own words, else the project's tagline), the colour
+ * can be the door's own, and a locked door says LOCKED, shows a red lamp and
+ * only rattles (MuseumScene shows its message).
+ *
  * Motion is eased toward a target each frame (`state`), so a door can be
  * re-targeted mid-swing without snapping.
  */
@@ -42,7 +47,8 @@ export function Door3D({ door, position, rotationY, state, targeted, lightWalls 
   const glow = useRef<MeshBasicMaterial>(null);
   const rattleStart = useRef<number | null>(null);
   const { width, height } = ROOM.door;
-  const lamp = LAMP[PROJECT_STATUS_META[door.status].tone];
+  const lamp = door.locked ? LAMP.down : LAMP[PROJECT_STATUS_META[door.status].tone];
+  const panelWord = door.locked ? "LOCKED" : door.comingSoon ? "COMING SOON" : null;
 
   useFrame(({ clock }, delta) => {
     if (!hinge.current) return;
@@ -111,9 +117,25 @@ export function Door3D({ door, position, rotationY, state, targeted, lightWalls 
           <cylinderGeometry args={[0.022, 0.022, 0.12, 12]} />
           <meshStandardMaterial color="#d6d6de" roughness={0.3} metalness={0.9} />
         </mesh>
-        {door.comingSoon ? (
-          <Text font={FONT_MEDIUM} position={[width / 2, 1.5, 0.035]} fontSize={0.085} letterSpacing={0.18} color="#a3a3ad" anchorX="center" anchorY="middle">
-            COMING SOON
+        {panelWord ? (
+          <Text font={FONT_MEDIUM} position={[width / 2, 1.74, 0.035]} fontSize={0.085} letterSpacing={0.18} color={door.locked ? "#F87171" : "#a3a3ad"} anchorX="center" anchorY="middle">
+            {panelWord}
+          </Text>
+        ) : null}
+        {/* The door's words (v1.5): at eye level, swinging with the panel. */}
+        {door.description ? (
+          <Text
+            font={FONT_MEDIUM}
+            position={[width / 2, panelWord ? 1.6 : 1.68, 0.035]}
+            fontSize={0.06}
+            lineHeight={1.35}
+            maxWidth={width - 0.36}
+            color="#c9c9d1"
+            anchorX="center"
+            anchorY="top"
+            textAlign="center"
+          >
+            {door.description}
           </Text>
         ) : null}
       </group>
@@ -123,7 +145,7 @@ export function Door3D({ door, position, rotationY, state, targeted, lightWalls 
         {door.name}
       </Text>
       <Text font={FONT_MEDIUM} position={[0.06, height + 0.25, 0.12]} fontSize={0.085} letterSpacing={0.12} color={lightWalls ? "#3f3f46" : "#a3a3ad"} anchorX="center" anchorY="middle">
-        {`${PROJECT_STATUS_META[door.status].label.toUpperCase()}${door.version ? ` · ${door.version}` : ""}`}
+        {`${door.locked ? "CLOSED" : PROJECT_STATUS_META[door.status].label.toUpperCase()}${door.version ? ` · ${door.version}` : ""}`}
       </Text>
       <mesh position={[-0.62, height + 0.25, 0.12]}>
         <sphereGeometry args={[0.03, 12, 12]} />

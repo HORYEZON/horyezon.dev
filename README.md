@@ -66,6 +66,12 @@ Everywhere:
 - **Admin → Museum Room** (General Settings, under Site): each tool on or off, the light a first visit walks into, the photo's words, Filter Vision's looks (built-ins and up to five of your own), and the minimap (size, colours, the room's name on it) with a live preview, kalamari's Minimap HUD layout. Stored as the `museum` section of the site settings.
 - **The footer** (every page): the word **portfolio** opens the admin, as kalamari's "Calamares" does, and the © line opens Horyezon's Facebook page.
 
+**Scene editor, Calling Card and the F links** (`components/admin/scene/`, `lib/museum/scene.ts`, v1.5; after kalamari.arts' Museum Editor and About room)
+
+- **Admin → Museum Room → Scene editor** (the page's first tab; General settings is the second): the real room in 3D (the public room's own Room, Door3D and CallingCard3D). Drag to look around; pick something from the list under it and the view walks up to it. Click a door for its **colour** (its own or the project's), the **words on it** (its own or the project's tagline; shown on the door's panel at eye level) and **Open / Locked** with the message a visitor reads (a locked door says LOCKED, shows a red lamp, rattles, and isn't a link in /museum's list). Click the **Calling Card** to show or hide it, slide it round the wall (drag it in the room, or the slider; **Automatic** hangs it between the first two doors), and set its height and size, with a warning when it covers a door. Stored as `museum.doors` (by project slug; a style that changes nothing isn't stored) and `museum.callingCard`: no database change. Each tab saves only its own fields.
+- **The Calling Card** (Admin → Settings → Calling Card, laid out like kalamari's About → Media): a front (required) and a back (optional), uploaded to R2 (or pasted URLs). On **About** it turns over by itself until a visitor flips it, and **Front** / **Back** download each side as a PNG (through a canvas; where the host has no CORS, the picture opens instead). In the room it hangs on the wall and turns over as you walk up (kalamari's "flat flip", so it never swings through the wall), and E (or Open) shows it up close.
+- **F in the room** (a tab on the left edge on a phone): the social links from Settings, the email, the Calling Card and About, kalamari's About-room drawer (`components/museum/hud/SocialDrawer.tsx`). It sits in the clear run between the top bar and the minimap (or the joystick), wraps into rows in landscape, and a click outside closes it.
+
 **The Arcade** (`lib/games/`, `components/games/`, v0.6; four more in v0.11)
 
 | Game | Play | The server checks |
@@ -147,7 +153,7 @@ An AI assistant that answers visitors' questions about Ryan, the products and wo
 | Messages | The contact inbox. Opening marks a message read; reply by email, archive, delete |
 | Arcade scores | Every verified score: rename a player, or delete a score (v0.6) |
 | Ask Rye | Is it connected and showing; its mode (AI, saved answers only, off), name, greeting, notes for the AI, model (with **Test this model**), daily cap and how long to keep chats; the saved answers; the last 14 days of use; recent conversations (v0.7) |
-| Settings | Cards to Maintenance (with whether the site is up), API Docs (with how many endpoints) and System (v1.4.1, like kalamari.arts' Settings); then you (name, title, pitch, bio, photo, résumé PDF), brand, availability, social links, SEO, home sections, and switches for the Museum Room, Arcade, Ask Rye and Status. It saves only its own sections (`PATCH`), so it never overwrites Ask Rye's |
+| Settings | Cards to Maintenance (with whether the site is up), API Docs (with how many endpoints) and System (v1.4.1, like kalamari.arts' Settings); then you (name, title, pitch, bio, photo, résumé PDF), the Calling Card (front and back, v1.5), brand, availability, social links, SEO, home sections, and switches for the Museum Room, Arcade, Ask Rye and Status. It saves only its own sections (`PATCH`), so it never overwrites Ask Rye's |
 | Logo | The two rings' colours, speeds, directions and thickness, the glow, each place's logo (still / always / on hover with its speed; its own thickness and glow; **Apply to all places**), the icon background and shape, a live preview, the actual preview, and downloads (v0.9–v1.4) |
 | Maintenance | The whole site offline, or some pages; the message; a preview of the page (v1.4) |
 | Entrance | Off, the Splash, or the 3D foyer; how often; the transition; the words; Preview (v0.10) |
@@ -291,6 +297,7 @@ components/
   assistant/          the Ask Rye button (AskRyeLauncher) and its chat panel (AskRyePanel, loaded on first open)
   brand/              the logo
   site/               header, footer, command palette, theme toggle, MarqueeBar (ported from kalamari), VisitorCount,
+                      CallingCard (About, the room's card view and the admin's preview),
                       MaintenancePage + MaintenanceGate (maintenance mode; the gate ported from kalamari)
   status/             the status page's parts: a target's state, the overall line, uptime bars
   entrance/           the Entrance: the overlay, the foyer (the museum scene, one door), the transitions
@@ -302,7 +309,9 @@ components/
                       button, with the iPhone steps), ported from kalamari
   museum/             the Museum Room: the stage (landscape mode), the scene, the player, the doors, touch controls
   museum/hud/         the room's tools: ToolsMenu, MiniMap (+ drawMinimap, also the admin's preview), ScreenshotCapture,
-                      Room360Capture + Share360Modal, MuseumMapModal (the M map), KeyGuide
+                      Room360Capture + Share360Modal, MuseumMapModal (the M map), KeyGuide, SocialDrawer (F),
+                      CallingCardView; museum/CallingCard3D (the card on the wall, kalamari's flat flip)
+  admin/scene/        the Scene editor: MuseumSceneEditor (the panel) + SceneEditorCanvas (the 3D room to click and drag)
   museum/live/        multiplayer (ported from kalamari): LiveLayer (characters, third person), MuseumAvatar,
                       NameTag, LiveHud, ChatPanel, CharacterPanel, useMuseumLive
   home/ projects/ shiplog/ experience/ contact/ gear/ seo/   page parts by area (home/AnimatedName: the
@@ -315,7 +324,8 @@ lib/
   auth/               password hashing (scrypt), requireAdmin() for API routes
   storage/            Cloudflare R2: client (ported from kalamari), upload signing, browser upload + WebP resize
   museum/             the Museum Room's math (layout.ts), landscape mode (landscape.ts), its tools' settings
-                      (settings.ts), the M map's feeds (map.ts), and kalamari's gamepad, Filter Vision and 360° code
+                      (settings.ts), the M map's feeds (map.ts), the Scene editor's door looks and card placement
+                      (scene.ts), and kalamari's gamepad, Filter Vision and 360° code
   museum/live/        multiplayer, shared with the Worker: protocol, profile, config, word filter, signatures,
                       the client; plus the site's side (server.ts, player.ts) and reports into Messages
   hero.ts             the hero name's animation styles and cursors (Admin → Hero)

@@ -34,6 +34,9 @@ export const builtInSite: SiteSettings = {
     photo: null,
     email: null,
     resumeUrl: null,
+    // The Calling Card (v1.5): upload it in Admin → Settings.
+    callingCardFront: null,
+    callingCardBack: null,
   },
 
   availability: {
