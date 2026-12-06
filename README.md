@@ -147,13 +147,13 @@ An AI assistant that answers visitors' questions about Ryan, the products and wo
 | Messages | The contact inbox. Opening marks a message read; reply by email, archive, delete |
 | Arcade scores | Every verified score: rename a player, or delete a score (v0.6) |
 | Ask Rye | Is it connected and showing; its mode (AI, saved answers only, off), name, greeting, notes for the AI, model (with **Test this model**), daily cap and how long to keep chats; the saved answers; the last 14 days of use; recent conversations (v0.7) |
-| Settings | You (name, title, pitch, bio, photo, résumé PDF), brand, availability, social links, SEO, home sections, and switches for the Museum Room, Arcade, Ask Rye and Status. It saves only its own sections (`PATCH`), so it never overwrites Ask Rye's |
+| Settings | Cards to Maintenance (with whether the site is up), API Docs (with how many endpoints) and System (v1.4.1, like kalamari.arts' Settings); then you (name, title, pitch, bio, photo, résumé PDF), brand, availability, social links, SEO, home sections, and switches for the Museum Room, Arcade, Ask Rye and Status. It saves only its own sections (`PATCH`), so it never overwrites Ask Rye's |
 | Logo | The two rings' colours, speeds, directions and thickness, the glow, each place's logo (still / always / on hover with its speed; its own thickness and glow; **Apply to all places**), the icon background and shape, a live preview, the actual preview, and downloads (v0.9–v1.4) |
 | Maintenance | The whole site offline, or some pages; the message; a preview of the page (v1.4) |
 | Entrance | Off, the Splash, or the 3D foyer; how often; the transition; the words; Preview (v0.10) |
 | System | Live checks (database ping, R2 bucket, AI, email, cron, site URL), which variables are set (names only), and the running build |
 | Trash | Everything deleted, to restore or delete for good |
-| API docs | Swagger UI over the generated OpenAPI document (65 operations) |
+| API docs | Swagger UI over the OpenAPI document: every endpoint (99 operations in v1.4.1), with Try it out. Also a card on Settings, as in kalamari.arts. `lib/openapi.test.ts` fails the tests when a route under `app/api/` isn't in the document, so new endpoints can't ship undocumented |
 
 Every content type is described once in [`lib/admin/resources.ts`](lib/admin/resources.ts). The list, the form, the validation (`lib/admin/schema.ts`), the REST routes (`app/api/admin/[resource]/…`) and the OpenAPI docs (`lib/admin/openapi.ts`) are all generated from that one description. To add a field, add the column to `prisma/schema.prisma`, add it to the resource entry, and give it a default in `content/`.
 

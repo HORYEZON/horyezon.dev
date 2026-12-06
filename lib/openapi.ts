@@ -3,7 +3,8 @@
  *
  * Served at GET /api/openapi.json (admin only) and shown by the Swagger UI at
  * /admin/api-docs. Structure ported from kalamari.arts. House rule: a new or
- * changed route under app/api/ updates this file in the same change.
+ * changed route under app/api/ updates this file in the same change, and
+ * lib/openapi.test.ts fails `yarn test` when a route is missing here (v1.4.1).
  *
  * Admin routes are described by `adminPaths()` in lib/admin/openapi.ts, which
  * builds them from the resource registry, so they can't drift from the code.
@@ -360,6 +361,12 @@ const gamePaths: OpenAPIV3.PathsObject = {
 };
 
 // ─── The document ─────────────────────────────────────────────────────────────
+
+/** How many operations (a method on a path) a document describes: the number Admin → Settings shows on its API Docs card. */
+export function countOperations(spec: OpenAPIV3.Document): number {
+  const methods = ["get", "put", "post", "delete", "options", "head", "patch", "trace"] as const;
+  return Object.values(spec.paths).reduce((total, item) => total + methods.filter((method) => item?.[method]).length, 0);
+}
 
 export function buildOpenApiSpec(extraPaths: OpenAPIV3.PathsObject = {}): OpenAPIV3.Document {
   return {
