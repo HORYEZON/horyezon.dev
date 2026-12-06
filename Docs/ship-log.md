@@ -8,6 +8,17 @@ Fields, as Admin → Ship log names them: **Product** (none: these are horyezon.
 
 ---
 
+## v1.9 — Back to top
+
+- **Product:** none · **Version:** v1.9 · **Shipped:** 2026-12-06 · **Category:** Site · **Published:** off
+- **Title:** A quick way back to the top
+
+**Body:**
+
+> Scroll down any page and a round button appears at the bottom: one tap takes you back to the top.
+
+---
+
 ## v1.7 — The products, in motion
 
 - **Product:** none · **Version:** v1.7 · **Shipped:** 2026-12-06 · **Category:** Work · **Published:** off

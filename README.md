@@ -66,6 +66,8 @@ Everywhere:
 - **Admin → Museum Room** (General Settings, under Site): each tool on or off, the light a first visit walks into, the photo's words, Filter Vision's looks (built-ins and up to five of your own), and the minimap (size, colours, the room's name on it) with a live preview, kalamari's Minimap HUD layout. Stored as the `museum` section of the site settings.
 - **The footer** (every page): the word **portfolio** opens the admin, as kalamari's "Calamares" does, and the © line opens Horyezon's Facebook page.
 
+**Back to top** (`components/ui/BackToTop.tsx`, v1.9; kalamari.arts' button): on every public page and in the admin, a round dark button bottom centre fades up once the page has scrolled 300 px and glides back to the top (jumps, for reduced motion), handing the focus to the page's `<main>`. Hidden, it's out of the keyboard's way. It sits under this site's overlays (z-25), and in the admin it's centred on the content and rides above a page's Save bar (`data-save-bar`).
+
 **Work cards** (`components/projects/`, `lib/work.ts`, Admin → Work cards, v1.7)
 
 - **A clip on the card:** each product's card on the home page and /work can play a short muted, looping video of the product. kalamari.arts and ScriptOverNovel start with ~30-second walks through their live sites, recorded with a headless browser and shipped in `public/videos/` (WebM VP8, 2.5–3 MB, with a WebP still each). An upload replaces it (Admin → Work cards: MP4 or WebM, checked to be a minute at most before it goes to R2).

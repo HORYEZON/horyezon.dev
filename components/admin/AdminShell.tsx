@@ -16,6 +16,7 @@ import { useLockBodyScroll } from "@/hooks/useLockBodyScroll";
 import { ThemeToggle } from "@/components/site/ThemeToggle";
 import { cn } from "@/lib/utils";
 import { signOutAction } from "@/app/admin/actions";
+import { BackToTop } from "@/components/ui/BackToTop";
 import { Toaster } from "./toast";
 
 type NavItem = { href: string; label: string; icon: LucideIcon; badge?: number };
@@ -159,7 +160,11 @@ export function AdminShell({ newMessages, ownerEmail, children }: { newMessages:
       ) : null}
 
       <div className="lg:pl-60">
-        <main className="mx-auto max-w-5xl px-5 py-8 sm:px-8 sm:py-10">{children}</main>
+        <main id="admin-main" tabIndex={-1} className="mx-auto max-w-5xl px-5 py-8 outline-none sm:px-8 sm:py-10">
+          {children}
+        </main>
+        {/* v1.9, kalamari.arts' button: centred on the content (past the sidebar), above a page's Save bar. */}
+        <BackToTop focusId="admin-main" clearSaveBar className="lg:left-[calc(50%_+_7.5rem)]" />
       </div>
       <Toaster />
     </div>
