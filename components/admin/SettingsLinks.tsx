@@ -13,14 +13,14 @@
  *
  * A server component: no JavaScript ships for it.
  */
-import { Activity, BookOpen, ChevronRight, Construction, type LucideIcon } from "lucide-react";
+import { Activity, BookOpen, ChevronRight, Construction, ShieldCheck, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { listPageLabels, type MaintenanceSettings } from "@/lib/maintenance";
 import { cn } from "@/lib/utils";
 
 type Card = { href: string; icon: LucideIcon; title: string; text: string; footer: string; alert?: boolean };
 
-export function SettingsLinks({ maintenance, operations }: { maintenance: MaintenanceSettings; operations: number }) {
+export function SettingsLinks({ maintenance, operations, twoFactorOn = false }: { maintenance: MaintenanceSettings; operations: number; twoFactorOn?: boolean }) {
   const offline = maintenance.enabled
     ? "The whole site is offline"
     : maintenance.pages.length
@@ -41,6 +41,15 @@ export function SettingsLinks({ maintenance, operations }: { maintenance: Mainte
       title: "API Docs",
       text: `Interactive OpenAPI reference for all ${operations} API endpoints`,
       footer: "OpenAPI 3.0 · Swagger UI · Try it out",
+    },
+    {
+      // v1.6 (Docs/Admin_LoginSecurity_120626.md)
+      href: "/admin/security",
+      icon: ShieldCheck,
+      title: "Security",
+      text: "Two-factor authentication, your personal PIN, and every sign-in with where it came from and on what device",
+      footer: twoFactorOn ? "Two-factor is on" : "Two-factor is off",
+      alert: !twoFactorOn,
     },
     {
       href: "/admin/system",

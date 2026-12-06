@@ -296,6 +296,80 @@ const otherPaths: OpenAPIV3.PathsObject = {
   "/openapi.json": {
     get: { security: adminSecurity, tags: ["Admin · System"], summary: "This document", responses: { "200": { description: "OpenAPI 3.0" } } },
   },
+  // v1.6 (Docs/Admin_LoginSecurity_120626.md): two-factor, the personal PIN and the sign-in's other ways in.
+  "/auth/check-password": {
+    post: {
+      tags: ["Auth"],
+      summary: "Check the admin password before signing in, and which second steps there are",
+      description: "Never issues a session; auth.ts checks everything again. Wrong passwords count against the sign-in's 5 per 15 minutes.",
+      requestBody: { required: true, content: json({ type: "object", required: ["email", "password"], properties: { email: { type: "string" }, password: { type: "string" } } }) },
+      responses: {
+        "200": { description: "{ ok, totpRequired, pinAvailable?, emailCodeAvailable?, emailHint? }" },
+        "401": errorResponse("Wrong email or password"),
+        "429": errorResponse("Too many wrong passwords"),
+      },
+    },
+  },
+  "/auth/email-code": {
+    post: {
+      tags: ["Auth"],
+      summary: "Email a one-time sign-in code for the second step",
+      description: "Re-checks the password, then mails a 6-digit code good for 10 minutes and once (Gmail; GMAIL_USER and GMAIL_APP_PASSWORD). One a minute, five an hour.",
+      requestBody: { required: true, content: json({ type: "object", required: ["email", "password"], properties: { email: { type: "string" }, password: { type: "string" } } }) },
+      responses: {
+        "200": { description: "{ ok, sentTo, expiresInMinutes }" },
+        "400": errorResponse("Two-factor is off, or no database"),
+        "401": errorResponse("Wrong email or password"),
+        "429": errorResponse("Too soon or too many"),
+        "502": errorResponse("The email couldn't be sent"),
+        "503": errorResponse("Email isn't set up"),
+      },
+    },
+  },
+  "/admin/security/totp/setup": {
+    post: {
+      security: adminSecurity,
+      tags: ["Admin · Security"],
+      summary: "Start two-factor enrolment: a pending secret and its QR code",
+      description: "A signed-in session only, never an API key. The secret stays pending, so a two-factor already on keeps working until …/verify.",
+      responses: { "200": { description: "{ secret, qrCodeDataUrl }" }, "401": errorResponse("Not signed in"), "403": errorResponse("API key or another site") },
+    },
+  },
+  "/admin/security/totp/verify": {
+    post: {
+      security: adminSecurity,
+      tags: ["Admin · Security"],
+      summary: "Finish enrolment with a current code; returns 10 recovery codes once",
+      requestBody: { required: true, content: json({ type: "object", required: ["code"], properties: { code: { type: "string", pattern: "^\\d{6}$" } } }) },
+      responses: { "200": { description: "{ ok, recoveryCodes }" }, "400": errorResponse("No setup started, or the code didn't match"), "401": errorResponse("Not signed in") },
+    },
+  },
+  "/admin/security/totp/disable": {
+    post: {
+      security: adminSecurity,
+      tags: ["Admin · Security"],
+      summary: "Turn two-factor off (the password again)",
+      requestBody: { required: true, content: json({ type: "object", required: ["password"], properties: { password: { type: "string" } } }) },
+      responses: { "200": { description: "{ ok }" }, "401": errorResponse("Not signed in"), "403": errorResponse("Wrong password, API key or another site") },
+    },
+  },
+  "/admin/security/pin": {
+    post: {
+      security: adminSecurity,
+      tags: ["Admin · Security"],
+      summary: "Set or change the personal PIN (the password again)",
+      description: "6 to 8 digits, not one digit repeated and not a straight run; kept as an scrypt hash. Offered on the login page after three wrong codes; five wrong lock it for 15 minutes.",
+      requestBody: { required: true, content: json({ type: "object", required: ["pin", "password"], properties: { pin: { type: "string", pattern: "^\\d{6,8}$" }, password: { type: "string" } } }) },
+      responses: { "200": { description: "{ ok, pinSetAt }" }, "400": errorResponse("Not a usable PIN"), "403": errorResponse("Wrong password") },
+    },
+    delete: {
+      security: adminSecurity,
+      tags: ["Admin · Security"],
+      summary: "Remove the personal PIN (the password again)",
+      requestBody: { required: true, content: json({ type: "object", required: ["password"], properties: { password: { type: "string" } } }) },
+      responses: { "200": { description: "{ ok }" }, "403": errorResponse("Wrong password") },
+    },
+  },
 };
 
 export function adminPaths(): OpenAPIV3.PathsObject {
