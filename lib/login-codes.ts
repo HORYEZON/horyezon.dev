@@ -2,8 +2,9 @@
 //
 // One-time sign-in codes sent to the account (v1.10, kalamari.arts' Docs/Admin_LoginSecurity_120626.md
 // §3.4): the login page's "Email me a code", in place of the authenticator
-// code on the second step. "sms" will be a second channel on the same rows —
-// the owner's "later" (12/06/26).
+// code on the second step. Since v1.12 also texted codes (channel "sms" for
+// signing in, "sms-verify" for confirming a new number), capped at
+// SMS_DAILY_LIMIT a day between them, since each text costs.
 //
 // A code is 6 digits, good for 10 minutes and once. It's stored as an HMAC
 // keyed with AUTH_SECRET (and the address, so a row copied to another account
@@ -13,6 +14,7 @@
 // in-memory windows, which are a speed bump per instance.
 import crypto from "crypto";
 import { requireDb } from "@/lib/db";
+import { SMS_DAILY_LIMIT } from "@/lib/sms";
 
 export const LOGIN_CODE_TTL_MINUTES = 10;
 export const LOGIN_CODE_MAX_ATTEMPTS = 5;
@@ -21,7 +23,8 @@ export const LOGIN_CODE_MAX_PER_HOUR = 5;
 /** Rows older than this are deleted now and then, on a send. */
 const LOGIN_CODE_KEEP_DAYS = 7;
 
-export type LoginCodeChannel = "email";
+export type LoginCodeChannel = "email" | "sms" | "sms-verify";
+const SMS_CHANNELS: LoginCodeChannel[] = ["sms", "sms-verify"];
 
 function key(): string {
   const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
@@ -47,9 +50,11 @@ export function maskEmail(email: string): string {
 }
 
 export type IssueResult =
-  | { ok: true; code: string; expiresAt: Date }
+  | { ok: true; id: string; code: string; expiresAt: Date }
   | { ok: false; reason: "too-soon"; retryAfterSec: number }
-  | { ok: false; reason: "too-many" };
+  | { ok: false; reason: "too-many" }
+  /** Texts only: SMS_DAILY_LIMIT in the last 24 hours. */
+  | { ok: false; reason: "too-many-today" };
 
 /** A new code for the account (any older one stops working), within the sending limits. */
 export async function issueLoginCode(
@@ -65,6 +70,12 @@ export async function issueLoginCode(
     select: { createdAt: true },
   });
   if (recent.length >= LOGIN_CODE_MAX_PER_HOUR) return { ok: false, reason: "too-many" };
+  if (SMS_CHANNELS.includes(channel)) {
+    const today = await requireDb().loginCode.count({
+      where: { email, channel: { in: SMS_CHANNELS }, createdAt: { gte: new Date(now.getTime() - 86_400_000) } },
+    });
+    if (today >= SMS_DAILY_LIMIT) return { ok: false, reason: "too-many-today" };
+  }
   if (recent[0]) {
     const age = (now.getTime() - recent[0].createdAt.getTime()) / 1000;
     if (age < LOGIN_CODE_RESEND_SECONDS) {
@@ -74,16 +85,25 @@ export async function issueLoginCode(
 
   const code = crypto.randomInt(0, 1_000_000).toString().padStart(6, "0");
   const expiresAt = new Date(now.getTime() + LOGIN_CODE_TTL_MINUTES * 60_000);
-  await requireDb().$transaction([
+  const [, row] = await requireDb().$transaction([
     requireDb().loginCode.updateMany({ where: { email, channel, consumedAt: null }, data: { consumedAt: now } }),
     requireDb().loginCode.create({
       data: { userId: user.id, email, channel, codeHash: hashLoginCode(code, email), expiresAt, ip },
+      select: { id: true },
     }),
   ]);
   void requireDb().loginCode
     .deleteMany({ where: { createdAt: { lt: new Date(now.getTime() - LOGIN_CODE_KEEP_DAYS * 86_400_000) } } })
     .catch(() => {});
-  return { ok: true, code, expiresAt };
+  return { ok: true, id: row.id, code, expiresAt };
+}
+
+/**
+ * The code that actually went out, when the sender says it isn't the one we
+ * issued (lib/sms.ts: Semaphore reports the code it sent).
+ */
+export async function replaceIssuedCode(id: string, email: string, code: string): Promise<void> {
+  await requireDb().loginCode.update({ where: { id }, data: { codeHash: hashLoginCode(code, email.trim().toLowerCase()) } });
 }
 
 export type CodeCheck =

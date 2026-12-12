@@ -11,6 +11,7 @@ export type LoginMethod =
   | "authenticator"
   | "recovery-code"
   | "email-code"
+  | "sms-code"
   | "pin"
   | "passkey"
   | "google"
@@ -26,13 +27,22 @@ export type LoginFailReason =
   | "bad-pin"
   | "pin-locked"
   | "pin-not-set"
-  | "not-admin";
+  | "not-admin"
+  /** A way that's switched off in Admin → Security → Ways to sign in was tried (v1.12). */
+  | "method-off"
+  /** Fingerprint / Face ID (v1.12): the device's answer didn't check out, or it's a passkey this site doesn't know. */
+  | "bad-passkey"
+  | "unknown-passkey"
+  /** A texted code (v1.12) that was wrong, or no longer good. */
+  | "bad-sms-code"
+  | "sms-code-expired";
 
 export const METHOD_LABELS: Record<LoginMethod, string> = {
   password: "Password",
   authenticator: "Authenticator",
   "recovery-code": "Recovery code",
   "email-code": "Email code",
+  "sms-code": "Text message code",
   pin: "Personal PIN",
   passkey: "Fingerprint / Face ID",
   google: "Google",
@@ -49,6 +59,11 @@ export const REASON_LABELS: Record<LoginFailReason, string> = {
   "pin-locked": "PIN locked",
   "pin-not-set": "No PIN set",
   "not-admin": "Not an admin account",
+  "method-off": "That way is switched off",
+  "bad-passkey": "Fingerprint / Face ID didn't check out",
+  "unknown-passkey": "Unknown fingerprint / Face ID device",
+  "bad-sms-code": "Wrong text message code",
+  "sms-code-expired": "Text message code expired",
 };
 
 /** What the browser's Client Hints add to the user-agent (lib/login-history/hints-client.ts). */

@@ -13,8 +13,9 @@ export const PIN_MAX_DIGITS = 8;
 export const PIN_MAX_ATTEMPTS = 5;
 export const PIN_LOCK_MINUTES = 15;
 
-/** Wrong authenticator codes in a row before the login page offers the PIN. */
-export const CODE_FAILURES_BEFORE_PIN = 3;
+// v1.12: where the PIN is asked is the admin's choice (Admin → Security → Ways
+// to sign in); "Try another way" opens after OTHER_WAYS_OPEN_AFTER wrong
+// answers (lib/sign-in-policy.ts).
 
 export const PIN_PATTERN = /^\d{6,8}$/;
 

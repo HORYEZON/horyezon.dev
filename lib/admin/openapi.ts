@@ -67,6 +67,11 @@ const json = (schema: OpenAPIV3.SchemaObject) => ({ "application/json": { schema
 
 const idParam: OpenAPIV3.ParameterObject = { name: "id", in: "path", required: true, schema: { type: "string" } };
 
+/** The second step's routes prove the password again (v1.12). */
+const PASSWORD_PROOF: OpenAPIV3.SchemaObject = { type: "object", required: ["email", "password"], properties: { email: { type: "string" }, password: { type: "string" } } };
+/** A change to how the admin signs in: the password again. */
+const PASSWORD_ONLY: OpenAPIV3.SchemaObject = { type: "object", required: ["password"], properties: { password: { type: "string" } } };
+
 function resourcePaths(resource: ResourceDef): OpenAPIV3.PathsObject {
   const tags = [`Admin · ${resource.label}`];
   const base = `/admin/${resource.key}`;
@@ -300,11 +305,12 @@ const otherPaths: OpenAPIV3.PathsObject = {
   "/auth/check-password": {
     post: {
       tags: ["Auth"],
-      summary: "Check the admin password before signing in, and which second steps there are",
-      description: "Never issues a session; auth.ts checks everything again. Wrong passwords count against the sign-in's 5 per 15 minutes.",
-      requestBody: { required: true, content: json({ type: "object", required: ["email", "password"], properties: { email: { type: "string" }, password: { type: "string" } } }) },
+      summary: "Check the admin password before signing in, and what comes after it",
+      description:
+        "Never issues a session; auth.ts checks everything again. Wrong passwords count against the sign-in's 5 per 15 minutes. Since v1.12 `secondStep` is null when Admin → Security → Ways to sign in asks for nothing after the password; otherwise { layer, others, recovery, emailHint, phoneHint }.",
+      requestBody: { required: true, content: json(PASSWORD_PROOF) },
       responses: {
-        "200": { description: "{ ok, totpRequired, pinAvailable?, emailCodeAvailable?, emailHint? }" },
+        "200": { description: "{ ok, secondStep }" },
         "401": errorResponse("Wrong email or password"),
         "429": errorResponse("Too many wrong passwords"),
       },
@@ -314,15 +320,206 @@ const otherPaths: OpenAPIV3.PathsObject = {
     post: {
       tags: ["Auth"],
       summary: "Email a one-time sign-in code for the second step",
-      description: "Re-checks the password, then mails a 6-digit code good for 10 minutes and once (Gmail; GMAIL_USER and GMAIL_APP_PASSWORD). One a minute, five an hour.",
-      requestBody: { required: true, content: json({ type: "object", required: ["email", "password"], properties: { email: { type: "string" }, password: { type: "string" } } }) },
+      description:
+        "Re-checks the password, then mails a 6-digit code good for 10 minutes and once (Gmail; GMAIL_USER and GMAIL_APP_PASSWORD). One a minute, five an hour. Since v1.12 only while Email a code is the second layer or one of its other ways.",
+      requestBody: { required: true, content: json(PASSWORD_PROOF) },
       responses: {
         "200": { description: "{ ok, sentTo, expiresInMinutes }" },
-        "400": errorResponse("Two-factor is off, or no database"),
+        "400": errorResponse("Email a code isn't switched on, or no database"),
         "401": errorResponse("Wrong email or password"),
         "429": errorResponse("Too soon or too many"),
         "502": errorResponse("The email couldn't be sent"),
         "503": errorResponse("Email isn't set up"),
+      },
+    },
+  },
+  // v1.12 (kalamari.arts' Docs/Admin_SignInMethods_121226.md): Ways to sign in, Face ID / fingerprint, and texted codes.
+  "/auth/sms-code": {
+    post: {
+      tags: ["Auth"],
+      summary: "Text a one-time sign-in code for the second step",
+      description:
+        "Re-checks the password, then texts a 6-digit code through Semaphore to the confirmed number (SEMAPHORE_API_KEY). Only while Text a code is the second layer or one of its other ways. One a minute, five an hour, 20 texts a day; 10 requests per 15 minutes per visitor.",
+      requestBody: { required: true, content: json(PASSWORD_PROOF) },
+      responses: {
+        "200": { description: "{ ok, sentTo, expiresInMinutes }" },
+        "400": errorResponse("Text a code isn't switched on, or no confirmed number"),
+        "401": errorResponse("Wrong email or password"),
+        "429": errorResponse("Too soon, too many, or the day's 20"),
+        "502": errorResponse("The text couldn't be sent"),
+        "503": errorResponse("Texts aren't set up"),
+      },
+    },
+  },
+  "/auth/passkey/options": {
+    post: {
+      tags: ["Auth"],
+      summary: "Options for the device's Face ID / fingerprint prompt at sign-in",
+      description:
+        "{ mode: \"one-tap\" } for Sign in with Face ID / fingerprint (only while one-tap is on), or { email, password } for the second step (only while Fingerprint / Face ID is the layer or one of its other ways). Sets a 5-minute challenge cookie; never a session. 30 per 15 minutes per visitor.",
+      requestBody: {
+        required: true,
+        content: json({ oneOf: [{ type: "object", required: ["mode"], properties: { mode: { type: "string", enum: ["one-tap"] } } }, PASSWORD_PROOF] }),
+      },
+      responses: {
+        "200": { description: "{ options } (PublicKeyCredentialRequestOptionsJSON)" },
+        "400": errorResponse("Not switched on, or no device added on this address"),
+        "401": errorResponse("Wrong email or password"),
+        "429": errorResponse("Too many requests"),
+      },
+    },
+  },
+  "/admin/security/sign-in-policy": {
+    get: {
+      security: adminSecurity,
+      tags: ["Admin · Security"],
+      summary: "Ways to sign in: the second layer after the password, the other ways, one-tap",
+      responses: { "200": { description: "{ policy, saved, ready }" }, "401": errorResponse("Not signed in"), "403": errorResponse("An API key") },
+    },
+    put: {
+      security: adminSecurity,
+      tags: ["Admin · Security"],
+      summary: "Save Ways to sign in (the password again)",
+      description: "Refuses a layer, another way or one-tap that isn't set up. Emailed to the admin.",
+      requestBody: {
+        required: true,
+        content: json({
+          type: "object",
+          required: ["policy", "password"],
+          properties: {
+            policy: {
+              type: "object",
+              required: ["password"],
+              properties: {
+                password: {
+                  type: "object",
+                  required: ["layer", "others", "oneTapPasskey"],
+                  properties: {
+                    layer: { type: "string", enum: ["none", "authenticator", "passkey", "pin", "sms", "email"] },
+                    others: { type: "array", items: { type: "string", enum: ["authenticator", "passkey", "pin", "sms", "email"] } },
+                    oneTapPasskey: { type: "boolean" },
+                  },
+                },
+              },
+            },
+            password: { type: "string" },
+          },
+        }),
+      },
+      responses: {
+        "200": { description: "{ ok, policy }" },
+        "400": errorResponse("Not set up, or no password"),
+        "403": errorResponse("Wrong password, API key or another site"),
+        "429": errorResponse("Too many changes"),
+      },
+    },
+  },
+  "/admin/security/passkeys": {
+    get: {
+      security: adminSecurity,
+      tags: ["Admin · Security"],
+      summary: "The Face ID / fingerprint devices",
+      description: "`elsewhere`: added on another address of the site, where alone it works.",
+      responses: { "200": { description: "{ passkeys: [{ id, name, createdAt, lastUsedAt, backedUp, elsewhere }], max }" }, "401": errorResponse("Not signed in") },
+    },
+  },
+  "/admin/security/passkeys/register/options": {
+    post: {
+      security: adminSecurity,
+      tags: ["Admin · Security"],
+      summary: "Start adding this device's Face ID / fingerprint (the password again)",
+      description: "Sets a 5-minute challenge cookie. Up to 10 devices.",
+      requestBody: { required: true, content: json(PASSWORD_ONLY) },
+      responses: {
+        "200": { description: "{ options } (PublicKeyCredentialCreationOptionsJSON)" },
+        "400": errorResponse("No password, or 10 devices already"),
+        "403": errorResponse("Wrong password"),
+      },
+    },
+  },
+  "/admin/security/passkeys/register/verify": {
+    post: {
+      security: adminSecurity,
+      tags: ["Admin · Security"],
+      summary: "Save the device's answer to the prompt",
+      description: "Checked against this browser's challenge; named from the device. Emailed to the admin.",
+      requestBody: {
+        required: true,
+        content: json({ type: "object", required: ["response"], properties: { response: { type: "object", additionalProperties: true }, device: { type: "string", description: "The browser's Client Hints, as JSON" } } }),
+      },
+      responses: {
+        "200": { description: "{ ok, passkey }" },
+        "400": errorResponse("Expired challenge, or the answer didn't check out"),
+        "409": errorResponse("This device is already added"),
+      },
+    },
+  },
+  "/admin/security/passkeys/{id}": {
+    patch: {
+      security: adminSecurity,
+      tags: ["Admin · Security"],
+      summary: "Rename a device",
+      parameters: [idParam],
+      requestBody: { required: true, content: json({ type: "object", required: ["name"], properties: { name: { type: "string", minLength: 1, maxLength: 60 } } }) },
+      responses: { "200": { description: "{ ok, name }" }, "404": errorResponse("No such device") },
+    },
+    delete: {
+      security: adminSecurity,
+      tags: ["Admin · Security"],
+      summary: "Remove a device (the password again)",
+      description: "The last one can't go while Fingerprint / Face ID is the second layer; one-tap goes off with it. Emailed to the admin.",
+      parameters: [idParam],
+      requestBody: { required: true, content: json(PASSWORD_ONLY) },
+      responses: {
+        "200": { description: "{ ok, oneTapTurnedOff }" },
+        "403": errorResponse("Wrong password"),
+        "404": errorResponse("No such device"),
+        "409": errorResponse("It's the second layer"),
+      },
+    },
+  },
+  "/admin/security/phone": {
+    post: {
+      security: adminSecurity,
+      tags: ["Admin · Security"],
+      summary: "Add or change the phone for texted codes, and text a code to confirm it (the password again)",
+      description: "Philippine mobiles only. A confirmed number can't change while Text a code is the second layer.",
+      requestBody: { required: true, content: json({ type: "object", required: ["phone", "password"], properties: { phone: { type: "string", example: "0917 123 4567" }, password: { type: "string" } } }) },
+      responses: {
+        "200": { description: "{ ok, phoneHint, sent, expiresInMinutes? | error?, retryAfterSec? }" },
+        "400": errorResponse("Not a PH mobile, or the same number"),
+        "403": errorResponse("Wrong password"),
+        "409": errorResponse("It's the second layer"),
+        "503": errorResponse("Texts aren't set up"),
+      },
+    },
+    delete: {
+      security: adminSecurity,
+      tags: ["Admin · Security"],
+      summary: "Remove the phone (the password again)",
+      requestBody: { required: true, content: json(PASSWORD_ONLY) },
+      responses: { "200": { description: "{ ok }" }, "403": errorResponse("Wrong password"), "404": errorResponse("No number"), "409": errorResponse("It's the second layer") },
+    },
+  },
+  "/admin/security/phone/verify": {
+    post: {
+      security: adminSecurity,
+      tags: ["Admin · Security"],
+      summary: "Confirm the number with the texted code, or text a new one",
+      requestBody: {
+        required: true,
+        content: json({
+          oneOf: [
+            { type: "object", required: ["code"], properties: { code: { type: "string", pattern: "^\\d{6}$" } } },
+            { type: "object", required: ["resend"], properties: { resend: { type: "boolean", enum: [true] } } },
+          ],
+        }),
+      },
+      responses: {
+        "200": { description: "{ ok, phoneHint } | { ok, sent, expiresInMinutes }" },
+        "400": errorResponse("Wrong or expired code, no number, or already confirmed"),
+        "409": errorResponse("The number changed"),
+        "429": errorResponse("Too soon, too many, or the day's 20"),
       },
     },
   },
@@ -352,7 +549,12 @@ const otherPaths: OpenAPIV3.PathsObject = {
       tags: ["Admin · Security"],
       summary: "Turn two-factor off (the password again)",
       requestBody: { required: true, content: json({ type: "object", required: ["password"], properties: { password: { type: "string" } } }) },
-      responses: { "200": { description: "{ ok }" }, "401": errorResponse("Not signed in"), "403": errorResponse("Wrong password, API key or another site") },
+      responses: {
+        "200": { description: "{ ok }" },
+        "401": errorResponse("Not signed in"),
+        "403": errorResponse("Wrong password, API key or another site"),
+        "409": errorResponse("The authenticator is the second layer (v1.12)"),
+      },
     },
   },
   "/admin/security/pin": {
@@ -360,7 +562,7 @@ const otherPaths: OpenAPIV3.PathsObject = {
       security: adminSecurity,
       tags: ["Admin · Security"],
       summary: "Set or change the personal PIN (the password again)",
-      description: "6 to 8 digits, not one digit repeated and not a straight run; kept as an scrypt hash. Offered on the login page after three wrong codes; five wrong lock it for 15 minutes.",
+      description: "6 to 8 digits, not one digit repeated and not a straight run; kept as an scrypt hash. Asked as Ways to sign in says (the second layer, or under Try another way); five wrong lock it for 15 minutes.",
       requestBody: { required: true, content: json({ type: "object", required: ["pin", "password"], properties: { pin: { type: "string", pattern: "^\\d{6,8}$" }, password: { type: "string" } } }) },
       responses: { "200": { description: "{ ok, pinSetAt }" }, "400": errorResponse("Not a usable PIN"), "403": errorResponse("Wrong password") },
     },
@@ -369,7 +571,7 @@ const otherPaths: OpenAPIV3.PathsObject = {
       tags: ["Admin · Security"],
       summary: "Remove the personal PIN (the password again)",
       requestBody: { required: true, content: json({ type: "object", required: ["password"], properties: { password: { type: "string" } } }) },
-      responses: { "200": { description: "{ ok }" }, "403": errorResponse("Wrong password") },
+      responses: { "200": { description: "{ ok }" }, "403": errorResponse("Wrong password"), "409": errorResponse("The PIN is the second layer (v1.12)") },
     },
   },
 };

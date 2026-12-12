@@ -29,12 +29,43 @@
 - v1.8 → Work cards: + Add project, and each card's own facts
 - v1.9 → Back to top, on the site and in the admin
 - v1.10 → Admin sign-in security: two-factor, a personal PIN, an emailed code, and the sign-in history
+- v1.11 → Setting up two-factor asks for your password
+- v1.12 → Ways to sign in, Fingerprint & Face ID, and text message codes
 
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
 
 ---
+
+## 2026-12-12 — v1.12 Ways to sign in, Fingerprint & Face ID, and text message codes
+
+The owner, 12/12/26: on every site, a section per way in, each with one second layer (none, the authenticator, Face ID / fingerprint, the PIN, a texted code, an emailed code) and switches for what **Try another way** offers; Face ID "pareho" (one-tap sign-in, and as a layer); texts through Semaphore, off until its key is in Vercel; Try another way always there, opening by itself after 3 wrong answers or one failed Face ID. Built after kalamari.arts v7.18–v7.20, scriptovernovel.music v6.34 and KStudio v1.38; the plan is kalamari.arts' `Docs/Admin_SignInMethods_121226.md`. This admin signs in with the password only (no Google / Facebook), so it has the first section alone.
+
+**What landed (owner)**
+
+- **Admin → Security → Ways to sign in:** the **second layer** after the password, the **Try another way** switches, and **One-tap Face ID / fingerprint**. A way not set up yet is greyed out; **Save changes** asks for the password and is emailed. Until it's saved, two-factor works as in v1.10 (the authenticator, then the PIN and the emailed code under Try another way).
+- **Fingerprint & Face ID:** **Add this device** (password, then the device's fingerprint or face), up to 10, **Rename**, **Remove**; **Synced** when it's in iCloud Keychain or a Google account. Adding and removing are emailed. On the login page, **Sign in with Face ID / fingerprint** once one-tap is on.
+- **Text message (SMS):** **Add a number** (a Philippine mobile), confirmed with a texted code; **Change number**, **Remove**, both emailed. Off until `SEMAPHORE_API_KEY` is set.
+- **The login page:** after the password, the layer you picked; **Try another way** lists the others you switched on and the recovery codes, and opens by itself after 3 wrong answers or one failed Face ID. The PIN is no longer only "after 3 wrong codes".
+- The way that's the layer can't be removed (two-factor off, the PIN, the last device, the phone) until another is picked: a 409 that says so.
+
+**Code**
+
+- `lib/sign-in-policy.ts` (browser-safe: the methods, the policy's schema and default, what's in use, the problems a save is refused for, the emailed summary) and `lib/sign-in-policy-server.ts` (what's set up, the section, `layerBlocker`).
+- `lib/second-layer.ts`: one check for every answer (code, recovery code, PIN, emailed code, texted code, passkey), accepting only the layer and the ways switched on. `auth.ts` uses it, and a second Credentials provider, `passkey`, signs in with one tap. The login form calls `signIn` from the browser now (`app/admin/actions.ts` keeps `signOutAction`); `SecondStep.tsx` and `OneTapPasskey.tsx` hold the steps.
+- `lib/passkeys.ts` (`@simplewebauthn/server`): the relying party from the request's host, a challenge cookie signed with `AUTH_SECRET` and spent once (in `LoginCode`, channel `passkey`), registration, and the assertion's check. `lib/sms.ts` and `lib/sms-codes.ts`: Semaphore's `/otp`, Philippine numbers, 20 texts a day.
+- `lib/auth/second-step-requester.ts` (the email and password checked again before a code is sent or a passkey challenge made), `lib/auth/confirm-password.ts`, `lib/auth/safe-callback.ts`, `lib/in-app-browser.ts`.
+- Routes: `POST /api/auth/sms-code`, `POST /api/auth/passkey/options`; `GET|PUT /api/admin/security/sign-in-policy`, `GET /api/admin/security/passkeys`, `POST …/passkeys/register/options`, `POST …/passkeys/register/verify`, `PATCH|DELETE …/passkeys/{id}`, `POST|DELETE /api/admin/security/phone`, `POST …/phone/verify`. `check-password` returns the second step's section and hints. All in the API docs.
+- `components/admin/SignInSecurity.tsx` (Ways to sign in, Fingerprint & Face ID, Text message); `SecurityPanel.tsx` puts them first.
+- `lib/security/notify.ts`: emails for a saved policy, a device added or removed, a phone confirmed or removed, each with when, where, the IP and the device.
+- Schema: `AdminSecurity.signInPolicy`, `.phone`, `.phoneVerifiedAt`, and `Passkey` (its `userId` stays empty: the one admin lives in the environment). **Run `yarn db:push` on Neon before this deploys** (Neon isn't connected yet, so nothing to do today).
+- `SEMAPHORE_API_KEY`, `SEMAPHORE_SENDER_NAME` in `lib/env.ts` (`features.sms`), `.env.example` and Admin → System.
+- Pinned exactly, since Vercel's yarn 1 ignores the lockfile: `@simplewebauthn/server` 13.3.3, `@simplewebauthn/browser` 13.3.0.
+
+**Verified:** 343 unit tests (14 new: the policy, the Philippine numbers, the second-layer check), tsc, ESLint and the production build. In a browser, on a local production build with its own database and a stand-in for Semaphore, 57/57: the password alone with nothing set up; two-factor on; a policy save (a wrong password refused); the PIN's removal blocked while it's the layer; 3 wrong PINs opening Try another way, then the authenticator; a device added (Chrome's virtual authenticator), one-tap on and signing in with it; a phone added and confirmed; the passkey as the layer, a texted code under Try another way; a recovery code used once; the last device blocked while it's the layer, then removed after the layer moved to the PIN (one-tap off with it); the server refusing a switched-off way; an API key refused. The emailed code wasn't sent end to end (no Gmail locally); its check is the v1.10 one.
+
+**To switch it on (owner):** after Neon is connected and `yarn db:push` has run: Admin → Security → **Ways to sign in**. For texts, a Semaphore account and `SEMAPHORE_API_KEY` in Vercel. A Face ID device added on horyezon.dev works only there.
 
 ## 2026-12-12 — v1.11 Setting up two-factor asks for your password
 

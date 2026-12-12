@@ -3,6 +3,9 @@
  * kalamari.arts' Docs/Admin_LoginSecurity_120626.md): kalamari.arts' Settings → Security,
  * in this admin's cards.
  *
+ *  - Ways to sign in, Fingerprint & Face ID, Text message (SMS) (v1.12,
+ *    components/admin/SignInSecurity.tsx): what the login asks for after the
+ *    password, and the devices and phone two of those ways use.
  *  - Two-factor: start → scan → confirm a code → save the recovery codes.
  *    A new enrolment is held as pending, so starting it again never breaks
  *    the phone already set up until the new code checks out.
@@ -13,12 +16,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowRight, Copy, KeyRound, ShieldCheck, ShieldOff } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { toast } from "@/components/admin/toast";
 import { SignInList } from "@/components/admin/SignInList";
-import { CODE_FAILURES_BEFORE_PIN, PIN_LOCK_MINUTES, PIN_MAX_ATTEMPTS, PIN_MAX_DIGITS, pinProblem } from "@/lib/pin-rules";
+import { PasskeysCard, PhoneCard, WaysToSignInCard, type SignInSecurityData } from "@/components/admin/SignInSecurity";
+import { PIN_LOCK_MINUTES, PIN_MAX_ATTEMPTS, PIN_MAX_DIGITS, pinProblem } from "@/lib/pin-rules";
 import { whenLabel } from "@/lib/login-history/format";
 import type { SignInRow } from "@/lib/login-history/server";
 
@@ -41,25 +46,32 @@ export function SecurityPanel({
   initialPin,
   recentSignIns,
   databaseReady,
+  signIn,
 }: {
   email: string;
   initialTotpEnabled: boolean;
   initialPin: { setAt: string | null; lockedUntil: string | null };
   recentSignIns: SignInRow[];
   databaseReady: boolean;
+  /** v1.12: Ways to sign in, the devices and the phone; null until the database is ready. */
+  signIn: SignInSecurityData | null;
 }) {
-  if (!databaseReady) {
+  if (!databaseReady || !signIn) {
     return (
       <div role="status" className="rounded-xl border border-warn/40 bg-warn/10 px-4 py-3 text-sm">
-        Two-factor, the personal PIN and the sign-in history keep their settings in the database. Set <code>DATABASE_URL</code>, then run{" "}
+        Ways to sign in, two-factor, the personal PIN, Face ID / fingerprint, the phone and the sign-in history keep their settings in the
+        database. Set <code>DATABASE_URL</code>, then run{" "}
         <code>yarn db:push</code> so it has their tables. Until then, signing in takes the password alone.
       </div>
     );
   }
   return (
     <div className="space-y-6 pb-16">
+      <WaysToSignInCard data={signIn} />
       <TwoFactorCard email={email} initialEnabled={initialTotpEnabled} />
-      <PinCard initial={initialPin} totpEnabled={initialTotpEnabled} />
+      <PasskeysCard data={signIn} />
+      <PinCard initial={initialPin} />
+      <PhoneCard data={signIn} />
       <section className={CARD} data-history-card="">
         <div className="flex items-center justify-between gap-3">
           <h2 className="kicker">Sign-in history</h2>
@@ -78,6 +90,8 @@ export function SecurityPanel({
 }
 
 function TwoFactorCard({ email, initialEnabled }: { email: string; initialEnabled: boolean }) {
+  // v1.12: Ways to sign in re-reads what's set up after each change.
+  const router = useRouter();
   const [enabled, setEnabled] = useState(initialEnabled);
   const [setup, setSetup] = useState<{ secret: string; qrCodeDataUrl: string } | null>(null);
   const [code, setCode] = useState("");
@@ -107,6 +121,7 @@ function TwoFactorCard({ email, initialEnabled }: { email: string; initialEnable
     setSetup(null);
     setCode("");
     toast.success("Two-factor authentication is on.");
+    router.refresh();
   }
 
   async function disable(event: FormEvent) {
@@ -118,6 +133,7 @@ function TwoFactorCard({ email, initialEnabled }: { email: string; initialEnable
     setEnabled(false);
     setPassword("");
     toast.success("Two-factor authentication is off.");
+    router.refresh();
   }
 
   return (
@@ -131,8 +147,8 @@ function TwoFactorCard({ email, initialEnabled }: { email: string; initialEnable
           <p className="text-sm font-medium">{enabled ? "Two-factor authentication is on" : "Two-factor authentication is off"}</p>
           <p className={`mt-1 max-w-lg ${NOTE}`}>
             {enabled
-              ? `Signing in as ${email} asks for a code from your authenticator app after the password.`
-              : "Ask for a code from an authenticator app (Google Authenticator, 1Password, Authy) after the password."}
+              ? `The authenticator app for ${email} is set up. Ways to sign in above says where it's asked for.`
+              : "A code from an authenticator app (Google Authenticator, 1Password, Authy), for Ways to sign in above."}
           </p>
         </div>
       </div>
@@ -205,7 +221,8 @@ function TwoFactorCard({ email, initialEnabled }: { email: string; initialEnable
   );
 }
 
-function PinCard({ initial, totpEnabled }: { initial: { setAt: string | null; lockedUntil: string | null }; totpEnabled: boolean }) {
+function PinCard({ initial }: { initial: { setAt: string | null; lockedUntil: string | null } }) {
+  const router = useRouter();
   const [setAt, setSetAt] = useState(initial.setAt);
   const [mode, setMode] = useState<"idle" | "set" | "remove">("idle");
   const [pin, setPin] = useState("");
@@ -232,6 +249,7 @@ function PinCard({ initial, totpEnabled }: { initial: { setAt: string | null; lo
     toast.success(setAt ? "Personal PIN changed." : "Personal PIN set.");
     setSetAt(result.data.pinSetAt ?? new Date().toISOString());
     close();
+    router.refresh();
   }
 
   async function remove(event: FormEvent) {
@@ -243,6 +261,7 @@ function PinCard({ initial, totpEnabled }: { initial: { setAt: string | null; lo
     toast.success("Personal PIN removed.");
     setSetAt(null);
     close();
+    router.refresh();
   }
 
   return (
@@ -255,13 +274,12 @@ function PinCard({ initial, totpEnabled }: { initial: { setAt: string | null; lo
         <div>
           <p className="text-sm font-medium">{setAt ? "A personal PIN is set" : "No personal PIN yet"}</p>
           <p className={`mt-1 max-w-lg ${NOTE}`}>
-            If your authenticator codes stop working, the login page offers your PIN after {CODE_FAILURES_BEFORE_PIN} wrong codes, in place of the
-            code (never of the password). 6 to {PIN_MAX_DIGITS} digits. {PIN_MAX_ATTEMPTS} wrong PINs lock it for {PIN_LOCK_MINUTES} minutes, and
-            every sign-in with it is emailed to you.
+            6 to {PIN_MAX_DIGITS} digits, asked after the password (never in place of it): as the second layer, or under Try another way, as
+            Ways to sign in above says. {PIN_MAX_ATTEMPTS} wrong PINs lock it for {PIN_LOCK_MINUTES} minutes, and every sign-in with it is
+            emailed to you.
           </p>
           {setAt && <p className={`mt-1 ${NOTE}`}>Set {whenLabel(setAt)} (PH time)</p>}
           {locked && setAt && <p className="mt-1 text-xs text-down">Locked after {PIN_MAX_ATTEMPTS} wrong tries until {whenLabel(initial.lockedUntil!)}.</p>}
-          {!totpEnabled && <p className="mt-1 text-xs text-warn">It&apos;s only asked for while two-factor authentication is on.</p>}
         </div>
       </div>
 

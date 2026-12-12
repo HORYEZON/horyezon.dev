@@ -5,7 +5,9 @@
  *
  * Both need the password: a signed-in, unattended laptop mustn't be enough to
  * give the admin a new way in. Checked against lib/pin-rules.ts, kept only as
- * an scrypt hash, and every change is mailed.
+ * an scrypt hash, and every change is mailed. Since v1.12 removing it is
+ * refused (409) while the PIN is the saved second layer (Admin → Security →
+ * Ways to sign in).
  */
 import { z } from "zod";
 import { requireAdminSession } from "@/lib/auth/require-admin-session";
@@ -16,6 +18,7 @@ import { requireDb } from "@/lib/db";
 import { pinProblem } from "@/lib/pin-rules";
 import { ADMIN_SECURITY_ID, ensureAdminSecurity, hashScrypt } from "@/lib/security/admin-security";
 import { notifyPinChange } from "@/lib/security/notify";
+import { layerBlocker } from "@/lib/sign-in-policy-server";
 
 export const dynamic = "force-dynamic";
 
@@ -56,6 +59,8 @@ export async function DELETE(request: Request) {
     if (await passwordWrong(password)) return jsonError(403, "That password isn't right.");
     const before = await ensureAdminSecurity();
     if (!before.pinHash) return Response.json({ ok: true });
+    const blocker = layerBlocker(before, "pin");
+    if (blocker) return jsonError(409, blocker);
     await requireDb().adminSecurity.update({
       where: { id: ADMIN_SECURITY_ID },
       data: { pinHash: null, pinSetAt: null, pinFailedAttempts: 0, pinLockedUntil: null },

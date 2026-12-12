@@ -69,6 +69,14 @@ export async function healthChecks(): Promise<Check[]> {
           detail: "The login page doesn't offer an emailed code; the personal PIN and recovery codes still work.",
           fix: "Set GMAIL_USER and GMAIL_APP_PASSWORD (a Gmail app password).",
         },
+    features.sms
+      ? { name: "Sign-in texts (Semaphore)", state: "ok", detail: "Texted sign-in codes can be used once a phone number is confirmed in Admin → Security." }
+      : {
+          name: "Sign-in texts (Semaphore)",
+          state: "off",
+          detail: "Text a code (SMS) stays off; the other ways to sign in still work.",
+          fix: "Set SEMAPHORE_API_KEY (semaphore.co; about ₱1.12 a code).",
+        },
     features.cron
       ? { name: "Status checks (cron)", state: "ok", detail: "CRON_SECRET is set." }
       : { name: "Status checks (cron)", state: "off", detail: "No uptime history yet.", fix: "Set CRON_SECRET (Vercel Cron uses it automatically)." },
