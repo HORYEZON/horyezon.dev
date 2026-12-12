@@ -4,17 +4,26 @@
  * Until the admin account exists (AUTH_SECRET, ADMIN_EMAIL and
  * ADMIN_PASSWORD_HASH), this page explains how to create it instead of
  * showing a form nobody could use.
+ *
+ * v1.12: "Sign in with Face ID / fingerprint" is offered while one-tap is
+ * switched on and a device was added on this address (lib/passkeys.ts); the
+ * callbackUrl is kept to admin pages (lib/auth/safe-callback.ts).
  */
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { Logo } from "@/components/brand/Logo";
+import { safeCallback } from "@/lib/auth/safe-callback";
 import { features } from "@/lib/env";
+import { oneTapAvailable, relyingParty } from "@/lib/passkeys";
 import { LoginForm } from "./LoginForm";
 
 export const metadata: Metadata = { title: "Sign in", robots: { index: false, follow: false } };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ callbackUrl?: string }> }) {
   const { callbackUrl } = await searchParams;
+  // A database hiccup only hides the button: the password still signs in.
+  const oneTap = await oneTapAvailable(relyingParty(await headers())).catch(() => false);
 
   return (
     <main className="flex min-h-dvh items-center justify-center px-5 py-16">
@@ -27,7 +36,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
         {features.admin ? (
           <div className="rounded-2xl border bg-panel/50 p-6">
-            <LoginForm callbackUrl={callbackUrl ?? "/admin"} />
+            <LoginForm callbackUrl={safeCallback(callbackUrl)} oneTap={oneTap} />
           </div>
         ) : (
           <div className="rounded-2xl border bg-panel/50 p-6 text-sm">

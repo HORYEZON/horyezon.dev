@@ -98,6 +98,17 @@ export const env = {
     appPassword: read("GMAIL_APP_PASSWORD"),
   },
 
+  /**
+   * Text a code (SMS, v1.12, lib/sms.ts) through Semaphore: the API key from
+   * the owner's account turns it on. The sender name is optional (the
+   * account's registered one otherwise); the URL is for local tests only.
+   */
+  semaphore: {
+    apiKey: read("SEMAPHORE_API_KEY"),
+    senderName: read("SEMAPHORE_SENDER_NAME"),
+    apiUrl: (read("SEMAPHORE_API_URL") ?? "https://api.semaphore.co/api/v4").replace(/\/+$/, ""),
+  },
+
   /** Protects /api/cron/* (Vercel Cron sends it as a Bearer token). */
   cronSecret: read("CRON_SECRET"),
 
@@ -148,6 +159,8 @@ export const features = {
   ai: Boolean(env.ai.apiKey),
   emailAlerts: Boolean(env.email.resendApiKey && env.email.from && env.email.notifyTo),
   signInEmail: Boolean(env.gmail.user && env.gmail.appPassword),
+  /** Texted sign-in codes (v1.12): SEMAPHORE_API_KEY is set. */
+  sms: Boolean(env.semaphore.apiKey),
   cron: Boolean(env.cronSecret),
   apiKey: Boolean(env.apiSecretKey && env.apiSecretKey.length >= 24),
   /** The live server is set up: an http(s) address and a secret of 16+ characters (the Worker refuses shorter). */
@@ -166,6 +179,7 @@ const KNOWN_VARIABLES: Array<[group: string, names: string[]]> = [
   ["Museum multiplayer", ["MUSEUM_LIVE_URL", "MUSEUM_LIVE_SECRET"]],
   ["Email alerts", ["RESEND_API_KEY", "CONTACT_FROM_EMAIL", "CONTACT_NOTIFY_EMAIL"]],
   ["Sign-in email (Gmail)", ["GMAIL_USER", "GMAIL_APP_PASSWORD"]],
+  ["Sign-in texts (Semaphore)", ["SEMAPHORE_API_KEY", "SEMAPHORE_SENDER_NAME"]],
   ["Ops", ["CRON_SECRET", "IP_HASH_SALT", "STATUS_CHECKS"]],
 ];
 

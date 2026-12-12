@@ -1,20 +1,24 @@
 /**
- * app/api/auth/check-password/route.ts — POST { email, password } (v1.10,
- * kalamari.arts' Docs/Admin_LoginSecurity_120626.md).
+ * app/api/auth/check-password/route.ts — POST { email, password } (v1.10;
+ * since v1.12, kalamari.arts' Docs/Admin_SignInMethods_121226.md §4.1).
  *
- * Tells the login form whether to ask for a code, and which other ways past
- * it the admin has, before it signs in. Never issues a session: auth.ts checks
- * everything again on the real sign-in, so skipping this gains nothing. Wrong
- * passwords count against the same 5-per-15-minutes as the sign-in itself.
+ * Tells the login form what comes after the password: `secondStep` is null
+ * when Admin → Security → Ways to sign in asks for nothing, otherwise the
+ * layer, the other ways "Try another way" offers, whether recovery codes
+ * work, and the masked email and phone they'd go to. Never issues a session:
+ * auth.ts checks everything again on the real sign-in, so skipping this gains
+ * nothing. Wrong passwords count against the same 5-per-15-minutes as the
+ * sign-in itself.
  */
 import { z } from "zod";
 import { verifyPassword } from "@/lib/auth/password";
 import { env, features } from "@/lib/env";
 import { apiError, clientIp, hashIp, jsonError, readJson } from "@/lib/http";
-import { isMailConfigured } from "@/lib/mail";
 import { maskEmail } from "@/lib/login-codes";
 import { rateLimit, rateLimitReached } from "@/lib/rate-limit";
 import { readAdminSecurity } from "@/lib/security/admin-security";
+import { passkeyCount, sectionFor } from "@/lib/sign-in-policy-server";
+import { maskPhone } from "@/lib/sms";
 
 export const dynamic = "force-dynamic";
 
@@ -33,14 +37,17 @@ export async function POST(request: Request) {
       return jsonError(401, "That email and password don't match.");
     }
 
-    const security = features.database ? await readAdminSecurity() : null;
-    if (!security?.totpEnabled) return Response.json({ ok: true, totpRequired: false });
+    // No database, or no row yet: nothing is set up, so the password alone.
+    const row = features.database ? await readAdminSecurity() : null;
+    const section = sectionFor(row, row ? await passkeyCount() : 0);
+    if (section.layer === "none") return Response.json({ ok: true, secondStep: null });
     return Response.json({
       ok: true,
-      totpRequired: true,
-      pinAvailable: Boolean(security.pinHash),
-      emailCodeAvailable: isMailConfigured(),
-      emailHint: maskEmail(email),
+      secondStep: {
+        ...section,
+        emailHint: maskEmail(email),
+        phoneHint: row?.phone && row.phoneVerifiedAt ? maskPhone(row.phone) : null,
+      },
     });
   } catch (error) {
     return apiError(error);

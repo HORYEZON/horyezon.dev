@@ -399,7 +399,39 @@ model AdminSecurity {
   lastLoginAt        DateTime?
   lastLoginIp        String?
   lastLoginUserAgent String?
+  // Ways to sign in (v1.12, kalamari.arts' Docs/Admin_SignInMethods_121226.md):
+  // the second layer after the password and what "Try another way" offers,
+  // validated by lib/sign-in-policy.ts. Null = the defaults (what two-factor
+  // gave before v1.12).
+  signInPolicy       Json?
+  // The phone for texted codes (Semaphore, PH mobiles only), as 639XXXXXXXXX;
+  // phoneVerifiedAt is set once a code texted to it checks out.
+  phone              String?
+  phoneVerifiedAt    DateTime?
   updatedAt          DateTime  @updatedAt
+}
+
+// A Face ID / fingerprint device (a WebAuthn passkey, v1.12, kalamari.arts'
+// Docs/Admin_SignInMethods_121226.md §5). Only its public key is kept: the
+// fingerprint or face never leaves the device. `userId` stays null: every
+// passkey here is the one env-defined admin's (the same columns as on
+// kalamari.arts, where it points at a user). `rpId` is the host it was made
+// on; it signs in only there.
+model Passkey {
+  id             String    @id @default(cuid())
+  userId         String?
+  credentialId   String    @unique
+  publicKey      Bytes
+  counter        BigInt    @default(0)
+  transports     String[]  @default([])
+  backupEligible Boolean   @default(false)
+  backedUp       Boolean   @default(false)
+  name           String
+  rpId           String
+  createdAt      DateTime  @default(now())
+  lastUsedAt     DateTime?
+
+  @@index([userId])
 }
 
 // One sign-in attempt on the admin login (v1.10, kalamari.arts' Docs/Admin_LoginSecurity_120626.md):
@@ -442,7 +474,9 @@ model LoginEvent {
 // code. `codeHash` is an HMAC of the 6 digits (keyed with AUTH_SECRET), never
 // the code. Good for 10 minutes and once; five wrong tries void it. One row
 // per code sent, so the sending limits (one a minute, five an hour) are a
-// count. `channel` is "email" — "sms" is the owner's "later".
+// count. `channel` is "email"; since v1.12 also "sms" (signing in) and
+// "sms-verify" (confirming a new number), capped at SMS_DAILY_LIMIT a day
+// between them, and "passkey" (a spent Face ID / fingerprint challenge).
 model LoginCode {
   id         String    @id @default(cuid())
   createdAt  DateTime  @default(now())
