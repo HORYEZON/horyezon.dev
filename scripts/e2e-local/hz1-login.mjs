@@ -19,7 +19,7 @@ function issueEmailCode() {
   const file = `${WT}/scripts/zz-issue-code.ts`;
   writeFileSync(file, `import { issueLoginCode } from "@/lib/login-codes";\nimport { requireDb } from "@/lib/db";\nissueLoginCode({ id: null, email: "${EMAIL}" }, "email", null).then((r) => { console.log(JSON.stringify(r)); return requireDb().$disconnect(); });\n`);
   try {
-    const out = execSync(`npx tsx scripts/zz-issue-code.ts`, { cwd: WT, env: { ...process.env, DATABASE_URL: LOCAL_DB, DIRECT_URL: LOCAL_DB, AUTH_SECRET } }).toString();
+    const out = execSync(`npx tsx scripts/zz-issue-code.ts`, { cwd: WT, env: { ...process.env, DATABASE_URL: LOCAL_DB, DIRECT_URL: LOCAL_DB, AUTH_SECRET, NODE_OPTIONS: "--conditions=react-server" } }).toString();
     return JSON.parse(out.trim().split("\n").pop());
   } finally {
     rmSync(file, { force: true });
@@ -84,7 +84,7 @@ let recovery = "";
   secret = (await card.locator("code").textContent()).trim();
   check("the setup shows a QR code and its key", (await card.locator('img[alt^="QR code"]').count()) === 1 && /^[A-Z2-7]{32}$/.test(secret), secret.length);
   check("…and says to scan it on both phones now", (await card.innerText()).includes("Two phones?"));
-  check("while pending, two-factor isn't on yet", sql(`select "totpEnabled" || '/' || ("totpPendingSecret" is not null) from "AdminSecurity"`) === "f/t");
+  check("while pending, two-factor isn't on yet", sql(`select "totpEnabled" || '/' || ("totpPendingSecret" is not null) from "AdminSecurity"`) === "false/true");
   await page.screenshot({ path: `${OUT}hz1-1-enrol.png`, fullPage: true });
   await card.getByLabel("The 6-digit code from your app").fill(await generate({ secret }));
   await card.getByRole("button", { name: "Confirm" }).click();
@@ -92,12 +92,12 @@ let recovery = "";
   const codes = await card.locator("[data-recovery-codes] li").allTextContents();
   recovery = codes[0];
   check("10 recovery codes, shown once", codes.length === 10 && /^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(recovery), codes.length);
-  check("two-factor is on, with that secret; 10 scrypt hashes kept", sql(`select "totpEnabled" || '/' || ("totpSecret" = '${secret}') || '/' || cardinality("totpRecoveryCodes") || '/' || ("totpRecoveryCodes"[1] like 'scrypt:%') from "AdminSecurity"`) === "t/t/10/t");
+  check("two-factor is on, with that secret; 10 scrypt hashes kept", sql(`select "totpEnabled" || '/' || ("totpSecret" = '${secret}') || '/' || cardinality("totpRecoveryCodes") || '/' || ("totpRecoveryCodes"[1] like 'scrypt:%') from "AdminSecurity"`) === "true/true/10/true");
   await card.getByRole("button", { name: "I've saved them" }).click();
 
   // ── C. Starting a new enrolment doesn't break the phone already set up ──
   const restart = await page.evaluate(async () => (await fetch("/api/admin/security/totp/setup", { method: "POST" })).status);
-  check("a second setup only makes a pending secret", restart === 200 && sql(`select ("totpSecret" = '${secret}') || '/' || ("totpPendingSecret" <> '${secret}') from "AdminSecurity"`) === "t/t");
+  check("a second setup only makes a pending secret", restart === 200 && sql(`select ("totpSecret" = '${secret}') || '/' || ("totpPendingSecret" <> '${secret}') from "AdminSecurity"`) === "true/true");
   const viaKey = await page.evaluate(async () => (await fetch("/api/admin/security/pin", { method: "POST", headers: { "x-api-key": "anything", "Content-Type": "application/json" }, body: JSON.stringify({ pin: "482915", password: "x" }) })).status);
   check("an API key can never change security settings", viaKey === 403);
   await context.close();

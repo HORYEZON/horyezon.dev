@@ -1,11 +1,13 @@
 // Shared helpers for the local e2e checks (local only).
 import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("/Users/jbriz/.npm/_npx/705bc6b22212b352/node_modules/playwright");
 
 export const BASE = process.env.BASE ?? "http://localhost:3240";
-export const OUT = new URL("./out/", import.meta.url).pathname;
+// fileURLToPath, not .pathname: the folder has spaces, which .pathname leaves as %20.
+export const OUT = fileURLToPath(new URL("./out/", import.meta.url));
 
 /** `gpu`: Chrome's own canvas, for timings; otherwise SwiftShader, as the museum checks used. */
 export async function launch({ gpu = false } = {}) {
