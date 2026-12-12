@@ -557,7 +557,7 @@ Until then, `/admin` shows these steps instead of a form. Without a database, th
 
 **Sign-in security** (Admin → Security, v1.10; kalamari.arts' Settings → Security, ported):
 
-- **Two-factor** with an authenticator app, and 10 one-time recovery codes. A new setup waits in `totpPendingSecret` until a code from it checks out, so starting one never breaks a phone already set up.
+- **Two-factor** with an authenticator app, and 10 one-time recovery codes. A new setup waits in `totpPendingSecret` until a code from it checks out, so starting one never breaks a phone already set up. Since v1.11 starting a setup asks for the password (like turning it off), and turning it on or setting it up again is emailed.
 - **A personal PIN** (6–8 digits). The login page offers it after 3 wrong codes; 5 wrong PINs lock it for 15 minutes, and every use is emailed. The PIN and the recovery codes are scrypt hashes, like the password.
 - **Try another way:** an emailed 6-digit code (10 minutes, one use; one a minute, five an hour).
 - **The sign-in history:** every attempt with the time, the place (Vercel's IP headers) and the device (the user-agent, sharpened by the browser's Client Hints), kept 180 days.

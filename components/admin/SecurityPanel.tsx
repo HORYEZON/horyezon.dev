@@ -85,12 +85,15 @@ function TwoFactorCard({ email, initialEnabled }: { email: string; initialEnable
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
 
-  async function start() {
+  // Setting it up asks for the password too (v1.11), like turning it off.
+  async function start(event: FormEvent) {
+    event.preventDefault();
     setBusy(true);
-    const result = await call<{ secret: string; qrCodeDataUrl: string }>("/api/admin/security/totp/setup", "POST");
+    const result = await call<{ secret: string; qrCodeDataUrl: string }>("/api/admin/security/totp/setup", "POST", { password });
     setBusy(false);
-    if (result.ok) setSetup(result.data);
-    else toast.error(result.error);
+    if (!result.ok) return void toast.error(result.error);
+    setSetup(result.data);
+    setPassword("");
   }
 
   async function confirm(event: FormEvent) {
@@ -191,9 +194,12 @@ function TwoFactorCard({ email, initialEnabled }: { email: string; initialEnable
           </Button>
         </form>
       ) : (
-        <Button onClick={() => void start()} disabled={busy}>
-          {busy ? "Starting…" : "Turn on two-factor"}
-        </Button>
+        <form onSubmit={start} className="flex max-w-md flex-col gap-2 sm:flex-row" data-totp-setup-password="">
+          <input type="password" autoComplete="current-password" required placeholder="Your password" aria-label="Your password" value={password} onChange={(e) => setPassword(e.target.value)} className="admin-input" />
+          <Button type="submit" disabled={busy || !password} className="shrink-0">
+            {busy ? "Starting…" : "Turn on two-factor"}
+          </Button>
+        </form>
       )}
     </section>
   );

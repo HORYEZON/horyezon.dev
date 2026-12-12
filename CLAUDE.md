@@ -7,6 +7,7 @@ Progress and version numbers: `Docs/Progress_Timeline.md`.
 ## Shared Horyezon rules
 @../claude-instructions/reply-language.md
 @../claude-instructions/answer-questions-dont-fix-unasked.md
+@../claude-instructions/ask-with-choices.md
 @../claude-instructions/small-change-light-process.md
 @../claude-instructions/no-deploy-wait.md
 @../claude-instructions/delete-worktrees-after-ship.md

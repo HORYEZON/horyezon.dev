@@ -2,7 +2,8 @@
  * lib/security/notify.ts — the admin's sign-in emails (v1.10,
  * kalamari.arts' Docs/Admin_LoginSecurity_120626.md): the sign-in code (not best-effort: the
  * admin is waiting on it), and alerts for a PIN sign-in, a PIN change and
- * two-factor turned off (best-effort: a mail hiccup never undoes the change).
+ * two-factor turned off, or (v1.11) turned on or set up again (best-effort: a
+ * mail hiccup never undoes the change).
  */
 import { isMailConfigured, sendMail } from "@/lib/mail";
 
@@ -71,5 +72,19 @@ export function notifyPinSignIn(to: string, details: { when: string; place: stri
 export function notifyTotpDisabled(to: string): Promise<void> {
   return alert(to, "Two-factor authentication was turned off", "Two-factor authentication turned off", [
     "Two-factor authentication for the horyezon.dev admin was just turned off.",
+  ]);
+}
+
+/** v1.11: two-factor turned on, or set up again on a new authenticator (the old one's codes stop working). */
+export function notifyTotpSetUp(to: string, again: boolean, details: { when: string; place: string; ip: string | null; device: string }): Promise<void> {
+  const subject = again ? "Two-factor authentication was set up again" : "Two-factor authentication was turned on";
+  return alert(to, subject, subject, [
+    again
+      ? "Two-factor authentication for the horyezon.dev admin was just set up on a new authenticator. Codes from the one used before no longer work."
+      : "Two-factor authentication was just turned on for the horyezon.dev admin.",
+    `When: ${details.when}`,
+    `Where: ${details.place}`,
+    `IP: ${details.ip ?? "unknown"}`,
+    `Device: ${details.device}`,
   ]);
 }
