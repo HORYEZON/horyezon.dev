@@ -28,10 +28,41 @@
 - v1.7 → Work cards: a clip of each product, or its own ring art
 - v1.8 → Work cards: + Add project, and each card's own facts
 - v1.9 → Back to top, on the site and in the admin
+- v1.10 → Admin sign-in security: two-factor, a personal PIN, an emailed code, and the sign-in history
 
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-12-12 — v1.10 Admin sign-in security: two-factor, a personal PIN, an emailed code, and the sign-in history
+
+The owner, 12/06/26: a second way in for when the authenticator app won't take its codes, "kapag 3 times na ayaw gumana ng 2fa may lalabas na button na 'use personal pin instead'", on all four sites, and here, where there was no two-factor yet: "create kana din here reuse mo lang yung codebase". Then the login logs, "may timestamp at may accurate data and places saan nag login at anong gamit na device". The owner's picks: a PIN of 6 to 8 digits, offered after 3 wrong codes, locked for 15 minutes after 5 wrong; the emails through Gmail with an app password; SMS later. Decision D33. Built on 12/06 beside kalamari.arts v7.15, scriptovernovel.music v6.31 and KStudio v1.31, which have the same; the plan is kalamari.arts' `Docs/Admin_LoginSecurity_120626.md`. Finished on 12/12.
+
+**What landed (owner)**
+
+- **Admin → Security** (under Site, and a **Security** card on Settings):
+  - **Two-factor authentication** with an authenticator app (Google Authenticator, 1Password, Authy): **Turn on two-factor**, scan the QR code (on every phone at once), type a code, and save the 10 recovery codes, shown once. **Turn off** asks for the password.
+  - **Personal PIN:** **Set a PIN**, **Change PIN**, **Remove PIN**, each with the password. One digit repeated and straight runs (123456, 987654) are refused as you type.
+  - **Sign-in history:** the latest 10, and **View all** (20 a page; All, Signed in or Failed): when (PH time), how (password, authenticator, recovery code, PIN, emailed code), where (city and country, from the IP), the device (phone model, system, browser), the IP, and the email typed on a failed try. Kept for 180 days.
+- **The login page:** after the password, the code. After 3 wrong codes, **Use personal PIN instead** (once a PIN is set). **Try another way:** the authenticator app, **Email a code** to your address, shown masked (a•••@example.com): 6 digits, good for 10 minutes and once, or a recovery code in the code's box.
+- **Emails** (Gmail): the sign-in code; a notice for every sign-in with the PIN (when, where, device), and when the PIN is set, changed or removed, or two-factor is turned off.
+
+**Code**
+
+- `lib/security/` (`admin-security.ts`, `totp.ts`, `pin.ts`, `notify.ts`), `lib/login-codes.ts`, `lib/login-history/` (`device.ts`, `geo.ts`, `format.ts`, `record.ts`, `server.ts`, `types.ts`, `hints-client.ts`), `lib/pin-rules.ts` (shared with the browser), `lib/mail.ts` (nodemailer), `lib/auth/require-admin-session.ts`; `auth.ts` takes the second step (`code`, `pin`, `emailCode`, and the browser's `device` hints), and the login form reads its answers from the error code.
+- Routes: `POST /api/auth/check-password` and `POST /api/auth/email-code` (the login form's), `POST /api/admin/security/totp/setup`, `…/verify`, `…/disable`, `POST|DELETE /api/admin/security/pin`. The security routes take the session only: an `x-api-key` gets 403. All in the API docs.
+- Schema: `AdminSecurity` (one row, `owner`, since the admin lives in the environment), `LoginEvent`, `LoginCode`.
+- **Where it differs from kalamari.arts':** the PIN and the recovery codes are scrypt hashes, like the password; a new two-factor setup waits in `totpPendingSecret` until a code from it checks out, so starting one never breaks the phone already set up; and only wrong passwords count toward the 5-per-15-minutes limit, so the code step can't use up the owner's tries.
+- **The device:** the user-agent, sharpened by the browser's Client Hints: Chrome on Android freezes its user-agent at "Android 10; K", so the hints give the real version and the phone's model; they also tell Windows 11 from 10. Written here (ua-parser-js v2 is AGPL).
+- **No tables yet is fine:** a database without these tables (connected before `yarn db:push`) reads as "no two-factor", so the password signs in as before; Admin → Security says to run `yarn db:push`, and the full history shows empty. Any other database error stops the sign-in rather than skip two-factor.
+- `GMAIL_USER` and `GMAIL_APP_PASSWORD`: read in `lib/env.ts` (`features.signInEmail`), listed in `.env.example` and Admin → System.
+- Pinned exactly, since Vercel's yarn 1 ignores the lockfile: otplib 13.6.0, qrcode 1.5.4, nodemailer 7.0.13.
+
+**Verified:** 324 unit tests (26 new: the PIN rules, the device parser, two-factor and the recovery codes, the reads without tables), tsc, ESLint and the production build. In a browser, on a local production build with its own database, 45/45: the password alone while two-factor is off; turning it on (pending until confirmed, 10 hashed recovery codes); a second setup leaves the first phone working; an API key is refused; the PIN's rules, its hash, the button after the 3rd wrong code, the tries left, the lock after the 5th, the authenticator still working while it's locked; the emailed code (a wrong one, then the right one); an Android phone's real model and version; the full list's pages and filter; Remove PIN; a recovery code, once. And 5/5 against a database with none of the tables: the password signs in, and Security, the full list and System all load. (Admin's dashboard itself still errors on a database without its tables, as it did before: run `yarn db:push` before setting `DATABASE_URL` in Vercel.)
+
+**To switch it on (owner):** connect Neon ("Connecting Neon" in the README: `yarn db:push` makes every table, these three too), then `DATABASE_URL` and `DIRECT_URL` in Vercel; `GMAIL_USER` and `GMAIL_APP_PASSWORD` in Vercel; then Admin → Security → **Turn on two-factor**, scanning the code on every phone that signs in, save the recovery codes, and set a PIN.
 
 ---
 

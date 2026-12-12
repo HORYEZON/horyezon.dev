@@ -2,7 +2,7 @@
 
 A click-by-click guide to the site and its admin, written for people with no coding knowledge. It grows with each build phase.
 
-> **Status:** v1.9 (a back-to-top button on every page and in the admin; v1.8: Admin → Work cards adds a project with **+ Add project** and edits each card's name, description, website and whether it's featured; v1.7: the work cards play a short clip of each product, and Admin → **Work cards** sets each card's video or its ring art; v1.6: a product's own maintenance shows here: its Museum Room door locks with its message, and the home page and Status say "maintenance"; the versions follow each product's newest release; v1.5: the Museum Room's **Scene editor** for the doors, the **Calling Card** on About and on the room's wall, and the **F** links in the room; v1.4: a bolder logo that spins when pointed at, each place's own thickness and glow with **Apply to all places**, and **maintenance mode** for horyezon.dev itself; v1.3 gave the Museum Room its tools: a map into kalamari.arts' and scriptovernovel.music's museums, filters, light, photos, jump and more; v1.2 brought other visitors, chat, "My character" and a landscape mode for phones; v1.1 made the assistant **Ask Rye** and your title **Software Full-Stack AI Engineer**). Everything in this guide works: the public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Rye, the live status page, the Logo Studio, the Entrance, the Gear page, the Release Notes hub (with pages and dates), the Hero, the Marquee, the visitor count, the installable app and Merch. What's left to set up is listed in the README ("Going live").
+> **Status:** v1.10 (Admin → **Security**: two-factor with an authenticator app, a personal PIN, an emailed code and the sign-in history; v1.9: a back-to-top button on every page and in the admin; v1.8: Admin → Work cards adds a project with **+ Add project** and edits each card's name, description, website and whether it's featured; v1.7: the work cards play a short clip of each product, and Admin → **Work cards** sets each card's video or its ring art; v1.6: a product's own maintenance shows here: its Museum Room door locks with its message, and the home page and Status say "maintenance"; the versions follow each product's newest release; v1.5: the Museum Room's **Scene editor** for the doors, the **Calling Card** on About and on the room's wall, and the **F** links in the room; v1.4: a bolder logo that spins when pointed at, each place's own thickness and glow with **Apply to all places**, and **maintenance mode** for horyezon.dev itself; v1.3 gave the Museum Room its tools: a map into kalamari.arts' and scriptovernovel.music's museums, filters, light, photos, jump and more; v1.2 brought other visitors, chat, "My character" and a landscape mode for phones; v1.1 made the assistant **Ask Rye** and your title **Software Full-Stack AI Engineer**). Everything in this guide works: the public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Rye, the live status page, the Logo Studio, the Entrance, the Gear page, the Release Notes hub (with pages and dates), the Hero, the Marquee, the visitor count, the installable app and Merch. What's left to set up is listed in the README ("Going live").
 
 ---
 
@@ -175,7 +175,9 @@ Go to **/admin** (for example `https://horyezon.dev/admin`). The first time, the
 2. Copy the lines it prints into `.env`, and into Vercel → Settings → Environment Variables. Set `ADMIN_EMAIL` to the email you'll sign in with.
 3. Restart (or redeploy), then sign in with that email and password.
 
-After 5 wrong tries, sign-in waits 15 minutes. **Sign out** is at the bottom of the menu.
+After 5 wrong passwords, sign-in waits 15 minutes. **Sign out** is at the bottom of the menu.
+
+Once two-factor is on (2.16), the page asks for the 6-digit code from your authenticator app after the password. If the codes won't work: after 3 wrong ones, **Use personal PIN instead** appears (once you've set a PIN), and **Try another way** offers an emailed code or one of your recovery codes.
 
 The **sun / moon** button beside the ADMIN badge at the top of the menu switches the admin between dark and light. It's the same choice as the site's: switch it on either and both follow.
 
@@ -418,3 +420,40 @@ Admin → **Work cards** (under Content), since v1.7: how each product's card lo
 
 Without Cloudflare R2, uploads are off: paste an address instead (an https link, or a file of the site like `/videos/kalamari-arts.webm`).
 
+### 2.16 Security
+
+Admin → **Security** (under Site; also the **Security** card on Settings), since v1.10: how you sign in, and every sign-in so far. It keeps its settings in the database: until Neon is connected and `yarn db:push` has run, the page says so and signing in takes the password alone.
+
+**Two-factor authentication** (an authenticator app: Google Authenticator, 1Password, Authy…)
+
+1. Press **Turn on two-factor**. A QR code appears, with its key under it.
+2. Scan it with your app. **Two phones? Scan it on both now**: setting up again later makes a new code that the other phone won't have.
+3. Type the 6-digit code your app shows and press **Confirm**.
+4. **Save the 10 recovery codes** (Copy, or write them down) and press **I've saved them**. They're shown only this once. Each one signs in once, in the code's box, if you lose your phone.
+
+From then on, signing in asks for the code after the password. A setup you start and don't finish changes nothing: the phone already set up keeps working. To turn it off, type your password beside **Turn off**; you're emailed when it's off.
+
+**Personal PIN** (used only while two-factor is on)
+
+- **Set a PIN:** 6 to 8 digits, twice, and your password. The same digit over and over (111111) and straight runs (123456, 987654) are refused as you type.
+- At sign-in, after 3 wrong authenticator codes, **Use personal PIN instead** appears: the PIN takes the code's place, never the password's. 5 wrong PINs lock it for 15 minutes (the authenticator app still works meanwhile).
+- Every sign-in with the PIN is emailed to you, with the place and the device; so are setting, changing and removing it.
+- **Change PIN** and **Remove PIN** ask for your password too.
+
+**Try another way** (on the code step at sign-in)
+
+- **Authenticator app:** back to the code.
+- **Email a code to …** (your address, shown masked): a 6-digit code, good for 10 minutes and once; 5 wrong tries end it. One email a minute, five an hour. It's offered only once `GMAIL_USER` and `GMAIL_APP_PASSWORD` are set (Admin → System shows whether they are).
+- **A recovery code** goes in the same box as the authenticator code.
+
+**Sign-in history**
+
+The latest 10 sign-ins and failed tries, and **View all** for every one from the last 180 days (20 a page; **All**, **Signed in** or **Failed**). Each shows:
+
+- what happened (**Signed in**, or why not: **Wrong password**, **Wrong code**, **Wrong PIN**, **PIN locked**…) and how (Password, Authenticator, Recovery code, Personal PIN, Email code);
+- **where**: the city and country of the connection. Behind a VPN, that's the VPN's city;
+- **the device**: a phone's model and system (for example "SM-S918B · Android 14 · Chrome 131"), or the computer's system and browser;
+- the IP address, and on a failed try the email that was typed;
+- when, in PH time.
+
+A sign-in you don't recognise: change your password (`yarn admin:password`, then Vercel), turn two-factor off and on again, scanning the new code on your own phones, and change your PIN.

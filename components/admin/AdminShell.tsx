@@ -7,7 +7,7 @@
  */
 "use client";
 
-import { Activity, Aperture, Briefcase, Clapperboard, Construction, DoorOpen, ExternalLink, FileCode2, FolderKanban, Gamepad2, Inbox, Landmark, Laptop, Layers, LayoutDashboard, LogOut, Megaphone, Menu, Quote, Rocket, Settings2, Shirt, Sparkles, Trash2, Type, Users, Wrench, X, type LucideIcon } from "lucide-react";
+import { Activity, Aperture, Briefcase, Clapperboard, Construction, DoorOpen, ExternalLink, FileCode2, FolderKanban, Gamepad2, Inbox, Landmark, Laptop, Layers, LayoutDashboard, LogOut, Megaphone, Menu, Quote, Rocket, Settings2, ShieldCheck, Shirt, Sparkles, Trash2, Type, Users, Wrench, X, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -57,6 +57,8 @@ function navGroups(newMessages: number): Array<[string, NavItem[]]> {
         { href: "/admin/entrance", label: "Entrance", icon: DoorOpen },
         { href: "/admin/museum", label: "Museum Room", icon: Landmark },
         { href: "/admin/maintenance", label: "Maintenance", icon: Construction },
+        // v1.10: two-factor, the personal PIN and the sign-in history.
+        { href: "/admin/security", label: "Security", icon: ShieldCheck },
         { href: "/admin/system", label: "System", icon: Activity },
         { href: "/admin/trash", label: "Trash", icon: Trash2 },
         { href: "/admin/api-docs", label: "API docs", icon: FileCode2 },

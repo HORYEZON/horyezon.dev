@@ -11,16 +11,18 @@ import { adminPaths } from "@/lib/admin/openapi";
 import { readSettings } from "@/lib/admin/settings";
 import { features } from "@/lib/env";
 import { buildOpenApiSpec, countOperations } from "@/lib/openapi";
+import { readAdminSecurity } from "@/lib/security/admin-security";
 
 export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
   const { settings, source } = await readSettings();
+  const security = features.database ? await readAdminSecurity().catch(() => null) : null;
   return (
     <>
       <AdminPageHeader title="Settings" description="Who you are, how to reach you, and what the site shows." />
       {source === "built-in" ? <ReadOnlyNotice /> : null}
-      <SettingsLinks maintenance={settings.maintenance} operations={countOperations(buildOpenApiSpec(adminPaths()))} />
+      <SettingsLinks maintenance={settings.maintenance} operations={countOperations(buildOpenApiSpec(adminPaths()))} twoFactorOn={Boolean(security?.totpEnabled)} />
       <SettingsForm initial={settings} readOnly={source === "built-in"} uploadsEnabled={features.uploads} />
     </>
   );

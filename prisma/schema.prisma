@@ -375,3 +375,85 @@ model MerchDesign {
 
   @@index([published, deletedAt, sortOrder])
 }
+
+// The one admin’s sign-in security (v1.10, kalamari.arts' Docs/Admin_LoginSecurity_120626.md).
+// The admin lives in the environment (ADMIN_EMAIL, ADMIN_PASSWORD_HASH), so
+// two-factor and the personal PIN need a row of their own: always id "owner".
+model AdminSecurity {
+  id                 String    @id
+  // Two-factor (an authenticator app). totpPendingSecret holds a new secret
+  // being enrolled until a code from it checks out, so starting a new
+  // enrolment never breaks the phone already set up: a setup that replaced
+  // the working secret at once could lock the admin out.
+  totpEnabled        Boolean   @default(false)
+  totpSecret         String?
+  totpPendingSecret  String?
+  // scrypt hashes of the one-time recovery codes.
+  totpRecoveryCodes  String[]  @default([])
+  // The personal PIN: an scrypt hash of 6–8 digits; five wrong lock it for 15 minutes.
+  pinHash            String?
+  pinSetAt           DateTime?
+  pinFailedAttempts  Int       @default(0)
+  pinLockedUntil     DateTime?
+  // The last sign-in, for the history’s "New device".
+  lastLoginAt        DateTime?
+  lastLoginIp        String?
+  lastLoginUserAgent String?
+  updatedAt          DateTime  @updatedAt
+}
+
+// One sign-in attempt on the admin login (v1.10, kalamari.arts' Docs/Admin_LoginSecurity_120626.md):
+// Admin → Security → Sign-in history. Its own table rather than more
+// ActivityLog rows, so it can carry the place and the device in columns and
+// be kept (180 days) and left out of backups on its own terms. `userId` stays
+// null here: the one admin lives in the environment, not in a table.
+model LoginEvent {
+  id          String   @id @default(cuid())
+  createdAt   DateTime @default(now())
+  userId      String?
+  // As typed, for a failed attempt on an unknown account too.
+  email       String
+  // "succeeded" | "failed"; method and reason as lib/login-history/types.ts lists them.
+  outcome     String
+  method      String
+  reason      String?
+  ip          String?
+  // Where the request came from, by its IP — Vercel's geo headers.
+  city        String?
+  region      String?
+  country     String?
+  latitude    Float?
+  longitude   Float?
+  timezone    String?
+  userAgent   String?
+  // Read from the user-agent and the login form's Client Hints.
+  browser     String?
+  os          String?
+  deviceType  String?
+  deviceModel String?
+  newDevice   Boolean  @default(false)
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
+}
+
+// A one-time sign-in code sent to the account (v1.10, kalamari.arts' Docs/Admin_LoginSecurity_120626.md
+// §3.4): the login page's "Email me a code", in place of the authenticator
+// code. `codeHash` is an HMAC of the 6 digits (keyed with AUTH_SECRET), never
+// the code. Good for 10 minutes and once; five wrong tries void it. One row
+// per code sent, so the sending limits (one a minute, five an hour) are a
+// count. `channel` is "email" — "sms" is the owner's "later".
+model LoginCode {
+  id         String    @id @default(cuid())
+  createdAt  DateTime  @default(now())
+  userId     String?
+  email      String
+  channel    String
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+  ip         String?
+
+  @@index([email, createdAt])
+}
