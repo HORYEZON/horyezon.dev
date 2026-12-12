@@ -122,7 +122,8 @@ export default async function ProjectPage({ params }: Params) {
       </header>
 
       <div className="container-page py-12 sm:py-16">
-        <ProjectCover project={project} priority className="rounded-2xl" />
+        {/* Still here (no clip): the drawing takes the card's own colours, letters and version (Admin → Work cards). */}
+        <ProjectCover project={project} priority className="rounded-2xl" card={settings.work.cards[project.slug]} />
 
         <dl className="mt-10 grid gap-px overflow-hidden rounded-2xl border bg-line sm:grid-cols-3">
           {facts.map((fact) => (

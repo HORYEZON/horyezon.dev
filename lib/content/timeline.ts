@@ -88,6 +88,13 @@ export function parseTimeline(markdown: string): TimelineRelease[] {
   return [...releases.values()].sort((a, b) => b.shippedAt.localeCompare(a.shippedAt) || compareVersions(b.version, a.version));
 }
 
+/** The newer of two versions ("v7.15" over "v7.8"); either may be missing. On a tie, `a`. */
+export function newerVersion(a: string | null, b: string | null): string | null {
+  if (!a) return b || null;
+  if (!b) return a;
+  return compareVersions(b, a) > 0 ? b : a;
+}
+
 /** "v7.10" after "v7.9". */
 export function compareVersions(a: string, b: string): number {
   const pa = a.replace(/^v/, "").split(".").map(Number);

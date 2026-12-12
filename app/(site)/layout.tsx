@@ -19,6 +19,7 @@ import { MaintenancePage, MaintenancePanel } from "@/components/site/Maintenance
 import { MarqueeBar } from "@/components/site/MarqueeBar";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
+import { BackToTop } from "@/components/ui/BackToTop";
 import { assistantWidget } from "@/lib/assistant/widget";
 import { getMarquee, getProjects, getSiteSettings } from "@/lib/content";
 import { env } from "@/lib/env";
@@ -66,7 +67,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </a>
       <SiteHeader settings={settings} projects={projects} assistantName={askRye?.name ?? null} />
       <MarqueeBar items={marqueeLines} />
-      <main id="main">
+      {/* tabIndex -1: "Skip to content" and the back-to-top button hand it the focus. */}
+      <main id="main" tabIndex={-1} className="outline-none">
         {/* Admin → Maintenance → Pages: only while some page is offline. */}
         {maintenance.pages.length ? (
           <MaintenanceGate offline={maintenance.pages} fallback={<MaintenancePanel {...maintenanceProps} />}>
@@ -77,6 +79,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         )}
       </main>
       <SiteFooter settings={settings} projects={projects} status={status} />
+      {/* v1.9, kalamari.arts' button: once the page has scrolled a little. */}
+      <BackToTop focusId="main" />
       {askRye ? <AskRyeLauncher widget={askRye} /> : null}
       {/* Settings → Features → Install the app: the offline-ready service worker. */}
       {settings.features.installApp ? <PwaRegister /> : null}

@@ -35,7 +35,7 @@ export function DoorList({ doors, highlight }: { doors: Door[]; highlight?: stri
             </span>
             <span className="mt-2 block text-sm leading-relaxed text-muted">{door.description || door.tagline}</span>
             <span className="mt-4 inline-flex items-center gap-1 font-mono text-xs text-subtle">
-              {door.locked ? `Locked · ${door.lockedMessage}` : door.comingSoon ? "Coming soon · read the case study" : (
+              {door.locked ? `${door.maintenance ? "Under maintenance" : "Locked"} · ${door.lockedMessage}` : door.comingSoon ? "Coming soon · read the case study" : (
                 <>
                   Enter {new URL(door.href).host} <ArrowUpRight size={13} aria-hidden="true" />
                 </>

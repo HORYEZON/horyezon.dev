@@ -19,6 +19,7 @@ import { MuseumStage } from "@/components/museum/MuseumStage";
 import { getProjects, getSiteSettings } from "@/lib/content";
 import { doorsFromProjects } from "@/lib/museum/doors";
 import { styleDoors } from "@/lib/museum/scene";
+import { getProductMaintenance, withMaintenance } from "@/lib/status/maintenance";
 import { getPublicLiveConfig } from "@/lib/museum/live/server";
 
 export const revalidate = 300;
@@ -30,10 +31,11 @@ export const metadata: Metadata = {
 };
 
 export default async function MuseumPage() {
-  const [settings, projects, live] = await Promise.all([getSiteSettings(), getProjects(), getPublicLiveConfig()]);
+  const [settings, projects, live, maintenance] = await Promise.all([getSiteSettings(), getProjects(), getPublicLiveConfig(), getProductMaintenance()]);
   if (!settings.features.museum) notFound();
-  // Admin → Museum Room → Scene editor: each door's own colour, words and lock.
-  const doors = styleDoors(doorsFromProjects(projects), settings.museum.doors);
+  // Admin → Museum Room → Scene editor: each door's own colour, words and lock;
+  // then a product under maintenance locks its own door (v1.6), with its message.
+  const doors = withMaintenance(styleDoors(doorsFromProjects(projects), settings.museum.doors), maintenance);
   const { person, socials } = settings;
   // F in the room (the links drawer), and the Calling Card on the wall.
   const profile = {

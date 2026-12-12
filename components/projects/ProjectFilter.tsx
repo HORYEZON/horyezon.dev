@@ -10,9 +10,10 @@ import { useMemo, useState } from "react";
 import { PROJECT_STATUS_META } from "@/lib/content/labels";
 import { PROJECT_STATUSES, type Project, type ProjectStatus } from "@/lib/content/types";
 import { cn } from "@/lib/utils";
+import type { WorkCardStyle } from "@/lib/work";
 import { ProjectCard } from "./ProjectCard";
 
-export function ProjectFilter({ projects }: { projects: Project[] }) {
+export function ProjectFilter({ projects, cards = {} }: { projects: Project[]; cards?: Record<string, WorkCardStyle> }) {
   const [status, setStatus] = useState<ProjectStatus | "ALL">("ALL");
 
   // Only offer the statuses some project actually has.
@@ -48,7 +49,7 @@ export function ProjectFilter({ projects }: { projects: Project[] }) {
       </div>
       <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {shown.map((project) => (
-          <ProjectCard key={project.slug} project={project} headingLevel={2} />
+          <ProjectCard key={project.slug} project={project} headingLevel={2} card={cards[project.slug]} />
         ))}
       </div>
     </div>

@@ -129,6 +129,36 @@ export function loadProjectReleases(projectSlug: string): Promise<ShipLogEntry[]
   );
 }
 
+/**
+ * Each product's newest release version (v1.6): the newest entry with a
+ * version in the ship log, which the release-notes sync keeps up to date from
+ * each product (lib/releases/sync.ts). One small query for every product: the
+ * newest few hundred versioned entries, then per product the first by day and
+ * version (compareReleases), so two releases on one day pick the higher.
+ */
+export function loadLatestVersions(slugs: string[]): Promise<Record<string, string>> {
+  const pick = (entries: Array<Pick<ShipLogEntry, "projectSlug" | "version" | "shippedAt">>) => {
+    const newest: Record<string, string> = {};
+    for (const entry of [...entries].sort(compareReleases)) {
+      if (entry.projectSlug && entry.version && !newest[entry.projectSlug]) newest[entry.projectSlug] = entry.version;
+    }
+    return newest;
+  };
+  return withFallback(
+    "latest versions",
+    async (db) => {
+      const rows = await db.shipLogEntry.findMany({
+        where: { ...VISIBLE, version: { not: "" }, projectSlug: { in: slugs } },
+        orderBy: [...RELEASE_ORDER],
+        take: 400,
+        select: { projectSlug: true, version: true, shippedAt: true },
+      });
+      return pick(rows.map((row) => ({ projectSlug: row.projectSlug, version: row.version, shippedAt: row.shippedAt.toISOString() })));
+    },
+    () => pick(builtInPublished().filter((entry) => entry.projectSlug && slugs.includes(entry.projectSlug)))
+  );
+}
+
 export function loadExperience(): Promise<Experience[]> {
   return withFallback(
     "experience",

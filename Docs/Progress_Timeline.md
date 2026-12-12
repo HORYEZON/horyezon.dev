@@ -24,10 +24,98 @@
 - v1.3 → Museum Room: the visitor tools, and the M map into kalamari.arts' and scriptovernovel.music's museums
 - v1.4 → A bolder logo that spins when pointed at, each place's own look, and maintenance mode; v1.4.1 API docs on Settings, kept complete by a test
 - v1.5 → Museum Room: the Scene editor, the Calling Card, and the F links
+- v1.6 → The products' own maintenance, read here; versions that follow the products
+- v1.7 → Work cards: a clip of each product, or its own ring art
+- v1.8 → Work cards: + Add project, and each card's own facts
+- v1.9 → Back to top, on the site and in the admin
 
 The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.md). A third number is a follow-up (fixes, docs) to the release just below it, not a release of its own.
 
 > **Picking a number:** take it from the **top `##` heading in this file**, not from the last release you remember. Entries go at the top, newest first.
+
+---
+
+## 2026-12-06 — v1.9 Back to top, on the site and in the admin
+
+The owner, 12/06/26: "sa Site Page and Admin Panel lagay ka ng back to top icon. existing na yun sa kalamari.arts gayahin mo codebase at UI layout". Decision D32.
+
+- **The button:** kalamari.arts' (`components/public/BackToTop.tsx` and `components/admin/AdminBackToTop.tsx`, the same in both): a round dark pill with a chevron, bottom centre, fading up once the page has scrolled 300 px, gliding back to the top. One component here, `components/ui/BackToTop.tsx`, on every public page (`app/(site)/layout.tsx`) and in the admin (`AdminShell`).
+- **Fitted to this site:** `z-[25]`, under the search, Ask Rye's panel (z-50), the phone menu (z-30) and the Museum Room in landscape (z-70); in the admin it's centred on the content past the sidebar, and rides above a page's Save bar (each of the twelve now carries `data-save-bar`); after the jump the page's `<main>` takes the focus (both got `tabIndex={-1}`); hidden, it has no tab stop; with reduced motion it jumps instead of gliding.
+
+**Verified:** 298 unit tests, tsc, ESLint and the production build; in a browser 7/7 (hidden and unfocusable at the top; bottom centre once scrolled; back to the top with the focus on `main`; a phone, clear of Ask Rye's button; an admin page with a Save bar: above it and centred on the content; back to the top there; an admin page without one: the usual place); Lighthouse mobile `/` 96 and 96 / 100 / 100 / 100, CLS 0.
+
+---
+
+## 2026-12-06 — v1.8 Work cards: + Add project, and each card's own facts
+
+The owner, 12/06/26: "sa Admin/Work Cards add ka ng featured na pwede ako mag add ng another project doon tapos may description etc then pwede ko i-set yung mismong URL ng project. gawin mo din ito sa existing na", then: "what i mean is 'add +' kapag nag create ako ng new project para ma display GETS?". Decision D31.
+
+**What landed (owner)**
+
+- **+ Add project** in Admin → Work cards: name (the address follows, /work/…), description, website, stage, colour, and featured on the home page (on unless switched off). **Add it to the site** creates the project, published, so its card is on /work (and the home page when featured) straight away with the ring art in its colour, and picks it, ready for a video or its art.
+- **Card details** for every project, drafts too: featured on the home page, shown on the site (off = a draft), name, stage, description and website, saved on the project; a link opens the rest of it in Admin → Projects. The tabs mark featured (star), video (film) and drafts.
+- **Save** writes each changed project (`PATCH /api/admin/projects/<id>`), then the looks (`work`), and names the first problem when the server refuses something.
+
+**Code**
+
+- `lib/work.ts`: `CardProject` (what a card shows), `CardDetails`, `cardProjectFrom` (an admin row, the database's or the built-in content's), `cardDetailsOf`. `ProjectCard` takes a `CardProject`.
+- `/admin/work-cards` lists every project with the admin's own read (drafts included) and the version the site shows. Creating goes through `POST /api/admin/projects` with Admin → Projects' own starting values (`emptyFormValues` / `writableValues`) and validation; no new fields, no database change.
+
+**Verified**
+
+- **1 new unit test** (298 in all): an admin row as a card's project, whatever it left out, and its facts.
+- **In a browser, 8/8**, against a local production build and a fresh seeded database: the address follows the name; the new project's tab appears and is picked; /work shows its card with the description and the website; the home page's Selected work too (featured); its case study page answers; an existing project switched to featured shows on the home page with its new description and website; switching "Shown on the site" off takes the card off /work, and the admin still lists it as a draft.
+- tsc, ESLint and the production build.
+
+---
+
+## 2026-12-06 — v1.7 Work cards: a clip of each product, or its own ring art
+
+The owner, 12/05/26: "In this 'Products I've designed, built and run' … Customizable ito sa Admin side na pwede ko ako mag upload ng sample video maximum of 1 minute or create ka ng sample videos sa pag navigate ng website natin at i-highlight mo yung projects. kapag hindi naka set na video ang fallback niya is itong ginawa mong nasa screenshot pero dapat napapalitan yung colors ng circle, project name, project version, at may preview ito". His pick: I record the samples. Decision D30.
+
+**What landed (visitors)**
+
+- **Kalamari's and ScriptOverNovel's cards play a clip:** a ~30-second walk through each live site (the gallery, Draw with Kalamari, Tales and About; the vinyl hero, Out now, Music, Videos and the calendar), muted and looping, while the card is on screen. A round corner button pauses and plays it. With reduced motion or a phone's Data Saver on, you see a still and the button.
+- **The other cards** show the ring art, now in the card's own colours, letters and version when the owner sets them; the case study's header shows the same art and never plays.
+
+**What landed (owner and code)**
+
+- **Admin → Work cards** (under Content): pick a project; **Video** (MP4 or WebM to R2, checked to be a minute at most before it uploads, 60 MB; or an address), **Still**, and the **Ring art**: each of the three circles the project's colour or its own, the big letters and the version; the real card and the drawing alone as previews; **Back to the default**. Saved as the `work` section of the site settings by slug: no database change.
+- **The samples:** recorded with Playwright against the live sites, encoded with Playwright's own ffmpeg (VP8 WebM, 960×600, 2.5 and 3.0 MB) with WebP stills (39 and 18 KB), in `public/videos/` (the owner chose the repo for the samples; uploads go to R2).
+- **New:** `lib/work.ts`, `components/projects/CardVideo.tsx` (loads after the page's own load and a moment's quiet, only on screen, pauses off screen; held for reduced motion, Data Saver or a visitor's pause), `components/admin/WorkCardsForm.tsx`, `/admin/work-cards`. `ProjectCover` draws the card's own art; `ProjectCard` passes the clip through. Uploads take `video/mp4` and `video/webm`; the CSP gains `media-src 'self' blob: https:`; OpenAPI: the upload types and the settings section `work`.
+
+**Verified**
+
+- **6 new unit tests** (297 in all): the default art and a card's own, the samples as defaults, media addresses (no `javascript:`, no http), the section's checks (and the owner's removal of a sample staying removed), and the CSP's media source.
+- **In a browser, 13/13**, against a local production build and a fresh seeded database: no clip requested on the first screen; Kalamari's and ScriptOverNovel's play once their cards are on screen; the pause button pauses and plays without opening the case study; a card without a clip shows its art; reduced motion shows the still and doesn't start; Admin → Work cards' preview follows new circles, letters and version, saves, and /work and the case study's header show them; no case study header plays.
+- **Lighthouse 12, mobile:** `/` 97 and 96, `/work` 96 and 96, 100 / 100 / 100 for the rest, CLS 0 (starting the clips at once had cost `/work` up to five points; they now wait for the page's own load).
+- tsc, ESLint and the production build.
+
+---
+
+## 2026-12-06 — v1.6 The products' own maintenance, read here; versions that follow the products
+
+The owner, 12/05/26: "kapag naka set as under maintenance as global whole page ng public sites ng kalamari.arts, s/n, kstudio dynamically yung door sa musuem nakalock at kapag lumapit may messages. tapos sa site page ng horyezon.dev dynamically horyezon ps --all" (his screenshot showed v7.8 and v6.28 there, long after both products had moved on). His pick: **one-way**: each product's own maintenance switch is the truth, and this site only reads it. And 12/06/26, on the Ship log drafts: "yung Neon hindi ko pa totally na setup lagay mo na lang sa Docs/ship-log.md tapos once ok na doon natin ilagay". Decision D29.
+
+**What landed (visitors)**
+
+- **A product down for maintenance:** its Museum Room door locks with an amber **MAINTENANCE** sign and lamp; walking up shows the product's own message, and E (or Open) only rattles it. /museum's list says "Under maintenance" with the message, and isn't a link. A door into a page the product took offline on its own (its museum, say) locks the same way.
+- **`horyezon ps --all`** on the home page lists it as **maintenance** (amber), and **/status** shows **Maintenance** with the product's message, and "Some products under maintenance" at the top instead of "All systems operational".
+- **Versions** in the terminal, on the doors and on the case studies follow each product's newest release.
+
+**What landed (owner and code)**
+
+- **In each product** (one-way, public, read-only): `GET /api/maintenance/status` → `{ enabled, message, pages: [{ key, label, paths }] }` from its own Settings → Maintenance Mode: kalamari.arts **v7.16**, scriptovernovel.music **v6.32**, KStudio **v1.32** (each from its own worktree, merged onto its newest `main`; KStudio's tenancy check and 613 tests passed).
+- **Here:** `lib/status/maintenance.ts` reads them (`parseMaintenanceFeed`, `maintenanceAt`, `withMaintenance`; 4-second limit, cached 2 minutes, nothing while `next build` runs or with `STATUS_CHECKS=off`, a product that doesn't answer counts as open). A lock the owner set in the Scene editor stays his. `env.building` (lib/env.ts) replaces a direct `process.env` read in lib/status.
+- **Versions:** `getProjects()` gives each project the newer of its newest synced release (`loadLatestVersions`, one query) and Admin → Projects' own Version (`newerVersion`).
+- **Ship log drafts** for v1.1–v1.6 are in `Docs/ship-log.md`, to move into Admin → Ship log once Neon is set up (CLAUDE.md says so too).
+
+**Verified**
+
+- **4 new unit tests** (291 in all): reading a product's feed (malformed pages dropped), which doors it covers (whole site, one page, another host), the lock and its message (the owner's own lock kept), and the newer version.
+- **In a browser, 6/6**, against a local production build, a fresh seeded throwaway database, and a local stand-in for kalamari.arts reporting maintenance: the home terminal says "kalamari-arts v7.9 maintenance" (v7.9 is the seed's newest release; Admin → Projects says v7.8) while ScriptOverNovel stays live; /status shows Maintenance with the message under "Some products under maintenance"; /museum's list says "Under maintenance"; in the room, walking up to the door shows the message and E rattles it.
+- **Lighthouse 12, mobile, `/`:** 98 and 98 / 100 / 100 / 100, CLS 0 (with a database on the current schema, Best Practices is 100 again).
+- tsc, ESLint and the production build.
 
 ---
 

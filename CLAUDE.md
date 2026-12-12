@@ -26,7 +26,7 @@ Progress and version numbers: `Docs/Progress_Timeline.md`.
 - **Database: Neon, not Supabase, and not set up yet.** With no `DATABASE_URL`, the whole public site runs on the built-in content in `content/`. Once the owner connects Neon, `DATABASE_URL` is production, and database-is-production.md applies to it: confirm before `yarn db:push`.
 - **Pre-push checks:** `yarn check`, which runs `tsc --noEmit`, `next lint`, `vitest run` and `next build`.
 - **Git:** there is no GitHub remote until the owner creates `HORYEZON/horyezon.dev`. Until then each phase goes on its own `<name>-MMDDYY` branch, merged into local `main`. Never force-push.
-- **Release notes:** there's no `yarn release-note` here. The site's own **Ship log** is the "what's new" list. After launch, a visitor-facing change gets a *draft* Ship log entry (Admin → Ship log, `published: false`), and the owner publishes it.
+- **Release notes:** there's no `yarn release-note` here. The site's own **Ship log** is the "what's new" list. After launch, a visitor-facing change gets a *draft* Ship log entry (Admin → Ship log, `published: false`), and the owner publishes it. Until Neon is set up, write the draft in `Docs/ship-log.md` instead (the owner, 12/06/26); they move into the admin once it is.
 - **Versions:** take the next number from the top entry of `Docs/Progress_Timeline.md` (phases are v0.1 → v1.0).
 - **Font picker:** none, so shared-font-selection.md doesn't apply. The museum's 3D signs use Space Grotesk `.ttf` from scriptovernovel.music.
 

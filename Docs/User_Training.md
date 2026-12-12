@@ -2,7 +2,7 @@
 
 A click-by-click guide to the site and its admin, written for people with no coding knowledge. It grows with each build phase.
 
-> **Status:** v1.5 (the Museum Room's **Scene editor** for the doors, the **Calling Card** on About and on the room's wall, and the **F** links in the room; v1.4: a bolder logo that spins when pointed at, each place's own thickness and glow with **Apply to all places**, and **maintenance mode** for horyezon.dev itself; v1.3 gave the Museum Room its tools: a map into kalamari.arts' and scriptovernovel.music's museums, filters, light, photos, jump and more; v1.2 brought other visitors, chat, "My character" and a landscape mode for phones; v1.1 made the assistant **Ask Rye** and your title **Software Full-Stack AI Engineer**). Everything in this guide works: the public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Rye, the live status page, the Logo Studio, the Entrance, the Gear page, the Release Notes hub (with pages and dates), the Hero, the Marquee, the visitor count, the installable app and Merch. What's left to set up is listed in the README ("Going live").
+> **Status:** v1.9 (a back-to-top button on every page and in the admin; v1.8: Admin → Work cards adds a project with **+ Add project** and edits each card's name, description, website and whether it's featured; v1.7: the work cards play a short clip of each product, and Admin → **Work cards** sets each card's video or its ring art; v1.6: a product's own maintenance shows here: its Museum Room door locks with its message, and the home page and Status say "maintenance"; the versions follow each product's newest release; v1.5: the Museum Room's **Scene editor** for the doors, the **Calling Card** on About and on the room's wall, and the **F** links in the room; v1.4: a bolder logo that spins when pointed at, each place's own thickness and glow with **Apply to all places**, and **maintenance mode** for horyezon.dev itself; v1.3 gave the Museum Room its tools: a map into kalamari.arts' and scriptovernovel.music's museums, filters, light, photos, jump and more; v1.2 brought other visitors, chat, "My character" and a landscape mode for phones; v1.1 made the assistant **Ask Rye** and your title **Software Full-Stack AI Engineer**). Everything in this guide works: the public site, the admin, the 3D Museum Room, the Arcade (eight games), Ask Rye, the live status page, the Logo Studio, the Entrance, the Gear page, the Release Notes hub (with pages and dates), the Hero, the Marquee, the visitor count, the installable app and Merch. What's left to set up is listed in the README ("Going live").
 
 ---
 
@@ -24,11 +24,12 @@ A click-by-click guide to the site and its admin, written for people with no cod
   - Results with **↗** open that product's live website in a new tab.
   - The search can also switch light and dark, and copy the email address (when one is shown).
 - **Light or dark:** the sun/moon button in the header. Your browser remembers the choice.
+- **Back to top** (since v1.9): scroll down a little and a round **⌃** button appears at the bottom centre; it takes you back to the top of the page. The admin has the same button, above a page's Save bar.
 - **The Calling Card** (on **About**, when the owner has added one): it turns over by itself; tap it to flip it yourself (**Stop** / **Turn** pauses or restarts the turning). **Front** and **Back** save each side as a picture.
 
 ### 1.2 Work and case studies
 
-1. Open **Work** to see every product.
+1. Open **Work** to see every product. A card with a video plays it (muted) while it's on screen; the round button in its corner pauses and plays it. If your device asks for less motion, or a phone's Data Saver is on, you see a still and press the button to play.
 2. The buttons above the list (**All**, **Live**, **Building**, **R&D**, **Planning**) show only the products at that stage. The number on each button is how many there are.
 3. Click a card to read its case study: what it is, the facts and numbers, how it's built, and its latest releases. **All … releases →** opens the product's release notes: every release from its first version to now, with what changed in each, a page at a time. The year buttons show one year; **From** and **To** pick any dates (type one, or click the calendar); **Per page** shows 5, 10 or 20.
 4. **Visit …** opens the live product. **Enter its door** takes you to the product's door in the Museum Room.
@@ -84,7 +85,7 @@ The square button at the top right makes the room full screen, and **Leave** ret
 - **All the keys** (**H**).
 - **Links** (**F**, or the tab on the left edge on a phone, since v1.5): the owner's social links, email, the Calling Card and About. **F** again, **Esc** or a click outside closes it.
 - **The Calling Card** on the wall (since v1.5): walk up to it and it turns over to its back; walk away and it turns back. Face it and press **E** (or **Open**) to see it up close, flip it and download it.
-- **A locked door** (since v1.5) says **LOCKED** and has a red lamp: it rattles instead of opening, and tells you why.
+- **A locked door** (since v1.5) says **LOCKED** and has a red lamp: it rattles instead of opening, and tells you why. A door whose product is down for maintenance (since v1.6) says **MAINTENANCE** with an amber lamp, and shows the product's own message.
 
 **Other visitors and your character** (since v1.2, when the owner has Multiplayer on):
 
@@ -127,13 +128,15 @@ When it shows **saved answers** instead of a typing box, it's resting (switched 
 
 **Status** (in the footer, or ⌘K → Status) answers "is everything up?".
 
-- **The line at the top:** *All systems operational*, *Partial outage* (something is down), *Major outage* (every product is down) or *Not checked yet*.
-- **One row per live product:** green **Up** with how long it took to answer, or red **Down** with the reason (for example `HTTP 503` or `Timed out after 5s`).
+- **The line at the top:** *All systems operational*, *Some products under maintenance* (since v1.6), *Partial outage* (something is down), *Major outage* (every product is down) or *Not checked yet*.
+- **One row per live product:** green **Up** with how long it took to answer, amber **Maintenance** with the product's own message (since v1.6: it answers, but its maintenance mode is on), or red **Down** with the reason (for example `HTTP 503` or `Timed out after 5s`).
 - **This site's own row** checks its database. **Degraded** (amber) means the database is unreachable, so the site is showing its built-in content in the meantime.
 - **The bars** are the last 30 days, one per day: green all up, amber a few misses, red an outage, grey no checks. Hover a bar for that day's count.
 - **Not deployed yet** lists the products still being built, with their stage.
 
-The home page's terminal card and the footer show the same results in short.
+The home page's terminal card and the footer show the same results in short. The terminal's versions are each product's newest release (since v1.6).
+
+**A product under maintenance** (since v1.6): when kalamari.arts, scriptovernovel.music or KStudio is switched to maintenance in its own admin (Settings → Maintenance Mode; KStudio's Superadmin → Settings), this site shows it within about five minutes. Its door in the Museum Room locks (an amber **MAINTENANCE** sign and lamp; walking up shows the product's own message, and the door only rattles), /museum's list says "Under maintenance", the home terminal says **maintenance**, and Status says **Maintenance**. There's nothing to switch here: switching it off in the product brings it all back.
 
 ### 1.9 Gear & workspace
 
@@ -400,3 +403,18 @@ Admin → **Maintenance** (under Site), since v1.4: take horyezon.dev offline wh
 While something is offline, a yellow **Under maintenance** note at the top of this page says what. To bring everything back, switch it off (or **All online**) and Save.
 
 How the ring on the maintenance page turns and glows is set in **Admin → Logo → By place → Maintenance page**. Its quiet **portfolio** link leads into the admin, like the footer's.
+
+### 2.15 Work cards
+
+Admin → **Work cards** (under Content), since v1.7: how each product's card looks in "Products I've designed, built and run" on the home page, and on /work.
+
+1. **Pick a project** in the row at the top (a star marks the featured ones, a film icon the ones with a video, and "draft" the ones not shown on the site).
+   - **+ Add project** (since v1.8): type its **Name** (the **Address** follows, /work/…), a one-line **Description**, its **Website** (empty while it isn't out), its **Stage** (Live, Building, R&D…), its **Colour**, and whether it's **Featured on the home page**. **Add it to the site** puts its card on /work (and on the home page when featured) straight away, with the ring art in its colour; then give it a video or its art below. Its case study can wait for Admin → Projects.
+   - **Card details** (since v1.8): for the project you picked, **Featured on the home page**, **Shown on the site** (off = a draft: no card, no case study), its **Name**, **Stage**, **Description** and **Website**. They're the project's own (Admin → Projects shows the same), and the link at the top of the box opens the rest of it there.
+2. **Video:** **Upload** an MP4 or WebM of at most a minute (it's checked before it uploads), or paste an address. It plays muted and looping while the card is on screen, with a pause button. **Remove** goes back to the ring art. Kalamari and ScriptOverNovel start with a recorded walk through their live sites.
+3. **Still:** the picture shown until the video plays (and to visitors who ask for less motion). Without one, the project's cover screenshot, if it has one.
+4. **Ring art** (shown when there's no video and no cover screenshot, and on the case study's header): each of the three circles **The project's** colour or **Its own**; the **Big letters** (empty = the initials) and the **Version** (empty = the newest release).
+5. On the right, **On the site** is the real card, and **The ring art alone** the drawing. **Back to the default look** puts the video and art back as they were (for Kalamari and ScriptOverNovel, their sample video). Press **Save**: it saves the card details of every project you changed, then the looks.
+
+Without Cloudflare R2, uploads are off: paste an address instead (an https link, or a file of the site like `/videos/kalamari-arts.webm`).
+

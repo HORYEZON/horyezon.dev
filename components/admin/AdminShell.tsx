@@ -7,7 +7,7 @@
  */
 "use client";
 
-import { Activity, Aperture, Briefcase, Construction, DoorOpen, ExternalLink, FileCode2, FolderKanban, Gamepad2, Inbox, Landmark, Laptop, Layers, LayoutDashboard, LogOut, Megaphone, Menu, Quote, Rocket, Settings2, ShieldCheck, Shirt, Sparkles, Trash2, Type, Users, Wrench, X, type LucideIcon } from "lucide-react";
+import { Activity, Aperture, Briefcase, Clapperboard, Construction, DoorOpen, ExternalLink, FileCode2, FolderKanban, Gamepad2, Inbox, Landmark, Laptop, Layers, LayoutDashboard, LogOut, Megaphone, Menu, Quote, Rocket, Settings2, ShieldCheck, Shirt, Sparkles, Trash2, Type, Users, Wrench, X, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -16,6 +16,7 @@ import { useLockBodyScroll } from "@/hooks/useLockBodyScroll";
 import { ThemeToggle } from "@/components/site/ThemeToggle";
 import { cn } from "@/lib/utils";
 import { signOutAction } from "@/app/admin/actions";
+import { BackToTop } from "@/components/ui/BackToTop";
 import { Toaster } from "./toast";
 
 type NavItem = { href: string; label: string; icon: LucideIcon; badge?: number };
@@ -27,6 +28,7 @@ function navGroups(newMessages: number): Array<[string, NavItem[]]> {
       "Content",
       [
         { href: "/admin/projects", label: "Projects", icon: FolderKanban },
+        { href: "/admin/work-cards", label: "Work cards", icon: Clapperboard },
         { href: "/admin/ship-log", label: "Ship log", icon: Rocket },
         { href: "/admin/experience", label: "Experience", icon: Briefcase },
         { href: "/admin/services", label: "Services", icon: Layers },
@@ -160,7 +162,11 @@ export function AdminShell({ newMessages, ownerEmail, children }: { newMessages:
       ) : null}
 
       <div className="lg:pl-60">
-        <main className="mx-auto max-w-5xl px-5 py-8 sm:px-8 sm:py-10">{children}</main>
+        <main id="admin-main" tabIndex={-1} className="mx-auto max-w-5xl px-5 py-8 outline-none sm:px-8 sm:py-10">
+          {children}
+        </main>
+        {/* v1.9, kalamari.arts' button: centred on the content (past the sidebar), above a page's Save bar. */}
+        <BackToTop focusId="admin-main" clearSaveBar className="lg:left-[calc(50%_+_7.5rem)]" />
       </div>
       <Toaster />
     </div>

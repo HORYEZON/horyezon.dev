@@ -21,6 +21,7 @@ export const OVERALL: Record<OverallState, { label: string; tone: Tone }> = {
   partial: { label: "Partial outage", tone: "warn" },
   down: { label: "Major outage", tone: "down" },
   unknown: { label: "Not checked yet", tone: "idle" },
+  maintenance: { label: "Some products under maintenance", tone: "warn" },
 };
 
 const manilaTime = new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });

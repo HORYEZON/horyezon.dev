@@ -19,8 +19,8 @@ The brand site of **Horyezon Indie Solutions Inc.** and the portfolio of **John 
 
 | Page | What's there |
 | --- | --- |
-| `/` | Hero with a `$ horyezon ps` terminal listing every product's version and status, then selected work, services, the latest releases, the stack, experience, testimonials (once there are any), and a call to action |
-| `/work` | Every project, filterable by status |
+| `/` | Hero with a `$ horyezon ps` terminal listing every product's version (its newest release, v1.6) and status (including "maintenance", read from the product, v1.6), then selected work, services, the latest releases, the stack, experience, testimonials (once there are any), and a call to action |
+| `/work` | Every project, filterable by status. A card plays a short muted clip of the product while it's on screen (v1.7), or shows its ring art |
 | `/work/[slug]` | The case study: facts, metrics, overview, highlights, how it's built, gallery, recent releases, previous and next. Each has its own share card in the project's colour |
 | `/about` | Bio (Markdown), availability, links, résumé, experience by kind, stack |
 | `/contact` | The contact form (saved to the database, with an optional email alert), plus the other ways to reach Ryan |
@@ -65,6 +65,15 @@ Everywhere:
 - **The M map:** kalamari.arts' and scriptovernovel.music's museums side by side, every open room a link that lands the visitor in it (`/gallery/museum?roomId=<id>`). Read from each site's own `GET /api/digital-museum/map` (added in kalamari v7.14 and S/N v6.30) through `GET /api/museum/map`, cached 5 minutes; a site that doesn't answer says so.
 - **Admin → Museum Room** (General Settings, under Site): each tool on or off, the light a first visit walks into, the photo's words, Filter Vision's looks (built-ins and up to five of your own), and the minimap (size, colours, the room's name on it) with a live preview, kalamari's Minimap HUD layout. Stored as the `museum` section of the site settings.
 - **The footer** (every page): the word **portfolio** opens the admin, as kalamari's "Calamares" does, and the © line opens Horyezon's Facebook page.
+
+**Back to top** (`components/ui/BackToTop.tsx`, v1.9; kalamari.arts' button): on every public page and in the admin, a round dark button bottom centre fades up once the page has scrolled 300 px and glides back to the top (jumps, for reduced motion), handing the focus to the page's `<main>`. Hidden, it's out of the keyboard's way. It sits under this site's overlays (z-25), and in the admin it's centred on the content and rides above a page's Save bar (`data-save-bar`).
+
+**Work cards** (`components/projects/`, `lib/work.ts`, Admin → Work cards, v1.7)
+
+- **A clip on the card:** each product's card on the home page and /work can play a short muted, looping video of the product. kalamari.arts and ScriptOverNovel start with ~30-second walks through their live sites, recorded with a headless browser and shipped in `public/videos/` (WebM VP8, 2.5–3 MB, with a WebP still each). An upload replaces it (Admin → Work cards: MP4 or WebM, checked to be a minute at most before it goes to R2).
+- **Light on the page:** nothing of a clip loads until the page has loaded and gone quiet and the card is on screen (the still is a lazy image; the video's address is set then); off screen it pauses; a corner button pauses and plays it (WCAG 2.2.2), above the card's link. Visitors who ask for less motion, or have the phone's Data Saver on, get the still and the button. A case study's header never plays.
+- **+ Add project and each card's facts** (v1.8): Admin → Work cards adds a project (name, address, description, website, stage, colour, featured; published) through the same `POST /api/admin/projects` and validation as Admin → Projects, so its card is on /work (and the home page, when featured) at once; and edits each card's facts on the project itself (`PATCH /api/admin/projects/<id>`: featured, shown, name, description, website, stage), drafts listed too. The case study and the rest stay in Admin → Projects, a link away.
+- **The ring art** (a card with no clip and no cover screenshot): each of its three circles the project's colour or its own, the big letters (the initials unless set) and the version (the newest release unless set), with the real card and the drawing alone as previews. Stored as the `work` section of the site settings, by project slug; no database change. `media-src` in the CSP allows https (R2).
 
 **Scene editor, Calling Card and the F links** (`components/admin/scene/`, `lib/museum/scene.ts`, v1.5; after kalamari.arts' Museum Editor and About room)
 
@@ -113,6 +122,8 @@ An AI assistant that answers visitors' questions about Ryan, the products and wo
 
 - **Checks:** each published project's `statusUrl` (or its live site) gets a plain GET with a 5-second limit. Up means an answer below 400; the time is to the first byte of the answer. This site checks its own database from inside.
 - **Shown in three places:** `/status` (an overall banner, a row per product, uptime bars), the home page's `ps` terminal (each live product's response time, or `down`), and the footer's status line.
+- **The products' own maintenance** (v1.6, `lib/status/maintenance.ts`): kalamari.arts (v7.16), scriptovernovel.music (v6.32) and KStudio (v1.32) each answer `GET /api/maintenance/status` (`{ enabled, message, pages }`) from their own Settings → Maintenance Mode. One-way: their switch is the truth, this site only reads it (4-second limit, cached 2 minutes, never at build or with `STATUS_CHECKS=off`; a product that doesn't answer counts as open). While a product is offline its Museum Room door locks (amber MAINTENANCE, its message as you come close, no link in /museum's list; a door into a page taken offline on its own locks too), the home terminal says "maintenance", and /status shows it with the message ("Some products under maintenance" at the top). Pages redraw every few minutes, so it shows within about five.
+- **Versions follow the products** (v1.6): a project's version is the newer of its newest release in the ship log (kept up to date from each product by the release-notes sync) and Admin → Projects' own Version, so the terminal, the doors and the case studies stop showing an old number.
 - **Cheap on purpose:** only `/status` checks live, and a round is reused for 5 minutes (or skipped when the history is fresher than that, e.g. right after the cron). Every live round is recorded, and the home terminal and the footer read those recorded checks, so no other page ever waits on a slow product (v0.10). `next build` never reaches out, and `STATUS_CHECKS=off` stops all outbound checks (local runs, CI, previews).
 - **History:** `GET /api/cron/status` (Bearer `CRON_SECRET`) checks everything and records it in `StatusCheck`. The same run deletes checks older than 90 days and Ask Rye conversations past their retention. Vercel Cron runs it daily (`vercel.json`), and GitHub Actions every 30 minutes (`.github/workflows/status-check.yml`).
 - **`GET /api/health`:** for outside monitors. `ok` or `degraded` (the database is configured but unreachable, and the pages serve the built-in content meanwhile), with the version and build. It's rate-limited and never shows an error's details.
@@ -156,6 +167,7 @@ An AI assistant that answers visitors' questions about Ryan, the products and wo
 | Settings | Cards to Maintenance (with whether the site is up), API Docs (with how many endpoints) and System (v1.4.1, like kalamari.arts' Settings); then you (name, title, pitch, bio, photo, résumé PDF), the Calling Card (front and back, v1.5), brand, availability, social links, SEO, home sections, and switches for the Museum Room, Arcade, Ask Rye and Status. It saves only its own sections (`PATCH`), so it never overwrites Ask Rye's |
 | Logo | The two rings' colours, speeds, directions and thickness, the glow, each place's logo (still / always / on hover with its speed; its own thickness and glow; **Apply to all places**), the icon background and shape, a live preview, the actual preview, and downloads (v0.9–v1.4) |
 | Maintenance | The whole site offline, or some pages; the message; a preview of the page (v1.4) |
+| Work cards | Each product's card on the home page and /work: **+ Add project** (name, address, description, website, stage, colour, featured: on the site at once, v1.8), each card's own facts (featured, shown, name, description, website, stage, saved on the project), a video up to a minute (MP4 or WebM to R2, or an address) and its still, or the ring art with each circle the project's colour or its own, the big letters and the version; the real card as a preview (v1.7) |
 | Entrance | Off, the Splash, or the 3D foyer; how often; the transition; the words; Preview (v0.10) |
 | System | Live checks (database ping, R2 bucket, AI, email, cron, site URL), which variables are set (names only), and the running build |
 | Trash | Everything deleted, to restore or delete for good |
@@ -214,7 +226,7 @@ In this order; each step works without the ones after it.
 1. **Vercel:** import `HORYEZON/horyezon.dev` (Framework: Next.js; `vercel.json` puts it in `sin1`, Singapore). Add the domain `horyezon.dev` under Settings → Domains and point its DNS where Vercel says. Set `NEXT_PUBLIC_SITE_URL` = `https://horyezon.dev`.
 2. **Neon** (the database): `DATABASE_URL` (pooled) and `DIRECT_URL` (direct), then once, from a computer: `yarn db:push && yarn db:seed` ("Connecting Neon" below). The seed brings every built-in project, all 386 releases, the four merch designs and the rest.
 3. **The admin:** `yarn admin:password` gives `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH` and `AUTH_SECRET` ("Setting up the admin" above).
-4. **Uploads (Cloudflare R2):** `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL`. Without them, images are pasted as links.
+4. **Uploads (Cloudflare R2):** `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL`. Without them, images (and the work cards' videos) are pasted as links. Images up to 8 MB, PDFs 10 MB, videos (MP4 or WebM, v1.7) 60 MB. The bucket's CORS must allow this site's origin for GET too: the Calling Card's 3D texture and its downloads read the pictures from it (v1.5).
 5. **Ask Rye:** `GROQ_API_KEY` ("Connecting Groq" below). Without it, Ask Rye gives its saved answers.
 6. **The scheduled jobs** (status history, release notes sync): `CRON_SECRET`, plus the GitHub secrets `SITE_URL` and `CRON_SECRET` for runs every 30 minutes ("Status checks" below).
 7. **Optional:** `RESEND_API_KEY`, `CONTACT_FROM_EMAIL` and `CONTACT_NOTIFY_EMAIL` (an email for each contact message), `API_SECRET_KEY` (scripts and CI), `IP_HASH_SALT`.
@@ -351,7 +363,8 @@ lib/
   cron.ts             who may run the scheduled jobs (CRON_SECRET, compared in constant time)
   rate-limit.ts       in-memory rate limiter
   security/csp.ts     the Content-Security-Policy, with why each source is allowed
-  status/             status checks: what to check, one check, uptime math, history, getStatus()
+  status/             status checks: what to check, one check, uptime math, history, getStatus(); the products'
+                      own maintenance (maintenance.ts, v1.6)
   site-nav.ts         the navigation, in one list (and the Facebook page the © lines link to)
 prisma/               schema.prisma and seed.ts
 scripts/              one-off tools (icon generator)
@@ -386,6 +399,8 @@ Fixed in the sweep:
 
 - the pager's "Newer" on the first page (drawn faint) failed contrast, so it's now kept for the layout but not drawn;
 - metadata in the `<head>` for every visitor (`htmlLimitedBots: /.*/` in `next.config.ts`). Pages that read their address (`/log`, the release notes) otherwise had their description streamed in after the first bytes, which Lighthouse saw on some runs and not others.
+
+**v1.7 (the work cards' clips):** `/` 96–97 and `/work` 96, Accessibility, Best Practices and SEO 100, CLS 0. A clip starts loading only after the page's own load and a moment's quiet; starting it at once had cost `/work` five points on the simulated phone.
 
 **Known (not scored):** those same address-driven pages are sent with `Cache-Control: no-store` by Next, so the browser's back/forward cache doesn't keep them. Back still works; it asks the server again.
 

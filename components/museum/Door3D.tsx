@@ -47,8 +47,9 @@ export function Door3D({ door, position, rotationY, state, targeted, lightWalls 
   const glow = useRef<MeshBasicMaterial>(null);
   const rattleStart = useRef<number | null>(null);
   const { width, height } = ROOM.door;
-  const lamp = door.locked ? LAMP.down : LAMP[PROJECT_STATUS_META[door.status].tone];
-  const panelWord = door.locked ? "LOCKED" : door.comingSoon ? "COMING SOON" : null;
+  // A product under maintenance (v1.6) is amber; a door the owner locked, red.
+  const lamp = door.maintenance ? LAMP.warn : door.locked ? LAMP.down : LAMP[PROJECT_STATUS_META[door.status].tone];
+  const panelWord = door.maintenance ? "MAINTENANCE" : door.locked ? "LOCKED" : door.comingSoon ? "COMING SOON" : null;
 
   useFrame(({ clock }, delta) => {
     if (!hinge.current) return;
@@ -118,7 +119,7 @@ export function Door3D({ door, position, rotationY, state, targeted, lightWalls 
           <meshStandardMaterial color="#d6d6de" roughness={0.3} metalness={0.9} />
         </mesh>
         {panelWord ? (
-          <Text font={FONT_MEDIUM} position={[width / 2, 1.74, 0.035]} fontSize={0.085} letterSpacing={0.18} color={door.locked ? "#F87171" : "#a3a3ad"} anchorX="center" anchorY="middle">
+          <Text font={FONT_MEDIUM} position={[width / 2, 1.74, 0.035]} fontSize={0.085} letterSpacing={0.18} color={door.maintenance ? "#FBBF24" : door.locked ? "#F87171" : "#a3a3ad"} anchorX="center" anchorY="middle">
             {panelWord}
           </Text>
         ) : null}
@@ -145,7 +146,7 @@ export function Door3D({ door, position, rotationY, state, targeted, lightWalls 
         {door.name}
       </Text>
       <Text font={FONT_MEDIUM} position={[0.06, height + 0.25, 0.12]} fontSize={0.085} letterSpacing={0.12} color={lightWalls ? "#3f3f46" : "#a3a3ad"} anchorX="center" anchorY="middle">
-        {`${door.locked ? "CLOSED" : PROJECT_STATUS_META[door.status].label.toUpperCase()}${door.version ? ` · ${door.version}` : ""}`}
+        {`${door.maintenance ? "MAINTENANCE" : door.locked ? "CLOSED" : PROJECT_STATUS_META[door.status].label.toUpperCase()}${door.version ? ` · ${door.version}` : ""}`}
       </Text>
       <mesh position={[-0.62, height + 0.25, 0.12]}>
         <sphereGeometry args={[0.03, 12, 12]} />

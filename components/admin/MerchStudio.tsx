@@ -336,7 +336,7 @@ export function MerchStudio({ id, initial, logo, readOnly }: { id: string | null
         </fieldset>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-bg/90 backdrop-blur lg:left-60">
+      <div data-save-bar className="fixed inset-x-0 bottom-0 z-30 border-t bg-bg/90 backdrop-blur lg:left-60">
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-5 py-3 sm:px-8">
           <span className="font-mono text-xs text-subtle" aria-live="polite">
             {readOnly ? "Read-only until the database is connected" : dirty ? "● Unsaved changes" : id ? "All changes saved" : ""}

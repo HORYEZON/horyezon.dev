@@ -11,6 +11,9 @@
  *   style-src 'unsafe-inline'   the stylesheet is inlined (experimental.inlineCss)
  *                               and some components set style="".
  *   img-src https:              image fields accept any pasted https URL.
+ *   media-src https:            the work cards' clips (v1.7): the recorded samples
+ *                               are this site's, an upload is on R2's public
+ *                               address, and a pasted one any https URL.
  *   connect-src R2              the admin's uploads go straight to the bucket
  *                               (a presigned PUT), not through this site.
  *   connect-src wss://<live>    the Museum Room's multiplayer socket to its
@@ -56,6 +59,8 @@ export function contentSecurityPolicy({ development, r2AccountId, preview, museu
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "data:", "blob:", "https:"],
     "font-src": ["'self'", "data:"],
+    // The work cards' clips (v1.7): the samples here, and uploads on R2's public address.
+    "media-src": ["'self'", "blob:", "https:"],
     "connect-src": ["'self'", r2, museumSocket, live, preview && "wss://ws-us3.pusher.com"],
     "worker-src": ["'self'", "blob:"],
     "frame-src": [live ?? "'none'"],

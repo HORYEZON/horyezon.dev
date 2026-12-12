@@ -161,7 +161,7 @@ export function ResourceForm({ resourceKey, row, readOnly, uploadsEnabled, proje
       ))}
 
       {/* The action bar stays in reach at the bottom of the screen. */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-bg/90 backdrop-blur lg:left-60">
+      <div data-save-bar className="fixed inset-x-0 bottom-0 z-30 border-t bg-bg/90 backdrop-blur lg:left-60">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-5 py-3 sm:px-8">
           <Link href={`/admin/${resource.key}`} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg">
             <ArrowLeft size={15} /> {resource.label}

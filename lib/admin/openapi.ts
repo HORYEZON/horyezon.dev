@@ -159,7 +159,7 @@ const otherPaths: OpenAPIV3.PathsObject = {
       tags: ["Admin · Settings"],
       summary: "Save some sections of the site settings",
       description:
-        "Top-level sections only (`brand`, `person`, `availability`, `socials`, `seo`, `home`, `features`, `assistant`, `logo`, `entrance`, `hero`, `live`, `museum`, `maintenance`). An object section is merged field by field with the stored one, so send only the fields to change (`{ person: { title } }` keeps the rest of `person`); a list (`socials`) is replaced whole. Sections not sent stay as they are. The merged document is validated like PUT.",
+        "Top-level sections only (`brand`, `person`, `availability`, `socials`, `seo`, `home`, `features`, `assistant`, `logo`, `entrance`, `hero`, `live`, `museum`, `maintenance`, `work`). An object section is merged field by field with the stored one, so send only the fields to change (`{ person: { title } }` keeps the rest of `person`); a list (`socials`) is replaced whole. Sections not sent stay as they are. The merged document is validated like PUT.",
       requestBody: { required: true, content: json({ type: "object", additionalProperties: true, example: { person: { title: "Software Full-Stack AI Engineer" }, hero: { effect: "retype", letterMs: 80 } } }) },
       responses: { "200": { description: "{ settings }" }, "400": errorResponse("Invalid settings or an unknown section"), "503": errorResponse("The database isn't connected yet") },
     },
@@ -277,8 +277,8 @@ const otherPaths: OpenAPIV3.PathsObject = {
           required: ["fileName", "contentType", "size"],
           properties: {
             fileName: { type: "string" },
-            contentType: { type: "string", enum: ["image/webp", "image/jpeg", "image/png", "image/gif", "image/avif", "application/pdf"] },
-            size: { type: "integer", description: "Bytes (images ≤ 8 MB, PDFs ≤ 10 MB)" },
+            contentType: { type: "string", enum: ["image/webp", "image/jpeg", "image/png", "image/gif", "image/avif", "application/pdf", "video/mp4", "video/webm"] },
+            size: { type: "integer", description: "Bytes (images ≤ 8 MB, PDFs ≤ 10 MB, videos ≤ 60 MB: the work cards' clips, v1.7)" },
             folder: { type: "string", enum: ["projects", "people", "resume", "misc"] },
           },
         }),
