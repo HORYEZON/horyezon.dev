@@ -36,6 +36,23 @@ The plan behind these is [`Horyezon_Portfolio_Plan.md`](Horyezon_Portfolio_Plan.
 
 ---
 
+## 2026-12-12 — v1.11 Setting up two-factor asks for your password
+
+The owner, 12/12/26: yes to hardening two-factor on all four sites (scriptovernovel.music v6.33, kalamari.arts v7.17, KStudio v1.36, then here).
+
+**What landed (owner)**
+
+- **Admin → Security → Turn on two-factor** asks for your password first, like **Turn off** does. A phone or laptop left signed in to the admin can't set two-factor up on its own authenticator any more.
+- **An email** when two-factor is turned on, or set up again on a new authenticator (the old one's codes stop working), with when, where, the IP and the device.
+
+**Infra**
+
+- `POST /api/admin/security/totp/setup` takes `{ password }` (`verifyPassword` against `ADMIN_PASSWORD_HASH`; 403 "That password isn't right."). The pending secret (v1.10) already kept a working authenticator safe until a code from the new one checks out.
+- `…/totp/verify` calls `notifyTotpSetUp` (`lib/security/notify.ts`, best-effort) with "again" when two-factor was already on.
+- `lib/admin/openapi.ts` (the setup body, the verify email), User_Training §2.16, README. `CLAUDE.md` imports the new shared `ask-with-choices.md` rule. No DB change.
+- `app/api/admin/security/totp/route.test.ts` (new): no password or a wrong one stores nothing; the right one makes the new secret pending only; confirming emails "turned on" or "set up again"; a wrong code changes nothing.
+- **Verified:** `tsc`, `next lint`, `yarn test`, `yarn build`.
+
 ## 2026-12-12 — v1.10 Admin sign-in security: two-factor, a personal PIN, an emailed code, and the sign-in history
 
 The owner, 12/06/26: a second way in for when the authenticator app won't take its codes, "kapag 3 times na ayaw gumana ng 2fa may lalabas na button na 'use personal pin instead'", on all four sites, and here, where there was no two-factor yet: "create kana din here reuse mo lang yung codebase". Then the login logs, "may timestamp at may accurate data and places saan nag login at anong gamit na device". The owner's picks: a PIN of 6 to 8 digits, offered after 3 wrong codes, locked for 15 minutes after 5 wrong; the emails through Gmail with an app password; SMS later. Decision D33. Built on 12/06 beside kalamari.arts v7.15, scriptovernovel.music v6.31 and KStudio v1.31, which have the same; the plan is kalamari.arts' `Docs/Admin_LoginSecurity_120626.md`. Finished on 12/12.
