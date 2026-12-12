@@ -1,6 +1,6 @@
 // lib/login-history/record.ts
 //
-// Writes one sign-in attempt to the history (v1.6, Docs/Admin_LoginSecurity_120626.md):
+// Writes one sign-in attempt to the history (v1.10, kalamari.arts' Docs/Admin_LoginSecurity_120626.md):
 // Admin → Security → Sign-in history. Best-effort like the Activity Log —
 // a failed write is logged and never blocks or fails the sign-in itself.
 import { requireDb } from "@/lib/db";

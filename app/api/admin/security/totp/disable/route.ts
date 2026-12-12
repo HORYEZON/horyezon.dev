@@ -1,6 +1,6 @@
 /**
  * POST /api/admin/security/totp/disable { password } — turns two-factor off
- * (v1.6). The password again: a signed-in, unattended laptop mustn't be
+ * (v1.10). The password again: a signed-in, unattended laptop mustn't be
  * enough to strip the second factor. Mailed to the admin.
  */
 import { z } from "zod";

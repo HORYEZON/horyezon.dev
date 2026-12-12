@@ -1,6 +1,6 @@
 /**
- * POST /api/admin/security/totp/setup — starts two-factor enrolment (v1.6,
- * Docs/Admin_LoginSecurity_120626.md): a new secret, held as *pending*, and
+ * POST /api/admin/security/totp/setup — starts two-factor enrolment (v1.10,
+ * kalamari.arts' Docs/Admin_LoginSecurity_120626.md): a new secret, held as *pending*, and
  * its QR code. Two-factor isn't switched on, and a secret already in use isn't
  * touched, until a code from the new one checks out (…/verify) — so opening
  * this again on another phone never breaks the phone already set up.

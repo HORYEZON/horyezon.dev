@@ -1,6 +1,6 @@
 /**
- * app/api/auth/check-password/route.ts — POST { email, password } (v1.6,
- * Docs/Admin_LoginSecurity_120626.md).
+ * app/api/auth/check-password/route.ts — POST { email, password } (v1.10,
+ * kalamari.arts' Docs/Admin_LoginSecurity_120626.md).
  *
  * Tells the login form whether to ask for a code, and which other ways past
  * it the admin has, before it signs in. Never issues a session: auth.ts checks

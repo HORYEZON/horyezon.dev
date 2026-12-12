@@ -1,6 +1,6 @@
 // lib/login-history/geo.ts
 //
-// Where a sign-in came from, by its IP (v1.6, Docs/Admin_LoginSecurity_120626.md).
+// Where a sign-in came from, by its IP (v1.10, kalamari.arts' Docs/Admin_LoginSecurity_120626.md).
 // Vercel looks the IP up for every request and passes the answer in headers,
 // so this costs nothing and sends nothing anywhere. City-level, and it's where
 // the connection comes *out*: behind a VPN or Zscaler, that's their city.

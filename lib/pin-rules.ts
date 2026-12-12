@@ -1,6 +1,6 @@
 // lib/pin-rules.ts
 //
-// The personal PIN's rules (v1.6, Docs/Admin_LoginSecurity_120626.md), in a
+// The personal PIN's rules (v1.10, kalamari.arts' Docs/Admin_LoginSecurity_120626.md), in a
 // module the browser can import: Admin → Security checks a PIN as it's
 // typed, and the login page sizes its field, with the same numbers the server
 // enforces in lib/pin.ts. No bcrypt and no database here.

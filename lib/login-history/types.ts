@@ -1,6 +1,6 @@
 // lib/login-history/types.ts
 //
-// The sign-in history's shapes and words (v1.6, Docs/Admin_LoginSecurity_120626.md).
+// The sign-in history's shapes and words (v1.10, kalamari.arts' Docs/Admin_LoginSecurity_120626.md).
 // Browser-safe: the Security page and its full list read the labels from here.
 
 export type LoginOutcome = "succeeded" | "failed";

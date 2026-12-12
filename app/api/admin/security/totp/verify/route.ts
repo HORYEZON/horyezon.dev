@@ -1,5 +1,5 @@
 /**
- * POST /api/admin/security/totp/verify { code } — finishes enrolment (v1.6):
+ * POST /api/admin/security/totp/verify { code } — finishes enrolment (v1.10):
  * a current code from the *pending* secret turns two-factor on with it, and
  * 10 new recovery codes come back, shown once (only their hashes are kept).
  */

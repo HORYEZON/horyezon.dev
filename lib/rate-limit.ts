@@ -54,7 +54,7 @@ export function rateLimit(key: string, limit: number, windowMs: number): RateLim
 /** The 429 every rate-limited route returns. */
 /**
  * Whether `key` has already used up `limit` in its current window, without
- * counting this look (v1.6). The admin sign-in counts only wrong passwords:
+ * counting this look (v1.10). The admin sign-in counts only wrong passwords:
  * a right password followed by a two-factor try mustn't eat into them.
  */
 export function rateLimitReached(key: string, limit: number): boolean {

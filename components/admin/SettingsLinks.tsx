@@ -43,7 +43,7 @@ export function SettingsLinks({ maintenance, operations, twoFactorOn = false }: 
       footer: "OpenAPI 3.0 · Swagger UI · Try it out",
     },
     {
-      // v1.6 (Docs/Admin_LoginSecurity_120626.md)
+      // v1.10 (kalamari.arts' Docs/Admin_LoginSecurity_120626.md)
       href: "/admin/security",
       icon: ShieldCheck,
       title: "Security",

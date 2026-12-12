@@ -1,7 +1,7 @@
 // lib/login-history/device.ts
 //
 // Which device a sign-in came from, as exactly as the browser lets us know
-// (v1.6, Docs/Admin_LoginSecurity_120626.md). Written here rather than taken
+// (v1.10, kalamari.arts' Docs/Admin_LoginSecurity_120626.md). Written here rather than taken
 // from ua-parser-js: its v2 is AGPL, and the few cases that matter fit in a page.
 //
 // The user-agent alone is no longer enough on Chromium browsers: Chrome, Edge,

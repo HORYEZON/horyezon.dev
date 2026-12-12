@@ -1,5 +1,5 @@
 /**
- * lib/security/totp.ts — the admin's two-factor (v1.6, Docs/Admin_LoginSecurity_120626.md):
+ * lib/security/totp.ts — the admin's two-factor (v1.10, kalamari.arts' Docs/Admin_LoginSecurity_120626.md):
  * kalamari.arts' lib/totp.ts, with the recovery codes hashed by scrypt
  * (lib/security/admin-security.ts) instead of bcrypt.
  *

@@ -1,6 +1,6 @@
 /**
- * app/api/auth/email-code/route.ts — POST { email, password } (v1.6,
- * Docs/Admin_LoginSecurity_120626.md §3.4): the login form's "Email me a
+ * app/api/auth/email-code/route.ts — POST { email, password } (v1.10,
+ * kalamari.arts' Docs/Admin_LoginSecurity_120626.md §3.4): the login form's "Email me a
  * code". Mails a 6-digit code that stands in for the authenticator code on
  * the second step; auth.ts checks it.
  *

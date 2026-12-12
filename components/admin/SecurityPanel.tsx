@@ -1,6 +1,6 @@
 /**
- * components/admin/SecurityPanel.tsx — Admin → Security (v1.6,
- * Docs/Admin_LoginSecurity_120626.md): kalamari.arts' Settings → Security,
+ * components/admin/SecurityPanel.tsx — Admin → Security (v1.10,
+ * kalamari.arts' Docs/Admin_LoginSecurity_120626.md): kalamari.arts' Settings → Security,
  * in this admin's cards.
  *
  *  - Two-factor: start → scan → confirm a code → save the recovery codes.
@@ -51,7 +51,8 @@ export function SecurityPanel({
   if (!databaseReady) {
     return (
       <div role="status" className="rounded-xl border border-warn/40 bg-warn/10 px-4 py-3 text-sm">
-        Two-factor, the personal PIN and the sign-in history keep their settings in the database. Set <code>DATABASE_URL</code> first.
+        Two-factor, the personal PIN and the sign-in history keep their settings in the database. Set <code>DATABASE_URL</code>, then run{" "}
+        <code>yarn db:push</code> so it has their tables. Until then, signing in takes the password alone.
       </div>
     );
   }

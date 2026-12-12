@@ -61,6 +61,14 @@ export async function healthChecks(): Promise<Check[]> {
     features.emailAlerts
       ? { name: "Email alerts (Resend)", state: "ok", detail: `New messages are emailed to ${env.email.notifyTo}` }
       : { name: "Email alerts (Resend)", state: "off", detail: "Messages are saved, not emailed.", fix: "Set RESEND_API_KEY, CONTACT_FROM_EMAIL and CONTACT_NOTIFY_EMAIL." },
+    features.signInEmail
+      ? { name: "Sign-in email (Gmail)", state: "ok", detail: `Sign-in codes and security alerts are sent from ${env.gmail.user}.` }
+      : {
+          name: "Sign-in email (Gmail)",
+          state: "off",
+          detail: "The login page doesn't offer an emailed code; the personal PIN and recovery codes still work.",
+          fix: "Set GMAIL_USER and GMAIL_APP_PASSWORD (a Gmail app password).",
+        },
     features.cron
       ? { name: "Status checks (cron)", state: "ok", detail: "CRON_SECRET is set." }
       : { name: "Status checks (cron)", state: "off", detail: "No uptime history yet.", fix: "Set CRON_SECRET (Vercel Cron uses it automatically)." },

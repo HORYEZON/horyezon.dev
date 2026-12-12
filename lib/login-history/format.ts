@@ -1,7 +1,7 @@
 // lib/login-history/format.ts
 //
-// How a sign-in reads on the Security page and its full list (v1.6,
-// Docs/Admin_LoginSecurity_120626.md). Times are in Manila time, said so, and
+// How a sign-in reads on the Security page and its full list (v1.10,
+// kalamari.arts' Docs/Admin_LoginSecurity_120626.md). Times are in Manila time, said so, and
 // worked out on the server with the page, so the browser never recomputes
 // them into something different from what it was sent.
 import {

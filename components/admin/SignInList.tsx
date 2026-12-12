@@ -1,6 +1,6 @@
 // components/admin/SignInList.tsx (horyezon.dev)
 //
-// The sign-in history's rows (v1.6, Docs/Admin_LoginSecurity_120626.md):
+// The sign-in history's rows (v1.10, kalamari.arts' Docs/Admin_LoginSecurity_120626.md):
 // Admin → Security and its full list draw the same rows. Each
 // says, at a glance: in or not, how, from where, on what, and when. The words
 // come made from the server (lib/login-history/server.ts).

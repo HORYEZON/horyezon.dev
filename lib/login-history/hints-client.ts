@@ -1,7 +1,7 @@
 // lib/login-history/hints-client.ts
 //
-// The browser's own word on its device, for the sign-in history (v1.6,
-// Docs/Admin_LoginSecurity_120626.md). Chromium browsers (Chrome, Edge,
+// The browser's own word on its device, for the sign-in history (v1.10,
+// kalamari.arts' Docs/Admin_LoginSecurity_120626.md). Chromium browsers (Chrome, Edge,
 // Samsung Internet, Opera) answer with the real Android or Windows version,
 // the phone's model and their own name, which their user-agent no longer
 // carries. Safari and Firefox have no answer; the touch count still tells an

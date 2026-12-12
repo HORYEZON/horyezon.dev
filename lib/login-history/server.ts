@@ -1,7 +1,7 @@
 // lib/login-history/server.ts
 //
 // Reading the sign-in history for Admin → Security and its full list
-// (v1.6, Docs/Admin_LoginSecurity_120626.md). Rows leave the server with
+// (v1.10, kalamari.arts' Docs/Admin_LoginSecurity_120626.md). Rows leave the server with
 // their words already made — the time in Manila, "3 h ago", the place, the
 // device — so the browser shows exactly what was sent.
 import type { LoginEvent } from "@prisma/client";

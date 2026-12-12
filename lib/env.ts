@@ -88,6 +88,16 @@ export const env = {
     notifyTo: read("CONTACT_NOTIFY_EMAIL"),
   },
 
+  /**
+   * The admin's sign-in email (v1.10, lib/mail.ts): Gmail with an app
+   * password sends the "Email a code" codes and the security alerts. Separate
+   * from Resend above, which only sends the contact form's alerts.
+   */
+  gmail: {
+    user: read("GMAIL_USER"),
+    appPassword: read("GMAIL_APP_PASSWORD"),
+  },
+
   /** Protects /api/cron/* (Vercel Cron sends it as a Bearer token). */
   cronSecret: read("CRON_SECRET"),
 
@@ -137,6 +147,7 @@ export const features = {
   ),
   ai: Boolean(env.ai.apiKey),
   emailAlerts: Boolean(env.email.resendApiKey && env.email.from && env.email.notifyTo),
+  signInEmail: Boolean(env.gmail.user && env.gmail.appPassword),
   cron: Boolean(env.cronSecret),
   apiKey: Boolean(env.apiSecretKey && env.apiSecretKey.length >= 24),
   /** The live server is set up: an http(s) address and a secret of 16+ characters (the Worker refuses shorter). */
@@ -154,6 +165,7 @@ const KNOWN_VARIABLES: Array<[group: string, names: string[]]> = [
   ["Ask Rye", ["GROQ_API_KEY", "AI_API_KEY", "AI_BASE_URL", "AI_FALLBACK_API_KEY", "AI_FALLBACK_BASE_URL", "AI_FALLBACK_MODEL"]],
   ["Museum multiplayer", ["MUSEUM_LIVE_URL", "MUSEUM_LIVE_SECRET"]],
   ["Email alerts", ["RESEND_API_KEY", "CONTACT_FROM_EMAIL", "CONTACT_NOTIFY_EMAIL"]],
+  ["Sign-in email (Gmail)", ["GMAIL_USER", "GMAIL_APP_PASSWORD"]],
   ["Ops", ["CRON_SECRET", "IP_HASH_SALT", "STATUS_CHECKS"]],
 ];
 

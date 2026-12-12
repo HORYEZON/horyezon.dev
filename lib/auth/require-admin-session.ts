@@ -1,6 +1,6 @@
 /**
  * lib/auth/require-admin-session.ts — the guard for Admin → Security's own
- * routes (v1.6, Docs/Admin_LoginSecurity_120626.md).
+ * routes (v1.10, kalamari.arts' Docs/Admin_LoginSecurity_120626.md).
  *
  * Stricter than requireAdmin(): only the signed-in owner's session, never the
  * x-api-key a script or CI uses. A leaked API key can edit content; it must

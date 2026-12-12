@@ -57,7 +57,7 @@ function navGroups(newMessages: number): Array<[string, NavItem[]]> {
         { href: "/admin/entrance", label: "Entrance", icon: DoorOpen },
         { href: "/admin/museum", label: "Museum Room", icon: Landmark },
         { href: "/admin/maintenance", label: "Maintenance", icon: Construction },
-        // v1.6: two-factor, the personal PIN and the sign-in history.
+        // v1.10: two-factor, the personal PIN and the sign-in history.
         { href: "/admin/security", label: "Security", icon: ShieldCheck },
         { href: "/admin/system", label: "System", icon: Activity },
         { href: "/admin/trash", label: "Trash", icon: Trash2 },

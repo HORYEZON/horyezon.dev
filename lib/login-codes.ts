@@ -1,6 +1,6 @@
 // lib/login-codes.ts
 //
-// One-time sign-in codes sent to the account (v1.6, Docs/Admin_LoginSecurity_120626.md
+// One-time sign-in codes sent to the account (v1.10, kalamari.arts' Docs/Admin_LoginSecurity_120626.md
 // §3.4): the login page's "Email me a code", in place of the authenticator
 // code on the second step. "sms" will be a second channel on the same rows —
 // the owner's "later" (12/06/26).
@@ -39,7 +39,7 @@ function sameHex(a: string, b: string): boolean {
   return x.length === y.length && crypto.timingSafeEqual(x, y);
 }
 
-/** "k•••@gmail.com": enough to recognise the address, not enough to learn it. */
+/** "a•••@example.com": enough to recognise the address, not enough to learn it. */
 export function maskEmail(email: string): string {
   const [name, domain] = email.split("@");
   if (!domain) return "•••";

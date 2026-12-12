@@ -1,10 +1,10 @@
 /**
- * app/admin/(auth)/login/LoginForm.tsx — email + password, then (v1.6) the
+ * app/admin/(auth)/login/LoginForm.tsx — email + password, then (v1.10) the
  * second step when two-factor is on, all posted to the loginAction server
  * action. useActionState shows its answer.
  *
  * The first step asks /api/auth/check-password whether a code is needed and
- * which other ways in the admin has (Docs/Admin_LoginSecurity_120626.md):
+ * which other ways in the admin has (kalamari.arts' Docs/Admin_LoginSecurity_120626.md):
  * "Try another way" emails a code, and after three wrong codes "Use personal
  * PIN instead" appears when a PIN is set. auth.ts checks everything again.
  *

@@ -1,5 +1,5 @@
 /**
- * /api/admin/security/pin — the personal PIN (v1.6, Docs/Admin_LoginSecurity_120626.md):
+ * /api/admin/security/pin — the personal PIN (v1.10, kalamari.arts' Docs/Admin_LoginSecurity_120626.md):
  *   POST   { pin, password } — set it, or change it
  *   DELETE { password }      — remove it
  *

@@ -30,13 +30,13 @@ function safeCallback(value: FormDataEntryValue | null): string {
  */
 export interface LoginState {
   error: string;
-  /** The CredentialsSignin code, for the form to tell steps apart (v1.6). */
+  /** The CredentialsSignin code, for the form to tell steps apart (v1.10). */
   code: string | null;
   /** When it happened: two identical errors in a row still count as two. */
   at: number;
 }
 
-/** The words for each sign-in answer (v1.6, Docs/Admin_LoginSecurity_120626.md). */
+/** The words for each sign-in answer (v1.10, kalamari.arts' Docs/Admin_LoginSecurity_120626.md). */
 function messageFor(code: string): string {
   const left = /_(\d+)$/.exec(code)?.[1];
   const tries = (n: string) => `${n} ${n === "1" ? "try" : "tries"} left`;

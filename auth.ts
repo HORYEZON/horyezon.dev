@@ -35,7 +35,7 @@ class TooManyAttempts extends CredentialsSignin {
 }
 
 /**
- * The second step's answers (v1.6, Docs/Admin_LoginSecurity_120626.md), read
+ * The second step's answers (v1.10, kalamari.arts' Docs/Admin_LoginSecurity_120626.md), read
  * by the login form from the code: "totp_required", "invalid_code",
  * "wrong_pin_3" (tries left), "pin_locked", "pin_not_set",
  * "wrong_email_code_4", "email_code_expired".
@@ -66,7 +66,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   },
   providers: [
     Credentials({
-      // code, pin, emailCode and device: v1.6 (Docs/Admin_LoginSecurity_120626.md).
+      // code, pin, emailCode and device: v1.10 (kalamari.arts' Docs/Admin_LoginSecurity_120626.md).
       credentials: {
         email: { type: "email" },
         password: { type: "password" },
@@ -79,7 +79,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!features.admin || !env.auth.adminPasswordHash) return null;
 
         // 5 wrong passwords per 15 minutes per visitor, on top of scrypt's own
-        // cost. Since v1.6 only wrong ones count, so a right password followed
+        // cost. Since v1.10 only wrong ones count, so a right password followed
         // by two-factor tries (which have their own limit below) can't lock
         // the owner out of their own PIN.
         const visitor = hashIp(clientIp(request));
@@ -100,7 +100,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return null;
         }
 
-        // Two-factor (v1.6): its settings live in the AdminSecurity row, so a
+        // Two-factor (v1.10): its settings live in the AdminSecurity row, so a
         // site without a database signs in with the password, as before.
         const security = features.database ? await readAdminSecurity() : null;
         let method: LoginMethod = "password";

@@ -1,6 +1,6 @@
 /**
  * app/admin/(panel)/security/sign-ins/page.tsx — Admin → Security → Sign-in
- * history, the full list (v1.6, Docs/Admin_LoginSecurity_120626.md): every
+ * history, the full list (v1.10, kalamari.arts' Docs/Admin_LoginSecurity_120626.md): every
  * attempt, 20 a page, filtered to all, the ones that got in, or the ones
  * that didn't. Read on the server; the address keeps the filter and the page.
  */
@@ -10,6 +10,7 @@ import { AdminPageHeader } from "@/components/admin/AdminBits";
 import { SignInList } from "@/components/admin/SignInList";
 import { features } from "@/lib/env";
 import { pagedSignIns, SIGN_INS_PER_PAGE, type SignInFilter } from "@/lib/login-history/server";
+import { isMissingTable } from "@/lib/security/admin-security";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Sign-in history" };
@@ -32,7 +33,14 @@ const href = (filter: SignInFilter, page = 1) => {
 export default async function SignInHistoryPage({ searchParams }: { searchParams: Promise<{ page?: string; filter?: string }> }) {
   const params = await searchParams;
   const filter = FILTERS.some((f) => f.id === params.filter) ? (params.filter as SignInFilter) : "all";
-  const result = features.database ? await pagedSignIns(Number(params.page) || 1, filter) : { rows: [], total: 0, totalPages: 1, page: 1 };
+  const empty = { rows: [], total: 0, totalPages: 1, page: 1 };
+  // No LoginEvent table until `yarn db:push`: an empty list, not an error page.
+  const result = features.database
+    ? await pagedSignIns(Number(params.page) || 1, filter).catch((error) => {
+        if (isMissingTable(error)) return empty;
+        throw error;
+      })
+    : empty;
   const first = result.total === 0 ? 0 : (result.page - 1) * SIGN_INS_PER_PAGE + 1;
   const last = Math.min(result.total, result.page * SIGN_INS_PER_PAGE);
   const pager = "rounded-lg border px-3 py-1.5 text-xs hover:bg-raised";

@@ -376,15 +376,15 @@ model MerchDesign {
   @@index([published, deletedAt, sortOrder])
 }
 
-// The one admin’s sign-in security (v1.6, Docs/Admin_LoginSecurity_120626.md).
+// The one admin’s sign-in security (v1.10, kalamari.arts' Docs/Admin_LoginSecurity_120626.md).
 // The admin lives in the environment (ADMIN_EMAIL, ADMIN_PASSWORD_HASH), so
 // two-factor and the personal PIN need a row of their own: always id "owner".
 model AdminSecurity {
   id                 String    @id
   // Two-factor (an authenticator app). totpPendingSecret holds a new secret
   // being enrolled until a code from it checks out, so starting a new
-  // enrolment never breaks the phone already set up — what locked
-  // kalamari.arts’ admin out on 11/12/26 (Docs/Admin_LoginSecurity_120626.md §2).
+  // enrolment never breaks the phone already set up: a setup that replaced
+  // the working secret at once could lock the admin out.
   totpEnabled        Boolean   @default(false)
   totpSecret         String?
   totpPendingSecret  String?
@@ -402,7 +402,7 @@ model AdminSecurity {
   updatedAt          DateTime  @updatedAt
 }
 
-// One sign-in attempt on the admin login (v1.6, Docs/Admin_LoginSecurity_120626.md):
+// One sign-in attempt on the admin login (v1.10, kalamari.arts' Docs/Admin_LoginSecurity_120626.md):
 // Admin → Security → Sign-in history. Its own table rather than more
 // ActivityLog rows, so it can carry the place and the device in columns and
 // be kept (180 days) and left out of backups on its own terms. `userId` stays
@@ -437,7 +437,7 @@ model LoginEvent {
   @@index([userId, createdAt])
 }
 
-// A one-time sign-in code sent to the account (v1.6, Docs/Admin_LoginSecurity_120626.md
+// A one-time sign-in code sent to the account (v1.10, kalamari.arts' Docs/Admin_LoginSecurity_120626.md
 // §3.4): the login page's "Email me a code", in place of the authenticator
 // code. `codeHash` is an HMAC of the 6 digits (keyed with AUTH_SECRET), never
 // the code. Good for 10 minutes and once; five wrong tries void it. One row

@@ -296,7 +296,7 @@ const otherPaths: OpenAPIV3.PathsObject = {
   "/openapi.json": {
     get: { security: adminSecurity, tags: ["Admin · System"], summary: "This document", responses: { "200": { description: "OpenAPI 3.0" } } },
   },
-  // v1.6 (Docs/Admin_LoginSecurity_120626.md): two-factor, the personal PIN and the sign-in's other ways in.
+  // v1.10 (kalamari.arts' Docs/Admin_LoginSecurity_120626.md): two-factor, the personal PIN and the sign-in's other ways in.
   "/auth/check-password": {
     post: {
       tags: ["Auth"],

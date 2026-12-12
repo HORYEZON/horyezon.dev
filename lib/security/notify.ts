@@ -1,6 +1,6 @@
 /**
- * lib/security/notify.ts — the admin's sign-in emails (v1.6,
- * Docs/Admin_LoginSecurity_120626.md): the sign-in code (not best-effort: the
+ * lib/security/notify.ts — the admin's sign-in emails (v1.10,
+ * kalamari.arts' Docs/Admin_LoginSecurity_120626.md): the sign-in code (not best-effort: the
  * admin is waiting on it), and alerts for a PIN sign-in, a PIN change and
  * two-factor turned off (best-effort: a mail hiccup never undoes the change).
  */

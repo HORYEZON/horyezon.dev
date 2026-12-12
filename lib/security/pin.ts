@@ -1,5 +1,5 @@
 /**
- * lib/security/pin.ts — the personal PIN at sign-in (v1.6, Docs/Admin_LoginSecurity_120626.md):
+ * lib/security/pin.ts — the personal PIN at sign-in (v1.10, kalamari.arts' Docs/Admin_LoginSecurity_120626.md):
  * kalamari.arts' lib/pin.ts on the AdminSecurity row. The rules are
  * lib/pin-rules.ts, shared with the browser.
  *
